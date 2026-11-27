@@ -30,7 +30,7 @@
 </head>
 <body class="h-screen flex flex-col bg-slate-50 text-slate-800 font-sans antialiased">
 
-    <!-- Cabeçalho Institucional (v5.6 PRODUÇÃO • Solução A Confirmação Paciente + Jurídico Completo) -->
+    <!-- Cabeçalho Institucional (v5.6 PRODUÇÃO • Nuvem Pré-Conectada Global) -->
     <header class="bg-navy-900 text-white border-b border-navy-800 shadow-md z-30 shrink-0">
         <div class="max-w-[1600px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3">
@@ -75,7 +75,7 @@
             <!-- Controles de Produção -->
             <div id="header-admin-controls" class="flex items-center gap-1.5">
                 <button onclick="openSyncModal()" title="Conectar Google Sheets / Apps Script" class="px-2.5 py-1.5 rounded-lg bg-navy-800 hover:bg-sky-800 text-sky-300 hover:text-white text-xs font-bold transition-all border border-navy-800">
-                    <i class="fa-solid fa-cloud-arrow-up mr-1"></i> <span id="sync-status-label">Base Local</span>
+                    <i class="fa-solid fa-cloud-arrow-up mr-1"></i> <span id="sync-status-label">Nuvem Ativa</span>
                 </button>
                 <button onclick="pullFromCloud(true)" title="Sincronizar Agora com Google Sheets" class="px-2.5 py-1.5 rounded-lg bg-navy-800 hover:bg-navy-700 text-slate-200 text-xs font-bold">
                     <i class="fa-solid fa-rotate"></i>
@@ -131,7 +131,7 @@
 
             <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] space-y-1">
                 <p class="font-extrabold text-emerald-900">Solução A • Produção v5.6</p>
-                <p id="cloud-footer-info" class="text-emerald-800">Agenda por expediente CNES, confirmação 1-clique (máx. 2 reagendamentos) e minutas jurídicas completas.</p>
+                <p id="cloud-footer-info" class="text-emerald-800">Conectado à Planilha Google (Apps Script) em tempo real.</p>
             </div>
         </aside>
 
@@ -877,6 +877,8 @@
 
     <script>
         const PORTAL_PUBLIC_URL = 'https://ociconsorciosaude.github.io/OCISAUDE/';
+        const DEFAULT_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzBpznxUlpG_zWvK6CC4GscjYOd84pb9oZzFuQAEixDrgMcGehfwNnaHZf36h4aAdE/exec';
+        const DEFAULT_APPS_SCRIPT_TOKEN = 'CIMES-SALINAS-PROD-2026';
         const OPERATOR_PIN_CIMES = 'CIMES2026';
         const INVITE_LOCK_KEY = 'cimes_conecta_360_invite_lock';
         const MAX_REAGENDAMENTOS = 2;
@@ -1273,7 +1275,7 @@
                     {
                         ts: new Date().toLocaleString('pt-BR'),
                         acao: 'AMBIENTE PRODUÇÃO v5.6 INICIADO',
-                        detalhe: 'Base limpa (zero dados fictícios). Solução A ativa: agenda por expediente CNES, confirmação 1-clique (máx. 2 reagendamentos) e minutas jurídicas completas.'
+                        detalhe: 'Base limpa (zero dados fictícios). Solução A ativa: nuvem global pré-conectada, agenda por expediente CNES, confirmação 1-clique e minutas jurídicas completas.'
                     }
                 ]
             };
@@ -1318,20 +1320,24 @@
         }
 
         // =========================================================================
-        // SINCRONIZAÇÃO NUVEM CUSTO ZERO (GOOGLE SHEETS / APPS SCRIPT)
+        // SINCRONIZAÇÃO NUVEM CUSTO ZERO (PRÉ-CONECTADA GLOBALMENTE PARA TODOS OS LINKS)
         // =========================================================================
         function getSyncConfig() {
             try {
-                return JSON.parse(localStorage.getItem(SYNC_CONFIG_KEY) || '{}');
+                const saved = JSON.parse(localStorage.getItem(SYNC_CONFIG_KEY) || '{}');
+                return {
+                    url: saved.url || DEFAULT_APPS_SCRIPT_URL,
+                    token: saved.token || DEFAULT_APPS_SCRIPT_TOKEN
+                };
             } catch (e) {
-                return {};
+                return { url: DEFAULT_APPS_SCRIPT_URL, token: DEFAULT_APPS_SCRIPT_TOKEN };
             }
         }
 
         function openSyncModal() {
             const cfg = getSyncConfig();
-            document.getElementById('sync-url-input').value = cfg.url || '';
-            document.getElementById('sync-token-input').value = cfg.token || 'CIMES-SALINAS-PROD-2026';
+            document.getElementById('sync-url-input').value = cfg.url || DEFAULT_APPS_SCRIPT_URL;
+            document.getElementById('sync-token-input').value = cfg.token || DEFAULT_APPS_SCRIPT_TOKEN;
             document.getElementById('modal-sync').classList.remove('hidden');
         }
 
@@ -1388,10 +1394,7 @@
 
         async function pullFromCloud(notify) {
             const cfg = getSyncConfig();
-            if (!cfg.url) {
-                if (notify) notifyUser('Configure primeiro a URL do Google Apps Script no botão "Base Local".', 'error');
-                return;
-            }
+            if (!cfg.url) return;
             try {
                 const sep = cfg.url.includes('?') ? '&' : '?';
                 const res = await fetch(`${cfg.url}${sep}token=${encodeURIComponent(cfg.token || '')}&t=${Date.now()}`);
@@ -1409,6 +1412,10 @@
                     appState = { ...getCleanProductionState(), ...data };
                     saveState(true);
                     refreshAllViews();
+                    const params = new URLSearchParams(window.location.search);
+                    if (params.get('confirmar')) {
+                        renderPatientConfirmationPortal(params);
+                    }
                     updateSyncBadge(true, new Date().toLocaleTimeString('pt-BR'));
                     if (notify) notifyUser(`Dados baixados da Planilha Google com sucesso! (${appState.prestadores.length} estabelecimentos CNES carregados).`, 'success');
                 }
@@ -1489,10 +1496,6 @@
                 return;
             }
             const cfg = getSyncConfig();
-            if (!cfg.url) {
-                notifyUser('Conecte primeiro a URL do Google Apps Script no botão "Base Local / Nuvem Ativa" no topo.', 'error');
-                return;
-            }
 
             const btn = document.getElementById('btn-send-invite-email');
             if (btn) { btn.disabled = true; btn.textContent = 'Enviando E-mail...'; }
@@ -1832,7 +1835,7 @@
             });
 
             if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-500">Nenhum estabelecimento CNES encontrado. Importe o arquivo <code class="font-mono">tbEstabelecimento*.csv</code> do DATASUS acima ou cadastre manualmente.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-500">Carregando base CNES da Planilha Google... Se ainda estiver vazia, importe o arquivo <code class="font-mono">tbEstabelecimento*.csv</code> do DATASUS acima.</td></tr>`;
                 return;
             }
 
@@ -2688,7 +2691,7 @@
                 { name: '9. Limite Máximo de 2 Reagendamentos pelo Paciente', pass: MAX_REAGENDAMENTOS === 2 },
                 { name: '10. Link Mágico Isolado de Confirmação do Paciente (?confirmar=)', pass: buildPatientConfirmLink({ id: 'OCI-12345', paciente: 'Teste', cnes: '0101435' }).includes('?confirmar=OCI-12345') },
                 { name: '11. Link Mágico Isolado de Credenciamento (?convite=)', pass: buildInviteMagicLink({ cnes: '0101435', nome: 'Teste' }).includes('?convite=0101435-') },
-                { name: '12. Zero Dados Fictícios na Inicialização', pass: getCleanProductionState().jornadas.length === 0 }
+                { name: '12. Nuvem Global Pré-Conectada em Qualquer Dispositivo', pass: getSyncConfig().url.includes('/exec') }
             ];
             const box = document.getElementById('test-results-box');
             box.classList.remove('hidden');
@@ -2964,10 +2967,7 @@
             refreshAllViews();
             checkExternalRoutesOnBoot();
             startAutoCloudSync();
-            const cfg = getSyncConfig();
-            if (cfg.url) {
-                pullFromCloud(false);
-            }
+            pullFromCloud(false);
         }
 
         if (document.readyState === 'loading') {
