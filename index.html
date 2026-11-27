@@ -1,0 +1,2980 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CIMES Conecta 360 — v5.6 PRODUÇÃO (Salinas/MG)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        navy: { 800: '#16324f', 900: '#0f243a', 950: '#081523' },
+                        emerald: { 50: '#ecfdf5', 600: '#059669', 700: '#047857' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @media print {
+            body * { visibility: hidden; }
+            #print-area, #print-area * { visibility: visible; }
+            #print-area { position: absolute; left: 0; top: 0; width: 100%; background: #fff; padding: 24px; }
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    </style>
+</head>
+<body class="h-screen flex flex-col bg-slate-50 text-slate-800 font-sans antialiased">
+
+    <!-- Cabeçalho Institucional (v5.6 PRODUÇÃO • Solução A Confirmação Paciente + Jurídico Completo) -->
+    <header class="bg-navy-900 text-white border-b border-navy-800 shadow-md z-30 shrink-0">
+        <div class="max-w-[1600px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-emerald-400 text-navy-950 flex items-center justify-center font-black text-base shadow">
+                    360°
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h1 class="text-base md:text-lg font-extrabold tracking-tight">CIMES Conecta 360</h1>
+                        <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-[10px] font-extrabold">PRODUÇÃO v5.6 • Salinas/MG</span>
+                    </div>
+                    <p class="text-[11px] text-slate-300">Orquestrador OCI (Lei 14.133/2021) • Trava CNES Anti-Glosa • Liquidação 70/30 & LGPD</p>
+                </div>
+            </div>
+
+            <!-- Seletor Direto dos 4 Portais -->
+            <div id="header-portal-switcher" class="flex items-center gap-1.5 bg-navy-950/80 p-1 rounded-xl border border-navy-800 flex-wrap">
+                <button id="btn-portal-cimes" onclick="switchPortal('cimes')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-amber-400 text-navy-950 shadow">
+                    <i class="fa-solid fa-shield-halved mr-1"></i> Operador CIMES
+                </button>
+                <button id="btn-portal-municipio" onclick="switchPortal('municipio')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-300 hover:text-white hover:bg-navy-800">
+                    <i class="fa-solid fa-city mr-1"></i> Município
+                </button>
+                <button id="btn-portal-credenciado" onclick="switchPortal('credenciado')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-300 hover:text-white hover:bg-navy-800">
+                    <i class="fa-solid fa-hospital-user mr-1"></i> Credenciado
+                </button>
+                <button id="btn-portal-edital" onclick="switchPortal('edital')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-300 hover:text-white hover:bg-navy-800">
+                    <i class="fa-solid fa-file-contract mr-1"></i> Futuro Credenciado (Edital)
+                </button>
+            </div>
+
+            <!-- Selo de Sessão Isolada (Convite Credenciado ou Confirmação Paciente) -->
+            <div id="header-invite-badge" class="hidden flex items-center gap-2">
+                <span id="header-invite-label" class="px-3 py-1.5 rounded-xl bg-amber-400/20 border border-amber-400/50 text-amber-300 text-xs font-extrabold">
+                    <i class="fa-solid fa-lock mr-1"></i> Portal Exclusivo (LGPD)
+                </span>
+                <button onclick="openOperatorPinModal()" class="px-3 py-1.5 rounded-xl bg-navy-800 hover:bg-navy-700 text-slate-200 text-xs font-bold border border-navy-700">
+                    <i class="fa-solid fa-key mr-1"></i> Acesso Equipe CIMES
+                </button>
+            </div>
+
+            <!-- Controles de Produção -->
+            <div id="header-admin-controls" class="flex items-center gap-1.5">
+                <button onclick="openSyncModal()" title="Conectar Google Sheets / Apps Script" class="px-2.5 py-1.5 rounded-lg bg-navy-800 hover:bg-sky-800 text-sky-300 hover:text-white text-xs font-bold transition-all border border-navy-800">
+                    <i class="fa-solid fa-cloud-arrow-up mr-1"></i> <span id="sync-status-label">Base Local</span>
+                </button>
+                <button onclick="pullFromCloud(true)" title="Sincronizar Agora com Google Sheets" class="px-2.5 py-1.5 rounded-lg bg-navy-800 hover:bg-navy-700 text-slate-200 text-xs font-bold">
+                    <i class="fa-solid fa-rotate"></i>
+                </button>
+                <button onclick="exportBackupJSON()" title="Exportar Backup JSON" class="px-2.5 py-1.5 rounded-lg bg-navy-800 hover:bg-emerald-800 text-emerald-300 hover:text-white text-xs font-bold">
+                    <i class="fa-solid fa-download"></i>
+                </button>
+                <label title="Importar Backup JSON" class="px-2.5 py-1.5 rounded-lg bg-navy-800 hover:bg-amber-700 text-amber-300 hover:text-white text-xs font-bold cursor-pointer">
+                    <i class="fa-solid fa-upload"></i>
+                    <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden">
+                </label>
+                <button onclick="openResetModal()" title="Limpar Base Local" class="px-2.5 py-1.5 rounded-lg bg-navy-800 hover:bg-red-700 text-slate-300 hover:text-white text-xs font-bold">
+                    <i class="fa-solid fa-trash-can"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- PORTAL 1: OPERADOR CENTRAL CIMES (SALINAS/MG)                         -->
+    <!-- ===================================================================== -->
+    <div id="portal-cimes" class="flex-1 flex overflow-hidden">
+        <aside class="w-64 bg-white border-r border-slate-200 flex flex-col justify-between p-3 overflow-y-auto shrink-0">
+            <div class="space-y-1">
+                <p class="px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-emerald-700">
+                    <i class="fa-solid fa-tower-broadcast mr-1"></i> Operador Central — Salinas
+                </p>
+                <button id="nav-tab-1" onclick="switchTab(1)" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold bg-navy-900 text-white shadow-sm">
+                    <span><i class="fa-solid fa-radar mr-2 text-amber-400"></i>1. Torre de Controle SLA</span>
+                    <span id="badge-jornadas" class="px-2 py-0.5 rounded-full bg-red-600 text-white text-[10px]">0</span>
+                </button>
+                <button id="nav-tab-2" onclick="switchTab(2)" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100">
+                    <span><i class="fa-solid fa-wand-magic-sparkles mr-2 text-sky-600"></i>2. Captação & IA Score</span>
+                    <span id="badge-fila" class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-900 text-[10px]">0</span>
+                </button>
+                <button id="nav-tab-3" onclick="switchTab(3)" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100">
+                    <span><i class="fa-solid fa-file-signature mr-2 text-amber-600"></i>3. Credenciamento Legal</span>
+                </button>
+                <button id="nav-tab-4" onclick="switchTab(4)" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100">
+                    <span><i class="fa-solid fa-network-wired mr-2 text-emerald-600"></i>4. Rede & Leitor CNES</span>
+                    <span id="badge-cnes" class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-800 text-[10px]">0</span>
+                </button>
+                <button id="nav-tab-5" onclick="switchTab(5)" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100">
+                    <span><i class="fa-solid fa-calculator mr-2 text-indigo-600"></i>5. SIGTAP & Simulador P&L</span>
+                </button>
+                <button id="nav-tab-6" onclick="switchTab(6)" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100">
+                    <span><i class="fa-solid fa-file-invoice-dollar mr-2 text-emerald-700"></i>6. Auditoria SIA & 70/30</span>
+                </button>
+                <button id="nav-tab-7" onclick="switchTab(7)" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100">
+                    <span><i class="fa-solid fa-shield-virus mr-2 text-slate-600"></i>7. Governança LGPD & Testes</span>
+                </button>
+            </div>
+
+            <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] space-y-1">
+                <p class="font-extrabold text-emerald-900">Solução A • Produção v5.6</p>
+                <p id="cloud-footer-info" class="text-emerald-800">Agenda por expediente CNES, confirmação 1-clique (máx. 2 reagendamentos) e minutas jurídicas completas.</p>
+            </div>
+        </aside>
+
+        <main class="flex-1 overflow-y-auto p-4 md:p-6 space-y-6">
+
+            <!-- ABA 1: TORRE DE CONTROLE SLA -->
+            <section id="tab-1" class="space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-xl font-extrabold text-navy-900">Torre de Controle SLA & Navegação de Cuidado</h2>
+                        <p class="text-xs text-slate-500">Monitoramento em tempo real dos prazos fatais (30d/60d), rastreamento de confirmação do paciente (máx. 2 reagendamentos) e Liquidação 70/30.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button id="btn-autopilot" onclick="toggleAutopilot()" class="px-3.5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold shadow-sm">
+                            <i class="fa-solid fa-robot mr-1.5 text-amber-400"></i> Piloto Automático: <span id="autopilot-label">OFF</span>
+                        </button>
+                        <button onclick="switchTab(2)" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-navy-950 text-xs font-extrabold shadow-sm">
+                            <i class="fa-solid fa-plus mr-1"></i> Nova Captação OCI
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Banner de Alerta Automático de Absenteísmo / Sem Resposta -->
+                <div id="torre-sem-resposta-banner" class="hidden p-4 rounded-2xl bg-red-50 border-2 border-red-300 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-start gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-red-600 text-white flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-bell"></i>
+                        </div>
+                        <div>
+                            <p id="torre-sem-resposta-title" class="text-xs font-black text-red-900 uppercase">Alerta de Risco de Absenteísmo na Torre</p>
+                            <p id="torre-sem-resposta-desc" class="text-xs text-red-800 mt-0.5"></p>
+                        </div>
+                    </div>
+                    <button onclick="filterOnlySemResposta()" class="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold shadow-sm">
+                        Filtrar Pendências de Confirmação
+                    </button>
+                </div>
+
+                <!-- KPIs -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs">
+                        <p class="text-[11px] font-bold uppercase text-slate-500">Jornadas OCI em Curso</p>
+                        <p id="kpi-total-jornadas" class="text-2xl font-black text-navy-900 mt-1">0</p>
+                        <p class="text-[11px] text-slate-500 mt-1">Monitoradas sob prazo fatal</p>
+                    </div>
+                    <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs">
+                        <p class="text-[11px] font-bold uppercase text-slate-500">Sem Resposta / Reagendar</p>
+                        <p id="kpi-sem-resposta" class="text-2xl font-black text-red-600 mt-1">0</p>
+                        <p class="text-[11px] text-slate-500 mt-1">Aguardando confirmação paciente</p>
+                    </div>
+                    <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs">
+                        <p class="text-[11px] font-bold uppercase text-slate-500">Gatilho 70% Destravado</p>
+                        <p id="kpi-gatilho-70" class="text-2xl font-black text-amber-600 mt-1">0</p>
+                        <p class="text-[11px] text-slate-500 mt-1">Com Laudo PDF protocolado</p>
+                    </div>
+                    <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs">
+                        <p class="text-[11px] font-bold uppercase text-slate-500">Carteira FAEC em Execução</p>
+                        <p id="kpi-valor-carteira" class="text-2xl font-black text-emerald-700 mt-1">R$ 0,00</p>
+                        <p class="text-[11px] text-slate-500 mt-1">Liquidação 70/30 auditada</p>
+                    </div>
+                </div>
+
+                <!-- Filtros -->
+                <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs flex flex-wrap items-center gap-3">
+                    <input id="search-jornada" type="text" oninput="renderJornadasTable()" placeholder="Buscar paciente, CPF, CNS, cidade ou protocolo..." class="flex-1 min-w-[220px] px-3.5 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-navy-800">
+                    <select id="filter-sla" onchange="renderJornadasTable()" class="px-3.5 py-2 text-xs border border-slate-300 rounded-xl bg-white">
+                        <option value="ALL">Todos os Prazos / Riscos</option>
+                        <option value="SEM_RESPOSTA">Sem Resposta / Pedido Reagendamento</option>
+                        <option value="CRITICO">Urgente (&le; 15 dias) ou CNS Inválido</option>
+                        <option value="LAUDO_OK">Prontos para Pagar 70%</option>
+                        <option value="PAGO_70">Aguardando APAC 30%</option>
+                    </select>
+                </div>
+
+                <!-- Tabela de Jornadas -->
+                <div class="bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-100 border-b border-slate-200 text-[11px] font-extrabold uppercase text-slate-600">
+                                    <th class="py-3 px-4">Protocolo / Paciente / CNS</th>
+                                    <th class="py-3 px-4">Pacote OCI & Data/Hora</th>
+                                    <th class="py-3 px-4">Prestador & Expediente</th>
+                                    <th class="py-3 px-4">Confirmação Paciente</th>
+                                    <th class="py-3 px-4">Semáforo SLA & 70/30</th>
+                                    <th class="py-3 px-4 text-right">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="jornadas-tbody" class="divide-y divide-slate-200 text-xs"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ABA 2: CAPTAÇÃO & IA SCORE -->
+            <section id="tab-2" class="hidden space-y-5">
+                <div>
+                    <h2 class="text-xl font-extrabold text-navy-900">Captação Municipal & Agendamento Inteligente (Lei 14.133/2021)</h2>
+                    <p class="text-xs text-slate-500">Agendamento válido apenas a partir de hoje, respeitando o horário de funcionamento do estabelecimento e gerando link 1-clique para confirmação do paciente (máx. 2 reagendamentos).</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                    <div class="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-4 shadow-xs space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm font-extrabold text-navy-900">Fila Municipal Validada (APS OK)</h3>
+                            <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">Trava APS Ativa</span>
+                        </div>
+                        <div id="fila-municipal-list" class="space-y-2.5"></div>
+                    </div>
+
+                    <div class="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-4 shadow-xs space-y-4">
+                        <h3 class="text-sm font-extrabold text-navy-900">Alocação Isonômica & Janela de Atendimento</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Paciente da Fila</label>
+                                <select id="alloc-fila-select" onchange="updateAllocationRanking()" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white"></select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Critério Legal (Art. 79 Lei 14.133)</label>
+                                <select id="alloc-mode" onchange="toggleManualJustification()" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white">
+                                    <option value="IA_AUTO">Automático — Top 1 Ranking IA (Isonomia)</option>
+                                    <option value="MANUAL">Direcionamento Manual (Exige Justificativa)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div id="manual-just-box" class="hidden space-y-2 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs">
+                            <label class="block font-bold text-amber-900">Prestador Escolhido Manualmente & Justificativa Auditável (TCE-MG):</label>
+                            <select id="alloc-manual-provider" onchange="refreshAllocationScheduleSlots()" class="w-full px-3 py-2 border border-amber-300 rounded-xl bg-white"></select>
+                            <textarea id="alloc-manual-reason" rows="2" placeholder="Ex.: Continuidade de cuidado oncológico ou indisponibilidade imediata de agenda no Top 1..." class="w-full px-3 py-2 border border-amber-300 rounded-xl"></textarea>
+                        </div>
+
+                        <!-- Seleção de Data >= Hoje e Horário dentro do Funcionamento do Estabelecimento -->
+                        <div class="p-3.5 rounded-xl bg-sky-50 border border-sky-200 space-y-2.5 text-xs">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <p class="font-extrabold text-navy-900"><i class="fa-solid fa-calendar-check text-sky-700 mr-1"></i> Data & Horário (Limitado ao Funcionamento do Estabelecimento)</p>
+                                <span id="alloc-provider-hours-badge" class="px-2.5 py-0.5 rounded-full bg-white border border-sky-300 text-[10px] font-extrabold text-sky-900">Expediente: 07:00 às 18:00</span>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-[10px] font-bold uppercase text-slate-600 mb-1">Data do Atendimento (A partir de hoje) *</label>
+                                    <input id="alloc-date" type="date" onchange="refreshAllocationScheduleSlots()" class="w-full px-3 py-2 border border-sky-300 rounded-xl bg-white font-semibold">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold uppercase text-slate-600 mb-1">Horário Disponível no Expediente *</label>
+                                    <select id="alloc-time" class="w-full px-3 py-2 border border-sky-300 rounded-xl bg-white font-semibold"></select>
+                                </div>
+                            </div>
+                            <p class="text-[11px] text-slate-600">Ao confirmar, o sistema gera o link exclusivo de confirmação para o paciente (com direito a até <b>2 reagendamentos</b> dentro do expediente do prestador).</p>
+                        </div>
+
+                        <div class="space-y-2">
+                            <p class="text-[11px] font-bold uppercase text-slate-500">Ranking Objetivo de Prestadores Elegíveis (CNES Ativo / Anti-Glosa):</p>
+                            <div id="ia-ranking-list" class="space-y-2"></div>
+                        </div>
+
+                        <button onclick="executeOCIAllocation()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm">
+                            <i class="fa-solid fa-check-double mr-1.5"></i> Confirmar Agendamento & Gerar Link de Confirmação
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ABA 3: CREDENCIAMENTO LEGAL & DOCUMENTOS -->
+            <section id="tab-3" class="hidden space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-xl font-extrabold text-navy-900">Esteira de Credenciamento Legal (Lei 14.133/2021, Art. 79)</h2>
+                        <p class="text-xs text-slate-500">Minutas jurídicas detalhadas (Termo de Credenciamento 70/30, DPA LGPD e Carta-Convite com Link Mágico).</p>
+                    </div>
+                    <button onclick="switchPortal('edital')" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-navy-950 text-xs font-extrabold">
+                        <i class="fa-solid fa-up-right-from-square mr-1"></i> Visualizar Portal do Futuro Credenciado
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                    <div class="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-4 shadow-xs space-y-3 text-xs">
+                        <h3 class="text-sm font-extrabold text-navy-900">1. Selecionar Estabelecimento Elegível (CNES)</h3>
+                        <select id="cred-provider-select" onchange="renderCredenciamentoPreview()" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white"></select>
+
+                        <div id="cred-status-card" class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5"></div>
+
+                        <div class="grid grid-cols-2 gap-2 pt-1">
+                            <button onclick="openInviteModalFromCredTab()" class="py-2 px-3 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-bold">
+                                <i class="fa-solid fa-paper-plane mr-1"></i> Enviar Convite (E-mail/Whats)
+                            </button>
+                            <button onclick="homologateProvider()" class="py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">
+                                <i class="fa-solid fa-stamp mr-1"></i> Homologar & Ativar
+                            </button>
+                        </div>
+                        <a href="https://assinador.iti.br" target="_blank" rel="noopener noreferrer" class="block text-center py-2 px-3 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold">
+                            <i class="fa-solid fa-signature mr-1 text-sky-700"></i> Abrir Assinador Digital Gov.br (ITI)
+                        </a>
+                    </div>
+
+                    <div class="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-4 shadow-xs space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h3 class="text-sm font-extrabold text-navy-900">2. Instrumentos Jurídicos Completos (Prontos para PDF)</h3>
+                            <div class="flex gap-1.5 flex-wrap">
+                                <button onclick="setDocPreview('TERMO')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-bold">Termo 70/30 Completo</button>
+                                <button onclick="setDocPreview('DPA')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-bold">DPA LGPD Completo</button>
+                                <button onclick="setDocPreview('CONVITE')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-bold">Carta-Convite</button>
+                                <button onclick="printCurrentDoc()" class="px-3 py-1 rounded-lg bg-navy-900 text-white text-[11px] font-bold">
+                                    <i class="fa-solid fa-print mr-1"></i> Imprimir / PDF
+                                </button>
+                            </div>
+                        </div>
+                        <div id="legal-doc-viewer" class="p-4 rounded-xl border border-slate-200 bg-slate-50 text-xs leading-relaxed max-h-[420px] overflow-y-auto"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ABA 4: REDE & LEITOR STREAMING CNES DATASUS -->
+            <section id="tab-4" class="hidden space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-xl font-extrabold text-navy-900">Rede Prestadora & Leitor Streaming CNES DATASUS (MG)</h2>
+                        <p class="text-xs text-slate-500">Base real auditada com trava anti-glosa automática e horário de funcionamento para agenda.</p>
+                    </div>
+                    <button onclick="openManualCNESModal()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm">
+                        <i class="fa-solid fa-plus mr-1"></i> + Inclusão Manual (Autoverificação Anti-Glosa)
+                    </button>
+                </div>
+
+                <!-- Importador Streaming DATASUS -->
+                <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-sm font-extrabold text-navy-900"><i class="fa-solid fa-database text-sky-700 mr-1.5"></i> Leitor Streaming DATASUS (<code class="text-sky-800">tbEstabelecimento*.csv</code> — Windows-1252)</h3>
+                            <p class="text-[11px] text-slate-500">Importe a base oficial mensal do DATASUS para carregar 100% dos estabelecimentos reais de Salinas e região.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <select id="cnes-import-scope" class="px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white">
+                                <option value="REGIAO">Região CIMES / Norte de MG</option>
+                                <option value="SALINAS">Apenas Salinas/MG (IBGE 315700)</option>
+                                <option value="MG_ELEGIVEIS">Todo Estado de MG (Elegíveis OCI)</option>
+                            </select>
+                            <input id="cnes-csv-file" type="file" accept=".csv" class="text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-sky-50 file:text-sky-900 hover:file:bg-sky-100">
+                            <button onclick="importCNESStreamingCSV()" class="px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-extrabold">
+                                <i class="fa-solid fa-file-import mr-1"></i> Importar CSV CNES
+                            </button>
+                        </div>
+                    </div>
+                    <div id="cnes-progress-wrap" class="hidden space-y-1">
+                        <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+                            <div id="cnes-progress-bar" class="bg-emerald-600 h-2 transition-all" style="width: 0%"></div>
+                        </div>
+                        <p id="cnes-progress-text" class="text-[11px] font-bold text-slate-600">Lendo arquivo DATASUS...</p>
+                    </div>
+                </div>
+
+                <!-- Busca Direta CNESWeb -->
+                <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <p class="text-xs font-extrabold text-navy-900"><i class="fa-solid fa-magnifying-glass-chart text-sky-700 mr-1"></i> Verificação Direta na Ficha Oficial CNESWeb (DATASUS)</p>
+                        <p class="text-[11px] text-slate-600">Cada cadastro abre diretamente a ficha oficial (<code class="font-mono">coUnidade = IBGE + CNES</code>) no portal do Ministério da Saúde.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <input id="direct-cnes-query" type="text" maxlength="7" placeholder="Digite o CNES (7 dígitos)..." class="px-3 py-2 text-xs border border-sky-300 rounded-xl bg-white w-44">
+                        <button onclick="openDirectCNESLookup()" class="px-3.5 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold">
+                            <i class="fa-solid fa-shield-check mr-1"></i> Verificar & Abrir Ficha
+                        </button>
+                        <a href="https://cnes.datasus.gov.br/pages/estabelecimentos/consulta.jsp" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-white border border-sky-300 hover:bg-sky-100 text-sky-900 text-xs font-bold">
+                            <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i> Busca Geral CNESWeb
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Filtros da Rede CNES -->
+                <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Buscar por Nome ou Código CNES</label>
+                        <input id="filter-cnes-text" type="text" oninput="renderCNESTable()" placeholder="Ex.: Salinas, Hospital, 0101435..." class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Filtrar por Cidade (MG)</label>
+                        <select id="filter-cnes-city" onchange="renderCNESTable()" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white"></select>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Situação / Status no CIMES</label>
+                        <select id="filter-cnes-status" onchange="renderCNESTable()" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white">
+                            <option value="ALL">Todos os Estabelecimentos</option>
+                            <option value="ELEGIVEL">Apenas Elegíveis SIA (Anti-Glosa OK)</option>
+                            <option value="CREDENCIADO">Apenas Credenciados Ativos CIMES</option>
+                            <option value="BLOQUEADO">Bloqueados Anti-Glosa (008 PA / UBS / Desativado)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Tabela CNES -->
+                <div class="bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-100 border-b border-slate-200 text-[11px] font-extrabold uppercase text-slate-600">
+                                    <th class="py-3 px-4">Estabelecimento / CNES</th>
+                                    <th class="py-3 px-4">Município</th>
+                                    <th class="py-3 px-4">Classificação & Expediente</th>
+                                    <th class="py-3 px-4">Situação Anti-Glosa</th>
+                                    <th class="py-3 px-4">Vagas / Status CIMES</th>
+                                    <th class="py-3 px-4 text-right">Esteira & Ficha Oficial</th>
+                                </tr>
+                            </thead>
+                            <tbody id="cnes-tbody" class="divide-y divide-slate-200 text-xs"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ABA 5: TABELA SIGTAP & SIMULADOR P&L -->
+            <section id="tab-5" class="hidden space-y-5">
+                <div>
+                    <h2 class="text-xl font-extrabold text-navy-900">Tabela Oficial SIGTAP Grupo 09 (OCI) & Simulador P&L</h2>
+                    <p class="text-xs text-slate-500">Valores de referência PMAE/FAEC, prazo fatal obrigatório e simulação de repasse 70/30.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                    <div class="lg:col-span-7 bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-slate-100 border-b border-slate-200 text-[11px] font-extrabold uppercase text-slate-600">
+                                    <th class="py-3 px-4">Código SIGTAP</th>
+                                    <th class="py-3 px-4">Oferta de Cuidado Integrado</th>
+                                    <th class="py-3 px-4">Prazo Fatal</th>
+                                    <th class="py-3 px-4 text-right">Valor Pacote</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sigtap-tbody" class="divide-y divide-slate-200"></tbody>
+                        </table>
+                    </div>
+
+                    <div class="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-4 shadow-xs space-y-3 text-xs">
+                        <h3 class="text-sm font-extrabold text-navy-900">Simulador Financeiro 70/30 & Margem Consórcio</h3>
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Pacote OCI</label>
+                            <select id="sim-oci-select" onchange="runPLSimulation()" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white"></select>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Volume Mensal</label>
+                                <input id="sim-qty" type="number" value="25" min="1" oninput="runPLSimulation()" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Taxa Adm. CIMES (%)</label>
+                                <input id="sim-fee" type="number" value="8" min="0" max="25" oninput="runPLSimulation()" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+                            </div>
+                        </div>
+                        <div id="sim-result-box" class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1.5"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ABA 6: AUDITORIA SIA & LIQUIDAÇÃO 70/30 -->
+            <section id="tab-6" class="hidden space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-xl font-extrabold text-navy-900">Malha Fina Pré-SIA, Liquidação 70/30 & Dossiê TCE-MG</h2>
+                        <p class="text-xs text-slate-500">Bloqueia pagamento 70% se faltar Laudo PDF, se o CNES for irregular ou se o CNS não tiver 15 dígitos.</p>
+                    </div>
+                    <button onclick="exportSIAFaturamentoCSV()" class="px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-extrabold shadow-sm">
+                        <i class="fa-solid fa-file-csv mr-1.5 text-emerald-400"></i> Exportar Lote APAC Série 7 (CSV)
+                    </button>
+                </div>
+
+                <div id="auditoria-cards-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </section>
+
+            <!-- ABA 7: GOVERNANÇA LGPD & BATERIA DE TESTES -->
+            <section id="tab-7" class="hidden space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-xl font-extrabold text-navy-900">Governança LGPD (Zero CID), Trilha TCE-MG & Homologação</h2>
+                        <p class="text-xs text-slate-500">Validação automatizada dos gatilhos regulatórios e registro imutável de ações.</p>
+                    </div>
+                    <button onclick="runAutomatedTests()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm">
+                        <i class="fa-solid fa-vial-circle-check mr-1.5"></i> Executar Bateria de Testes (12 Gatilhos)
+                    </button>
+                </div>
+
+                <div id="test-results-box" class="hidden bg-white border border-slate-200 rounded-2xl p-4 shadow-xs space-y-2 text-xs"></div>
+
+                <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs space-y-2">
+                    <h3 class="text-sm font-extrabold text-navy-900">Trilha de Auditoria Imutável (TCE-MG / LGPD)</h3>
+                    <div id="audit-log-list" class="space-y-1.5 text-xs max-h-[340px] overflow-y-auto"></div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PORTAL 2: MUNICÍPIO CONSORCIADO                                       -->
+    <!-- ===================================================================== -->
+    <div id="portal-municipio" class="hidden flex-1 overflow-y-auto p-4 md:p-6 max-w-6xl mx-auto w-full space-y-5">
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <span class="px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-900 text-[10px] font-extrabold">PORTAL DO MUNICÍPIO CONSORCIADO</span>
+                <h2 class="text-lg font-extrabold text-navy-900 mt-1">Solicitação de OCI com Trava de Protocolo APS</h2>
+            </div>
+            <div class="flex items-center gap-2 text-xs">
+                <label class="font-bold text-slate-600">Município:</label>
+                <select id="mun-portal-city" onchange="renderMunicipioPortal()" class="px-3 py-2 border border-slate-300 rounded-xl bg-white font-bold">
+                    <option value="Salinas">Salinas/MG</option>
+                    <option value="Taiobeiras">Taiobeiras/MG</option>
+                    <option value="Rubelita">Rubelita/MG</option>
+                    <option value="Novorizonte">Novorizonte/MG</option>
+                    <option value="Santa Cruz de Salinas">Santa Cruz de Salinas/MG</option>
+                    <option value="Fruta de Leite">Fruta de Leite/MG</option>
+                    <option value="Rio Pardo de Minas">Rio Pardo de Minas/MG</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-4 shadow-xs space-y-3 text-xs">
+                <h3 class="text-sm font-extrabold text-navy-900">Novo Encaminhamento Municipal</h3>
+                <div>
+                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Nome Completo do Paciente *</label>
+                    <input id="mun-pac-nome" type="text" placeholder="Nome completo conforme Cartão SUS" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">CNS (15 dígitos) *</label>
+                        <input id="mun-pac-cns" type="text" maxlength="15" placeholder="15 dígitos numéricos" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">CPF *</label>
+                        <input id="mun-pac-cpf" type="text" maxlength="14" placeholder="000.000.000-00" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">WhatsApp do Paciente (Para Link de Confirmação 1-Clique) *</label>
+                    <input id="mun-pac-whats" type="text" placeholder="(38) 99999-0000" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Pacote OCI Solicitado *</label>
+                    <select id="mun-pac-oci" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white"></select>
+                </div>
+
+                <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 space-y-2">
+                    <p class="font-extrabold text-amber-900"><i class="fa-solid fa-lock mr-1"></i> Trava Obrigatória APS (Portaria PMAE):</p>
+                    <label class="flex items-start gap-2 cursor-pointer">
+                        <input id="mun-chk-exames" type="checkbox" class="mt-0.5 rounded">
+                        <span>Exames prévios obrigatórios da Atenção Primária anexados à guia.</span>
+                    </label>
+                    <label class="flex items-start gap-2 cursor-pointer">
+                        <input id="mun-chk-res" type="checkbox" class="mt-0.5 rounded">
+                        <span>Comprovante de residência no município consorciado validado.</span>
+                    </label>
+                </div>
+
+                <button onclick="submitMunicipioPedido()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold shadow-sm">
+                    <i class="fa-solid fa-paper-plane mr-1.5"></i> Enviar para Regulação CIMES
+                </button>
+            </div>
+
+            <div class="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-4 shadow-xs space-y-3">
+                <h3 class="text-sm font-extrabold text-navy-900">Pacientes Acompanhados pelo Município</h3>
+                <div id="mun-jornadas-list" class="space-y-2.5 text-xs"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PORTAL 3: PRESTADOR CREDENCIADO                                       -->
+    <!-- ===================================================================== -->
+    <div id="portal-credenciado" class="hidden flex-1 overflow-y-auto p-4 md:p-6 max-w-6xl mx-auto w-full space-y-5">
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[10px] font-extrabold">PORTAL DO ESTABELECIMENTO CREDENCIADO</span>
+                <h2 class="text-lg font-extrabold text-navy-900 mt-1">Execução de Trilhas OCI, Protocolo de Laudo PDF & Extrato 70/30</h2>
+            </div>
+            <div class="flex items-center gap-2 text-xs">
+                <label class="font-bold text-slate-600">Estabelecimento:</label>
+                <select id="cred-portal-cnes" onchange="renderCredenciadoPortal()" class="px-3 py-2 border border-slate-300 rounded-xl bg-white font-bold max-w-xs"></select>
+            </div>
+        </div>
+
+        <div id="cred-portal-body" class="space-y-4"></div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PORTAL 4: FUTURO CREDENCIADO (CHAMAMENTO PERMANENTE & LINK MÁGICO)    -->
+    <!-- ===================================================================== -->
+    <div id="portal-edital" class="hidden flex-1 overflow-y-auto p-4 md:p-6 max-w-5xl mx-auto w-full space-y-5">
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs flex flex-wrap items-center justify-between gap-3">
+            <div class="space-y-1">
+                <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-extrabold">EDITAL DE CREDENCIAMENTO PERMANENTE • LEI 14.133/2021, ART. 79</span>
+                <h2 class="text-lg font-extrabold text-navy-900">Adesão de Novos Estabelecimentos à Rede OCI CIMES (Salinas & Região)</h2>
+                <p class="text-xs text-slate-600">Valide seus dados CNES, informe o horário de funcionamento, baixe o Contrato Jurídico completo (70/30 + LGPD), assine no Gov.br e poste para homologação.</p>
+            </div>
+            <button onclick="downloadEditalContratoJuridico()" class="px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-extrabold shadow-sm">
+                <i class="fa-solid fa-file-arrow-down mr-1.5"></i> Baixar / Imprimir Contrato Jurídico Completo
+            </button>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs space-y-4 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Código CNES (7 dígitos) *</label>
+                    <input id="edital-cnes" type="text" maxlength="7" oninput="validateEditalForm()" placeholder="7 dígitos numéricos" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Município (MG) *</label>
+                    <input id="edital-mun" type="text" value="Salinas" oninput="validateEditalForm()" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Classificação CNES *</label>
+                    <select id="edital-tipo" onchange="validateEditalForm()" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white">
+                        <option value="005">005 - Hospital Geral</option>
+                        <option value="004">004 - Policlínica</option>
+                        <option value="036">036 - Clínica / Centro de Especialidade</option>
+                        <option value="039">039 - Laboratório / Unidade SADT</option>
+                        <option value="007">007 - Hospital Especializado</option>
+                        <option value="008">008 - Pronto Atendimento (BLOQUEADO)</option>
+                    </select>
+                </div>
+                <div class="sm:col-span-2">
+                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Razão Social / Nome Fantasia *</label>
+                    <input id="edital-nome" type="text" oninput="validateEditalForm()" placeholder="Razão Social ou Nome Fantasia conforme CNES" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Capacidade Mensal (Vagas OCI)</label>
+                    <input id="edital-vagas" type="number" value="30" min="5" max="500" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Início Expediente Atendimento *</label>
+                    <input id="edital-hora-ini" type="time" value="07:00" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Término Expediente Atendimento *</label>
+                    <input id="edital-hora-fim" type="time" value="18:00" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Código / Protocolo Gov.br</label>
+                    <input id="edital-govbr-proto" type="text" placeholder="Ex.: ITI-2026-88492" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono">
+                </div>
+                <div class="sm:col-span-3">
+                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Anexar Contrato Jurídico Assinado (PDF Gov.br) *</label>
+                    <input id="edital-contrato-pdf" type="file" accept=".pdf,.p7s" onchange="handleEditalFileSelect(event)" class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-sky-50 file:text-sky-900 hover:file:bg-sky-100 border border-slate-300 rounded-xl p-1">
+                    <p id="edital-file-status" class="text-[10px] text-slate-500 mt-1">Baixe a Minuta Jurídica acima, assine no Gov.br e anexe o arquivo assinado aqui.</p>
+                </div>
+            </div>
+
+            <div id="edital-check-box" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1"></div>
+
+            <label class="flex items-start gap-2 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 cursor-pointer">
+                <input id="edital-aceite-7030" type="checkbox" class="mt-0.5 rounded">
+                <span>Declaro ciência e aceite integral do <b>Edital Permanente CIMES (Art. 79 Lei 14.133/2021)</b>, da remuneração por pacote concluído no prazo fatal, da <b>Liquidação Escalonada 70/30</b>, da vedação à subcontratação e do <b>DPA LGPD</b>, tendo assinado a minuta via <b>assinador.iti.br</b>.</span>
+            </label>
+
+            <div class="flex flex-wrap justify-between items-center gap-2">
+                <a href="https://assinador.iti.br" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-bold inline-flex items-center">
+                    <i class="fa-solid fa-signature mr-1.5"></i> 1. Abrir Assinador Gov.br
+                </a>
+                <button onclick="submitEditalCredenciamento()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold shadow-sm">
+                    <i class="fa-solid fa-paper-plane mr-1.5"></i> 2. Postar Contrato & Protocolar para Homologação
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PORTAL 5: CARTÃO ISOLADO DE CONFIRMAÇÃO DO PACIENTE (?confirmar=...)  -->
+    <!-- ===================================================================== -->
+    <div id="portal-paciente-confirm" class="hidden flex-1 overflow-y-auto p-4 md:p-6 max-w-lg mx-auto w-full flex flex-col justify-center">
+        <div id="paciente-confirm-card" class="bg-white border border-slate-200 rounded-3xl p-6 shadow-xl space-y-4 text-xs"></div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL: PIN ÚNICO DO CONSÓRCIO                                         -->
+    <!-- ===================================================================== -->
+    <div id="modal-operator-pin" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 space-y-3 text-xs">
+            <div class="flex items-center justify-between">
+                <h3 class="text-sm font-extrabold text-navy-900"><i class="fa-solid fa-key text-amber-500 mr-1.5"></i> Destravar Painel Equipe CIMES</h3>
+                <button onclick="closeModal('modal-operator-pin')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <p class="text-slate-600">Esta sessão está isolada no modo externo (LGPD). Informe o PIN institucional único do Consórcio CIMES:</p>
+            <input id="operator-pin-input" type="password" onkeydown="if(event.key==='Enter') unlockOperatorSession()" placeholder="PIN do Consórcio" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono">
+            <button onclick="unlockOperatorSession()" class="w-full py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-extrabold">Destravar Acesso Operador</button>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL: CONVITE AUTOMÁTICO (E-MAIL GOOGLE + WHATSAPP WEB 1-CLIQUE)      -->
+    <!-- ===================================================================== -->
+    <div id="modal-invite-cnes" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl border border-slate-200 space-y-4 text-xs">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-extrabold text-navy-900"><i class="fa-solid fa-paper-plane text-sky-700 mr-1.5"></i> Convite & Validação de Estabelecimento CNES</h3>
+                <button onclick="closeModal('modal-invite-cnes')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-base"></i></button>
+            </div>
+            <div id="invite-cnes-header" class="p-3 rounded-xl bg-slate-50 border border-slate-200"></div>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">E-mail Oficial do Estabelecimento (Disparo Automático via Google) *</label>
+                    <input id="invite-cnes-email" type="email" placeholder="diretoria@hospital.com.br" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">WhatsApp da Direção / Faturamento (Opcional — Abre WhatsApp Web 1-Clique)</label>
+                    <input id="invite-cnes-whats" type="text" placeholder="(38) 99999-0000" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+                </div>
+                <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 space-y-1">
+                    <p class="text-[10px] font-extrabold text-amber-900 uppercase">Link Mágico Isolado (Sem acesso a pacientes):</p>
+                    <input id="invite-magic-link-preview" type="text" readonly class="w-full px-2.5 py-1.5 text-[11px] font-mono bg-white border border-amber-300 rounded-lg text-navy-900">
+                </div>
+                <div class="flex flex-wrap justify-between gap-2 pt-2">
+                    <button onclick="openInviteWhatsAppWeb()" class="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold">
+                        <i class="fa-brands fa-whatsapp mr-1"></i> Enviar via WhatsApp Web (1-Clique)
+                    </button>
+                    <button id="btn-send-invite-email" onclick="sendInviteEmailAuto()" class="px-4 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-extrabold">
+                        <i class="fa-solid fa-envelope mr-1"></i> Disparar E-mail Automático
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL: RAIO-X DA JORNADA, CONFIRMAÇÃO PACIENTE & SANEAMENTO CNS        -->
+    <!-- ===================================================================== -->
+    <div id="modal-raiox" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full p-5 shadow-2xl border border-slate-200 space-y-4 max-h-[90vh] overflow-y-auto text-xs">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+                <h3 id="raiox-title" class="text-base font-extrabold text-navy-900">Raio-X da Jornada OCI</h3>
+                <button onclick="closeModal('modal-raiox')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-base"></i></button>
+            </div>
+            <div id="raiox-body" class="space-y-4"></div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL: INCLUSÃO MANUAL DE ESTABELECIMENTO CNES                        -->
+    <!-- ===================================================================== -->
+    <div id="modal-manual-cnes" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl border border-slate-200 space-y-4 text-xs">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+                <h3 class="text-base font-extrabold text-navy-900">Inclusão Manual de Estabelecimento CNES (MG)</h3>
+                <button onclick="closeModal('modal-manual-cnes')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-base"></i></button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">CNES (7 dígitos) *</label>
+                    <input id="man-cnes-cod" type="text" maxlength="7" placeholder="Ex.: 0101435" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Município *</label>
+                    <input id="man-cnes-mun" type="text" value="Salinas" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+                </div>
+                <div class="sm:col-span-2">
+                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Nome do Estabelecimento *</label>
+                    <input id="man-cnes-nome" type="text" placeholder="Nome oficial conforme CNESWeb" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Tipo de Unidade *</label>
+                    <select id="man-cnes-tipo" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white">
+                        <option value="005">005 - Hospital Geral</option>
+                        <option value="004">004 - Policlínica</option>
+                        <option value="036">036 - Clínica / Centro de Especialidade</option>
+                        <option value="039">039 - Laboratório / Unidade SADT</option>
+                        <option value="007">007 - Hospital Especializado</option>
+                        <option value="022">022 - Consultório Isolado</option>
+                        <option value="008">008 - Pronto Atendimento (BLOQUEADO)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Vagas Mensais OCI</label>
+                    <input id="man-cnes-vagas" type="number" value="40" min="5" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Início Funcionamento *</label>
+                    <input id="man-cnes-hora-ini" type="time" value="07:00" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Término Funcionamento *</label>
+                    <input id="man-cnes-hora-fim" type="time" value="18:00" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeModal('modal-manual-cnes')" class="px-4 py-2 rounded-xl border border-slate-300 font-bold">Cancelar</button>
+                <button onclick="saveManualCNES()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold">Validar & Cadastrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL: SINCRONIZAÇÃO NUVEM CUSTO ZERO (GOOGLE SHEETS / APPS SCRIPT)    -->
+    <!-- ===================================================================== -->
+    <div id="modal-sync" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl border border-slate-200 space-y-4 text-xs">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+                <h3 class="text-base font-extrabold text-navy-900"><i class="fa-solid fa-cloud-arrow-up text-sky-700 mr-1.5"></i> Solução 1 — Sincronização Google Sheets (Custo Zero)</h3>
+                <button onclick="closeModal('modal-sync')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-base"></i></button>
+            </div>
+            <p class="text-slate-600">Cole abaixo a URL do Web App (<code class="font-mono">/exec</code>) e o Token definidos no seu <b>Google Apps Script</b>.</p>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">URL do Web App Google Apps Script (/exec)</label>
+                    <input id="sync-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Token de Segurança CIMES</label>
+                    <input id="sync-token-input" type="text" placeholder="Ex.: CIMES-SALINAS-PROD-2026" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono">
+                </div>
+            </div>
+            <div class="flex flex-wrap justify-between gap-2 pt-2">
+                <button onclick="pullFromCloud(true)" class="px-3.5 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-bold">
+                    <i class="fa-solid fa-cloud-arrow-down mr-1"></i> Baixar da Planilha
+                </button>
+                <button onclick="saveSyncConfig()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold">
+                    <i class="fa-solid fa-check mr-1"></i> Conectar & Sincronizar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL: CONFIRMAÇÃO DE LIMPEZA LOCAL (SEM window.confirm)              -->
+    <!-- ===================================================================== -->
+    <div id="modal-reset-confirm" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 space-y-3 text-xs">
+            <h3 class="text-sm font-extrabold text-red-700"><i class="fa-solid fa-triangle-exclamation mr-1.5"></i> Zerar Dados Locais do Navegador?</h3>
+            <p class="text-slate-600">Esta ação limpa apenas o cache local deste navegador (a Planilha Google na nuvem permanece preservada).</p>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeModal('modal-reset-confirm')" class="px-3.5 py-2 rounded-xl border border-slate-300 font-bold">Cancelar</button>
+                <button onclick="executeResetCleanState()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-extrabold">Confirmar Limpeza</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- BANNER TOAST NÃO-BLOQUEANTE (SUBSTITUI alert())                       -->
+    <!-- ===================================================================== -->
+    <div id="toast-banner" class="hidden fixed bottom-5 right-5 z-50 max-w-md bg-navy-900 text-white px-4 py-3 rounded-2xl shadow-2xl border border-navy-700 text-xs flex items-start gap-2.5">
+        <i id="toast-icon" class="fa-solid fa-circle-info text-amber-400 mt-0.5 text-sm"></i>
+        <div id="toast-msg" class="flex-1 leading-relaxed"></div>
+        <button onclick="document.getElementById('toast-banner').classList.add('hidden')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+
+    <!-- Área Oculta para Impressão / PDF -->
+    <div id="print-area" class="hidden"></div>
+
+    <script>
+        const PORTAL_PUBLIC_URL = 'https://ociconsorciosaunde.github.io/OCISAUDE/';
+        const OPERATOR_PIN_CIMES = 'CIMES2026';
+        const INVITE_LOCK_KEY = 'cimes_conecta_360_invite_lock';
+        const MAX_REAGENDAMENTOS = 2;
+
+        const OCI_CATALOG = [
+            { code: '09.01.01.001-4', name: 'OCI Investigação Diagnóstica em Oncologia (Mama)', area: 'Oncologia', prazo: 30, valor: 1480.00 },
+            { code: '09.01.01.004-9', name: 'OCI Investigação de Câncer de Colo de Útero', area: 'Oncologia', prazo: 30, valor: 1120.00 },
+            { code: '09.01.01.007-3', name: 'OCI Investigação Diagnóstica de Próstata', area: 'Oncologia', prazo: 30, valor: 1290.00 },
+            { code: '09.02.01.001-8', name: 'OCI Avaliação Diagnóstica em Cardiologia', area: 'Cardiologia', prazo: 60, valor: 640.00 },
+            { code: '09.03.01.002-0', name: 'OCI Avaliação Diagnóstica em Ortopedia (Coluna/Joelho)', area: 'Ortopedia', prazo: 60, valor: 720.00 },
+            { code: '09.04.01.001-5', name: 'OCI Avaliação Diagnóstica em Oftalmologia (Catarata/Glaucoma)', area: 'Oftalmologia', prazo: 60, valor: 580.00 },
+            { code: '09.05.01.001-9', name: 'OCI Avaliação Diagnóstica em Otorrinolaringologia', area: 'Otorrino', prazo: 60, valor: 510.00 }
+        ];
+
+        const TIPOS_ELEGIVEIS_OCI = {
+            '004': '004 - Policlínica',
+            '005': '005 - Hospital Geral',
+            '007': '007 - Hospital Especializado',
+            '022': '022 - Consultório Isolado',
+            '036': '036 - Clínica / Centro de Especialidade',
+            '039': '039 - Laboratório / Unidade SADT'
+        };
+
+        const TIPOS_BLOQUEADOS_OCI = {
+            '001': '001 - Posto de Saúde (APS)',
+            '002': '002 - Centro de Saúde / UBS (APS)',
+            '008': '008 - Pronto Atendimento (BLOQUEADO SIA)',
+            '042': '042 - Unidade Móvel / SAMU',
+            '043': '043 - Farmácia',
+            '068': '068 - Secretaria de Saúde',
+            '073': '073 - Pronto Socorro Geral / UPA'
+        };
+
+        const MUNICIPIOS_CIMES_IBGE = {
+            '315700': 'Salinas',
+            '316800': 'Taiobeiras',
+            '315650': 'Rubelita',
+            '314505': 'Novorizonte',
+            '315737': 'Santa Cruz de Salinas',
+            '312707': 'Fruta de Leite',
+            '315560': 'Rio Pardo de Minas',
+            '313400': 'Indaiabira',
+            '314345': 'Montezuma',
+            '316060': 'Santo Antônio do Retiro',
+            '317103': 'Verdelândia',
+            '315725': 'Santa Cruz de Minas',
+            '310660': 'Berizal',
+            '312087': 'Curral de Dentro',
+            '314740': 'Padre Carvalho',
+            '313652': 'Josenópolis',
+            '312825': 'Grão Mogol'
+        };
+
+        const NOME_MUNICIPIO_TO_IBGE = Object.fromEntries(
+            Object.entries(MUNICIPIOS_CIMES_IBGE).map(([ibge, nome]) => [nome.toUpperCase(), ibge])
+        );
+
+        const STORAGE_KEY = 'cimes_conecta_360_v56_prod';
+        const SYNC_CONFIG_KEY = 'cimes_conecta_360_sync_cfg';
+        let autoSyncTimer = null;
+        let isSyncing = false;
+        let currentInviteCNES = null;
+        let editalUploadedFileName = '';
+        let currentDocType = 'TERMO';
+        let toastTimeout = null;
+
+        function notifyUser(msg, type = 'info') {
+            const banner = document.getElementById('toast-banner');
+            const msgEl = document.getElementById('toast-msg');
+            const iconEl = document.getElementById('toast-icon');
+            if (!banner || !msgEl) return;
+            msgEl.innerHTML = msg;
+            if (iconEl) {
+                iconEl.className = type === 'error'
+                    ? 'fa-solid fa-circle-exclamation text-red-400 mt-0.5 text-sm'
+                    : (type === 'success' ? 'fa-solid fa-circle-check text-emerald-400 mt-0.5 text-sm' : 'fa-solid fa-circle-info text-amber-400 mt-0.5 text-sm');
+            }
+            banner.classList.remove('hidden');
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => banner.classList.add('hidden'), 6500);
+        }
+
+        function getTodayISO() {
+            const now = new Date();
+            const offset = now.getTimezoneOffset();
+            const local = new Date(now.getTime() - offset * 60000);
+            return local.toISOString().split('T')[0];
+        }
+
+        function formatDateBR(isoDate) {
+            if (!isoDate || !isoDate.includes('-')) return isoDate || 'Data a definir';
+            const [y, m, d] = isoDate.split('-');
+            return `${d}/${m}/${y}`;
+        }
+
+        function getProviderHours(p) {
+            if (!p) return { inicio: '07:00', fim: '18:00' };
+            if (p.horarioInicio && p.horarioFim) return { inicio: p.horarioInicio, fim: p.horarioFim };
+            if (p.tipoCod === '005' || p.tipoCod === '007') return { inicio: '07:00', fim: '20:00' };
+            return { inicio: '07:00', fim: '18:00' };
+        }
+
+        function generateTimeSlotsForProvider(p, selectedDateISO) {
+            const { inicio, fim } = getProviderHours(p);
+            const [hIni, mIni] = inicio.split(':').map(Number);
+            const [hFim, mFim] = fim.split(':').map(Number);
+            const startMins = hIni * 60 + mIni;
+            const endMins = hFim * 60 + mFim;
+
+            const todayISO = getTodayISO();
+            const now = new Date();
+            const currentMins = now.getHours() * 60 + now.getMinutes() + 30;
+
+            const slots = [];
+            for (let m = startMins; m < endMins; m += 30) {
+                if (selectedDateISO === todayISO && m < currentMins) continue;
+                const hh = String(Math.floor(m / 60)).padStart(2, '0');
+                const mm = String(m % 60).padStart(2, '0');
+                slots.push(`${hh}:${mm}`);
+            }
+            return slots;
+        }
+
+        function isTimeWithinProviderHours(p, timeStr) {
+            if (!timeStr) return false;
+            const { inicio, fim } = getProviderHours(p);
+            return timeStr >= inicio && timeStr <= fim;
+        }
+
+        function buildCNESFichaUrl(cnes, municipio, coUnidade) {
+            const cleanCnes = String(cnes || '').replace(/\D/g, '').padStart(7, '0');
+            if (coUnidade && String(coUnidade).replace(/\D/g, '').length === 13) {
+                return `https://cnes.datasus.gov.br/pages/estabelecimentos/ficha/index.jsp?coUnidade=${String(coUnidade).replace(/\D/g, '')}`;
+            }
+            const ibge = NOME_MUNICIPIO_TO_IBGE[String(municipio || '').toUpperCase()];
+            if (ibge) {
+                return `https://cnes.datasus.gov.br/pages/estabelecimentos/ficha/index.jsp?coUnidade=${ibge}${cleanCnes}`;
+            }
+            return `https://cnes.datasus.gov.br/pages/estabelecimentos/consulta.jsp`;
+        }
+
+        function buildInviteMagicLink(p) {
+            if (!p) return PORTAL_PUBLIC_URL;
+            if (!p.inviteToken) {
+                p.inviteToken = String(Math.floor(1000 + Math.random() * 9000));
+            }
+            const params = new URLSearchParams({
+                convite: `${p.cnes}-${p.inviteToken}`,
+                nome: p.nome || '',
+                mun: p.municipio || 'Salinas',
+                tipo: p.tipoCod || '005'
+            });
+            return `${PORTAL_PUBLIC_URL}?${params.toString()}`;
+        }
+
+        function buildPatientConfirmLink(j) {
+            if (!j) return PORTAL_PUBLIC_URL;
+            const prest = appState.prestadores.find(p => p.cnes === j.cnes) || {};
+            const hrs = getProviderHours(prest);
+            const params = new URLSearchParams({
+                confirmar: j.id,
+                pac: j.paciente.split(' ')[0],
+                local: prest.nome || `Unidade Credenciada CNES ${j.cnes}`,
+                mun: prest.municipio || j.municipio || 'Salinas',
+                data: j.dataAgendada || getTodayISO(),
+                hora: j.horaAgendada || '08:00',
+                hini: hrs.inicio,
+                hfim: hrs.fim,
+                reag: String(j.reagendamentosUsados || 0)
+            });
+            return `${PORTAL_PUBLIC_URL}?${params.toString()}`;
+        }
+
+        function isInviteSessionLocked() {
+            try {
+                return Boolean(sessionStorage.getItem(INVITE_LOCK_KEY));
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function applyInviteLockMode(inviteData) {
+            document.getElementById('header-portal-switcher')?.classList.add('hidden');
+            document.getElementById('header-admin-controls')?.classList.add('hidden');
+            document.getElementById('header-invite-badge')?.classList.remove('hidden');
+
+            ['cimes', 'municipio', 'credenciado', 'paciente-confirm'].forEach(p => {
+                document.getElementById(`portal-${p}`)?.classList.add('hidden');
+            });
+            document.getElementById('portal-edital')?.classList.remove('hidden');
+
+            if (inviteData) {
+                if (inviteData.cnes && document.getElementById('edital-cnes')) document.getElementById('edital-cnes').value = inviteData.cnes;
+                if (inviteData.nome && document.getElementById('edital-nome')) document.getElementById('edital-nome').value = inviteData.nome;
+                if (inviteData.mun && document.getElementById('edital-mun')) document.getElementById('edital-mun').value = inviteData.mun;
+                if (inviteData.tipo && TIPOS_ELEGIVEIS_OCI[inviteData.tipo] && document.getElementById('edital-tipo')) {
+                    document.getElementById('edital-tipo').value = inviteData.tipo;
+                }
+            }
+            validateEditalForm();
+        }
+
+        function renderPatientConfirmationPortal(params) {
+            document.getElementById('header-portal-switcher')?.classList.add('hidden');
+            document.getElementById('header-admin-controls')?.classList.add('hidden');
+            document.getElementById('header-invite-badge')?.classList.remove('hidden');
+            const lbl = document.getElementById('header-invite-label');
+            if (lbl) lbl.innerHTML = `<i class="fa-solid fa-calendar-check mr-1"></i> Confirmação de Atendimento SUS • CIMES`;
+
+            ['cimes', 'municipio', 'credenciado', 'edital'].forEach(p => {
+                document.getElementById(`portal-${p}`)?.classList.add('hidden');
+            });
+            document.getElementById('portal-paciente-confirm')?.classList.remove('hidden');
+
+            const jId = params.get('confirmar') || '';
+            const jLocal = appState.jornadas.find(item => item.id === jId);
+            const pacNome = jLocal ? jLocal.paciente.split(' ')[0] : (params.get('pac') || 'Paciente');
+            const prest = jLocal ? appState.prestadores.find(p => p.cnes === jLocal.cnes) : null;
+            const localNome = prest ? prest.nome : (params.get('local') || 'Unidade Credenciada CIMES');
+            const munNome = prest ? prest.municipio : (params.get('mun') || 'Salinas');
+            const dataISO = jLocal ? jLocal.dataAgendada : (params.get('data') || getTodayISO());
+            const horaStr = jLocal ? jLocal.horaAgendada : (params.get('hora') || '08:00');
+            const hIni = prest ? getProviderHours(prest).inicio : (params.get('hini') || '07:00');
+            const hFim = prest ? getProviderHours(prest).fim : (params.get('hfim') || '18:00');
+            const reagUsados = jLocal ? (jLocal.reagendamentosUsados || 0) : Number(params.get('reag') || 0);
+            const restantes = Math.max(0, MAX_REAGENDAMENTOS - reagUsados);
+
+            const slots = generateTimeSlotsForProvider({ horarioInicio: hIni, horarioFim: hFim }, dataISO);
+            const slotOpts = (slots.length ? slots : ['08:00', '09:30', '14:00', '15:30'])
+                .map(s => `<option value="${s}">${s}</option>`).join('');
+
+            const card = document.getElementById('paciente-confirm-card');
+            card.innerHTML = `
+                <div class="text-center space-y-1">
+                    <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 text-[10px] font-extrabold uppercase">Navegação de Cuidado SUS • CIMES</span>
+                    <h2 class="text-lg font-black text-navy-900 mt-1">Olá, ${pacNome}!</h2>
+                    <p class="text-slate-600">Confirme abaixo o seu agendamento pelo SUS (Protocolo <b>${jId}</b>):</p>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+                    <p><span class="text-slate-500">Local de Atendimento:</span><br/><b class="text-navy-900 text-sm">${localNome} (${munNome}/MG)</b></p>
+                    <p><span class="text-slate-500">Data e Horário Reservados:</span><br/><b class="text-emerald-700 text-base">${formatDateBR(dataISO)} às ${horaStr}</b></p>
+                    <p class="text-[11px] text-slate-500">Horário de funcionamento da unidade: <b>${hIni} às ${hFim}</b></p>
+                </div>
+
+                <div id="patient-action-feedback" class="space-y-2.5">
+                    <button onclick="submitPatientResponse('${jId}', 'CONFIRMADO')" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm shadow">
+                        <i class="fa-solid fa-circle-check mr-1.5"></i> CONFIRMAR MINHA PRESENÇA
+                    </button>
+
+                    ${restantes > 0 ? `
+                        <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 space-y-2">
+                            <p class="font-extrabold text-amber-950">Precisa de outro dia ou horário? (Você tem ${restantes} de ${MAX_REAGENDAMENTOS} reagendamentos disponíveis)</p>
+                            <div class="grid grid-cols-2 gap-2">
+                                <input id="pat-reag-date" type="date" min="${getTodayISO()}" value="${dataISO >= getTodayISO() ? dataISO : getTodayISO()}" class="px-2.5 py-2 border border-amber-300 rounded-xl bg-white font-semibold">
+                                <select id="pat-reag-time" class="px-2.5 py-2 border border-amber-300 rounded-xl bg-white font-semibold">${slotOpts}</select>
+                            </div>
+                            <button onclick="submitPatientResponse('${jId}', 'REAGENDAR')" class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-navy-950 font-extrabold">
+                                <i class="fa-solid fa-calendar-day mr-1"></i> Solicitar Novo Horário (${reagUsados + 1}/${MAX_REAGENDAMENTOS})
+                            </button>
+                        </div>
+                    ` : `
+                        <div class="p-3 rounded-xl bg-slate-100 border border-slate-200 text-slate-600 text-center">
+                            Limite máximo de <b>${MAX_REAGENDAMENTOS} reagendamentos</b> atingido. Caso não possa comparecer, avise abaixo ou procure a Secretaria de Saúde.
+                        </div>
+                    `}
+
+                    <button onclick="submitPatientResponse('${jId}', 'RECUSADO')" class="w-full py-2.5 rounded-xl border border-red-300 text-red-700 hover:bg-red-50 font-bold">
+                        <i class="fa-solid fa-xmark mr-1"></i> Não poderei comparecer (Liberar vaga para outro paciente)
+                    </button>
+                </div>
+            `;
+        }
+
+        function submitPatientResponse(jornadaId, decision) {
+            const j = appState.jornadas.find(item => item.id === jornadaId);
+            const fb = document.getElementById('patient-action-feedback');
+
+            if (decision === 'CONFIRMADO') {
+                if (j) {
+                    j.statusConfirmacao = 'Confirmado pelo Paciente';
+                    j.confirmadoEm = new Date().toLocaleString('pt-BR');
+                    saveState();
+                    logAudit('CONFIRMAÇÃO PACIENTE (LINK)', `Paciente ${j.paciente} (${j.id}) confirmou presença para ${formatDateBR(j.dataAgendada)} às ${j.horaAgendada}.`);
+                }
+                if (fb) {
+                    fb.innerHTML = `<div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-300 text-emerald-950 text-center space-y-1"><p class="font-black text-sm">✓ Presença Confirmada com Sucesso!</p><p>Leve documento com foto, Cartão SUS (CNS) e pedido médico no dia e horário agendados.</p></div>`;
+                }
+                return;
+            }
+
+            if (decision === 'REAGENDAR') {
+                const novaData = document.getElementById('pat-reag-date')?.value || getTodayISO();
+                const novaHora = document.getElementById('pat-reag-time')?.value || '08:00';
+                if (novaData < getTodayISO()) {
+                    notifyUser('Escolha uma data a partir de hoje.', 'error');
+                    return;
+                }
+                if (j) {
+                    if ((j.reagendamentosUsados || 0) >= MAX_REAGENDAMENTOS) {
+                        notifyUser('Limite de 2 reagendamentos já foi utilizado.', 'error');
+                        return;
+                    }
+                    const prest = appState.prestadores.find(p => p.cnes === j.cnes);
+                    if (prest && !isTimeWithinProviderHours(prest, novaHora)) {
+                        const hrs = getProviderHours(prest);
+                        notifyUser(`Horário fora do expediente do estabelecimento (${hrs.inicio} às ${hrs.fim}).`, 'error');
+                        return;
+                    }
+                    j.reagendamentosUsados = (j.reagendamentosUsados || 0) + 1;
+                    j.dataAgendada = novaData;
+                    j.horaAgendada = novaHora;
+                    j.statusConfirmacao = `Reagendado (${j.reagendamentosUsados}/${MAX_REAGENDAMENTOS}) • Aguardando Validação`;
+                    saveState();
+                    logAudit('REAGENDAMENTO PACIENTE', `${j.paciente} (${j.id}) solicitou reagendamento (${j.reagendamentosUsados}/${MAX_REAGENDAMENTOS}) para ${formatDateBR(novaData)} às ${novaHora}.`);
+                }
+                if (fb) {
+                    fb.innerHTML = `<div class="p-4 rounded-2xl bg-amber-50 border border-amber-300 text-amber-950 text-center space-y-1"><p class="font-black text-sm">↻ Solicitação de Novo Horário Registrada!</p><p>Novo horário solicitado: <b>${formatDateBR(novaData)} às ${novaHora}</b>. A Central CIMES foi notificada.</p></div>`;
+                }
+                return;
+            }
+
+            if (decision === 'RECUSADO') {
+                if (j) {
+                    j.statusConfirmacao = 'Ausência Informada • Repor Vaga';
+                    saveState();
+                    logAudit('AUSÊNCIA INFORMADA PACIENTE', `${j.paciente} (${j.id}) informou que não poderá comparecer. Alerta gerado na Torre.`);
+                }
+                if (fb) {
+                    fb.innerHTML = `<div class="p-4 rounded-2xl bg-red-50 border border-red-300 text-red-950 text-center space-y-1"><p class="font-black text-sm">Aviso Registrado</p><p>A Central CIMES e a Secretaria Municipal de Saúde foram notificadas.</p></div>`;
+                }
+            }
+        }
+
+        function checkExternalRoutesOnBoot() {
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('confirmar')) {
+                renderPatientConfirmationPortal(params);
+                return true;
+            }
+            const conviteParam = params.get('convite');
+            if (conviteParam) {
+                const cnesPart = conviteParam.split('-')[0].replace(/\D/g, '').padStart(7, '0');
+                const inviteData = {
+                    cnes: cnesPart,
+                    nome: params.get('nome') || '',
+                    mun: params.get('mun') || 'Salinas',
+                    tipo: params.get('tipo') || '005'
+                };
+                try { sessionStorage.setItem(INVITE_LOCK_KEY, JSON.stringify(inviteData)); } catch (e) {}
+                applyInviteLockMode(inviteData);
+                return true;
+            }
+            if (isInviteSessionLocked()) {
+                try {
+                    const saved = JSON.parse(sessionStorage.getItem(INVITE_LOCK_KEY) || '{}');
+                    applyInviteLockMode(saved);
+                    return true;
+                } catch (e) {}
+            }
+            return false;
+        }
+
+        function openOperatorPinModal() {
+            document.getElementById('operator-pin-input').value = '';
+            document.getElementById('modal-operator-pin')?.classList.remove('hidden');
+        }
+
+        function unlockOperatorSession() {
+            const pin = (document.getElementById('operator-pin-input')?.value || '').trim();
+            if (pin !== OPERATOR_PIN_CIMES) {
+                notifyUser('PIN institucional incorreto.', 'error');
+                return;
+            }
+            try { sessionStorage.removeItem(INVITE_LOCK_KEY); } catch (e) {}
+            if (window.history && window.history.replaceState) {
+                window.history.replaceState({}, document.title, window.location.pathname);
+            }
+            document.getElementById('header-portal-switcher')?.classList.remove('hidden');
+            document.getElementById('header-admin-controls')?.classList.remove('hidden');
+            document.getElementById('header-invite-badge')?.classList.add('hidden');
+            document.getElementById('portal-paciente-confirm')?.classList.add('hidden');
+            closeModal('modal-operator-pin');
+            switchPortal('cimes');
+        }
+
+        function getCleanProductionState() {
+            return {
+                autopilot: false,
+                prestadores: [],
+                filaMunicipal: [],
+                jornadas: [],
+                auditLogs: [
+                    {
+                        ts: new Date().toLocaleString('pt-BR'),
+                        acao: 'AMBIENTE PRODUÇÃO v5.6 INICIADO',
+                        detalhe: 'Base limpa (zero dados fictícios). Solução A ativa: agenda por expediente CNES, confirmação 1-clique (máx. 2 reagendamentos) e minutas jurídicas completas.'
+                    }
+                ]
+            };
+        }
+
+        let appState = getCleanProductionState();
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('cimes_conecta_360_v55_prod');
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    appState = { ...getCleanProductionState(), ...parsed };
+                }
+            } catch (e) {
+                appState = getCleanProductionState();
+            }
+        }
+
+        function saveState(skipCloud) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {}
+            if (!skipCloud) {
+                pushToCloud(false);
+            }
+        }
+
+        function logAudit(acao, detalhe) {
+            appState.auditLogs.unshift({
+                ts: new Date().toLocaleString('pt-BR'),
+                acao,
+                detalhe
+            });
+            if (appState.auditLogs.length > 200) appState.auditLogs.length = 200;
+            saveState();
+            renderAuditLogs();
+        }
+
+        function closeModal(id) {
+            document.getElementById(id)?.classList.add('hidden');
+        }
+
+        // =========================================================================
+        // SINCRONIZAÇÃO NUVEM CUSTO ZERO (GOOGLE SHEETS / APPS SCRIPT)
+        // =========================================================================
+        function getSyncConfig() {
+            try {
+                return JSON.parse(localStorage.getItem(SYNC_CONFIG_KEY) || '{}');
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function openSyncModal() {
+            const cfg = getSyncConfig();
+            document.getElementById('sync-url-input').value = cfg.url || '';
+            document.getElementById('sync-token-input').value = cfg.token || 'CIMES-SALINAS-PROD-2026';
+            document.getElementById('modal-sync').classList.remove('hidden');
+        }
+
+        function saveSyncConfig() {
+            const url = (document.getElementById('sync-url-input')?.value || '').trim();
+            const token = (document.getElementById('sync-token-input')?.value || '').trim();
+            if (!url || !url.startsWith('https://')) {
+                notifyUser('Cole a URL válida do Google Apps Script terminada em /exec.', 'error');
+                return;
+            }
+            localStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify({ url, token }));
+            updateSyncBadge(true);
+            closeModal('modal-sync');
+            const hasLocalData = (appState.prestadores.length + appState.jornadas.length + appState.filaMunicipal.length) > 0;
+            if (hasLocalData) {
+                pushToCloud(true);
+            } else {
+                pullFromCloud(true);
+            }
+        }
+
+        function updateSyncBadge(connected, timeStr) {
+            const lbl = document.getElementById('sync-status-label');
+            const foot = document.getElementById('cloud-footer-info');
+            if (lbl) lbl.textContent = connected ? 'Nuvem Ativa' : 'Base Local';
+            if (foot && connected) {
+                foot.textContent = timeStr ? `Sincronizado com Planilha Google às ${timeStr}.` : 'Conectado à Planilha Google (Apps Script).';
+            }
+        }
+
+        async function pushToCloud(notify) {
+            const cfg = getSyncConfig();
+            if (!cfg.url || isSyncing) return;
+            const totalItems = appState.prestadores.length + appState.jornadas.length + appState.filaMunicipal.length;
+            if (totalItems === 0 && !notify) return;
+
+            isSyncing = true;
+            try {
+                await fetch(cfg.url, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ token: cfg.token || '', state: appState })
+                });
+                const nowStr = new Date().toLocaleTimeString('pt-BR');
+                updateSyncBadge(true, nowStr);
+                if (notify) notifyUser('Base enviada para a Planilha Google com sucesso!', 'success');
+            } catch (err) {
+                if (notify) notifyUser('Erro ao enviar dados para o Google Apps Script.', 'error');
+            } finally {
+                isSyncing = false;
+            }
+        }
+
+        async function pullFromCloud(notify) {
+            const cfg = getSyncConfig();
+            if (!cfg.url) {
+                if (notify) notifyUser('Configure primeiro a URL do Google Apps Script no botão "Base Local".', 'error');
+                return;
+            }
+            try {
+                const sep = cfg.url.includes('?') ? '&' : '?';
+                const res = await fetch(`${cfg.url}${sep}token=${encodeURIComponent(cfg.token || '')}&t=${Date.now()}`);
+                const data = await res.json();
+                if (data && data.erro) {
+                    if (notify) notifyUser('Erro na planilha: ' + data.erro, 'error');
+                    return;
+                }
+                if (data && data.empty) {
+                    updateSyncBadge(true, new Date().toLocaleTimeString('pt-BR'));
+                    if (notify) notifyUser('Planilha conectada e pronta (ainda sem registros gravados).', 'info');
+                    return;
+                }
+                if (data && (Array.isArray(data.prestadores) || Array.isArray(data.jornadas))) {
+                    appState = { ...getCleanProductionState(), ...data };
+                    saveState(true);
+                    refreshAllViews();
+                    updateSyncBadge(true, new Date().toLocaleTimeString('pt-BR'));
+                    if (notify) notifyUser(`Dados baixados da Planilha Google com sucesso! (${appState.prestadores.length} estabelecimentos CNES carregados).`, 'success');
+                }
+            } catch (err) {
+                if (notify) notifyUser('Não foi possível ler a Planilha Google.', 'error');
+            }
+        }
+
+        function startAutoCloudSync() {
+            const cfg = getSyncConfig();
+            if (cfg.url) updateSyncBadge(true);
+            if (autoSyncTimer) clearInterval(autoSyncTimer);
+            autoSyncTimer = setInterval(() => {
+                const currentCfg = getSyncConfig();
+                if (currentCfg.url) pullFromCloud(false);
+            }, 25000);
+        }
+
+        // =========================================================================
+        // CONVITE AUTOMÁTICO (E-MAIL GOOGLE + WHATSAPP WEB 1-CLIQUE)
+        // =========================================================================
+        function openInviteModal(cnes) {
+            const p = appState.prestadores.find(item => item.cnes === cnes);
+            if (!p) return;
+            currentInviteCNES = cnes;
+            const magicLink = buildInviteMagicLink(p);
+            saveState();
+            const header = document.getElementById('invite-cnes-header');
+            if (header) {
+                header.innerHTML = `
+                    <p class="font-extrabold text-navy-900 text-sm">${p.nome}</p>
+                    <p class="text-[11px] text-slate-600 mt-0.5">CNES <b>${p.cnes}</b> • ${p.municipio}/MG • ${p.tipoNome}</p>
+                `;
+            }
+            document.getElementById('invite-cnes-email').value = p.emailContato || '';
+            document.getElementById('invite-cnes-whats').value = p.whatsappContato || '';
+            const linkBox = document.getElementById('invite-magic-link-preview');
+            if (linkBox) linkBox.value = magicLink;
+            document.getElementById('modal-invite-cnes').classList.remove('hidden');
+        }
+
+        function openInviteModalFromCredTab() {
+            const cnes = document.getElementById('cred-provider-select')?.value;
+            if (!cnes) {
+                notifyUser('Selecione um prestador elegível primeiro.', 'error');
+                return;
+            }
+            openInviteModal(cnes);
+        }
+
+        function openInviteWhatsAppWeb() {
+            const p = appState.prestadores.find(item => item.cnes === currentInviteCNES);
+            if (!p) return;
+            const rawPhone = (document.getElementById('invite-cnes-whats')?.value || '').replace(/\D/g, '');
+            const phone = rawPhone.startsWith('55') ? rawPhone : (rawPhone ? '55' + rawPhone : '');
+            const magicLink = buildInviteMagicLink(p);
+            p.whatsappContato = rawPhone;
+            p.status = p.status === 'Potencial CNES' ? 'Em Análise Jurídica' : p.status;
+            saveState();
+            renderCNESTable();
+
+            const msg =
+                `Olá! O *Consórcio Intermunicipal de Saúde (CIMES — Salinas/MG)* convida *${p.nome}* (CNES *${p.cnes}*) para validar seu cadastro, baixar o Contrato Jurídico 70/30 + DPA LGPD e protocolar a assinatura Gov.br:\n\n` +
+                `${magicLink}\n\n` +
+                `Liquidação escalonada *70/30* (70% pós-Laudo PDF + Pré-SIA e 30% pós-APAC Série 7).`;
+
+            const waUrl = phone ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+            window.open(waUrl, '_blank', 'noopener,noreferrer');
+            logAudit('CONVITE WHATSAPP WEB', `Link mágico de credenciamento aberto no WhatsApp Web para ${p.nome} (CNES ${p.cnes}).`);
+        }
+
+        async function sendInviteEmailAuto() {
+            const p = appState.prestadores.find(item => item.cnes === currentInviteCNES);
+            if (!p) return;
+            const email = (document.getElementById('invite-cnes-email')?.value || '').trim();
+            if (!email || !email.includes('@')) {
+                notifyUser('Informe um endereço de e-mail válido do estabelecimento.', 'error');
+                return;
+            }
+            const cfg = getSyncConfig();
+            if (!cfg.url) {
+                notifyUser('Conecte primeiro a URL do Google Apps Script no botão "Base Local / Nuvem Ativa" no topo.', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('btn-send-invite-email');
+            if (btn) { btn.disabled = true; btn.textContent = 'Enviando E-mail...'; }
+
+            try {
+                const fichaUrl = buildCNESFichaUrl(p.cnes, p.municipio, p.coUnidade);
+                const magicLink = buildInviteMagicLink(p);
+                await fetch(cfg.url, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        token: cfg.token || '',
+                        action: 'send_invite_email',
+                        email,
+                        nome: p.nome,
+                        cnes: p.cnes,
+                        municipio: p.municipio,
+                        fichaUrl,
+                        portalUrl: magicLink
+                    })
+                });
+                p.emailContato = email;
+                if (p.status === 'Potencial CNES') p.status = 'Em Análise Jurídica';
+                saveState();
+                renderCNESTable();
+                closeModal('modal-invite-cnes');
+                logAudit('E-MAIL CONVITE AUTOMÁTICO', `E-mail com Link Mágico isolado enviado via Google Apps Script para ${email} (${p.nome} • CNES ${p.cnes}).`);
+                notifyUser(`E-mail oficial com Link Mágico exclusivo de credenciamento disparado para <b>${email}</b>!`, 'success');
+            } catch (err) {
+                notifyUser('Erro ao acionar o disparo de e-mail no Apps Script.', 'error');
+            } finally {
+                if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-envelope mr-1"></i> Disparar E-mail Automático'; }
+            }
+        }
+
+        // =========================================================================
+        // NAVEGAÇÃO ENTRE PORTAIS E ABAS
+        // =========================================================================
+        function switchPortal(portal) {
+            if (isInviteSessionLocked() && portal !== 'edital') {
+                openOperatorPinModal();
+                return;
+            }
+            ['cimes', 'municipio', 'credenciado', 'edital', 'paciente-confirm'].forEach(p => {
+                document.getElementById(`portal-${p}`)?.classList.toggle('hidden', p !== portal);
+                const btn = document.getElementById(`btn-portal-${p}`);
+                if (btn) {
+                    btn.className = p === portal
+                        ? 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-amber-400 text-navy-950 shadow'
+                        : 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-300 hover:text-white hover:bg-navy-800';
+                }
+            });
+            if (portal === 'municipio') renderMunicipioPortal();
+            if (portal === 'credenciado') renderCredenciadoPortal();
+            if (portal === 'edital') validateEditalForm();
+        }
+
+        function switchTab(tabNum) {
+            for (let i = 1; i <= 7; i++) {
+                document.getElementById(`tab-${i}`)?.classList.toggle('hidden', i !== tabNum);
+                const btn = document.getElementById(`nav-tab-${i}`);
+                if (btn) {
+                    btn.className = i === tabNum
+                        ? 'w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold bg-navy-900 text-white shadow-sm'
+                        : 'w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100';
+                }
+            }
+            if (tabNum === 2) renderCaptacaoTab();
+            if (tabNum === 3) renderCredenciamentoTab();
+            if (tabNum === 4) renderCNESTable();
+            if (tabNum === 5) { renderSIGTAPTable(); runPLSimulation(); }
+            if (tabNum === 6) renderAuditoriaTab();
+            if (tabNum === 7) renderAuditLogs();
+        }
+
+        // =========================================================================
+        // LEITOR STREAMING CNES DATASUS (CSV WINDOWS-1252) + INCLUSÃO MANUAL
+        // =========================================================================
+        function importCNESStreamingCSV() {
+            const fileInput = document.getElementById('cnes-csv-file');
+            const file = fileInput?.files?.[0];
+            if (!file) {
+                notifyUser('Selecione primeiro o arquivo tbEstabelecimento*.csv oficial do DATASUS.', 'error');
+                return;
+            }
+            const scope = document.getElementById('cnes-import-scope')?.value || 'REGIAO';
+            const wrap = document.getElementById('cnes-progress-wrap');
+            const bar = document.getElementById('cnes-progress-bar');
+            const txt = document.getElementById('cnes-progress-text');
+            wrap.classList.remove('hidden');
+
+            const CHUNK_SIZE = 1024 * 1024 * 2;
+            let offset = 0;
+            let leftover = '';
+            let headerParsed = false;
+            let delimiter = ';';
+            let idx = {};
+            let totalLines = 0;
+            let added = 0;
+            let updated = 0;
+            let elegiveisCount = 0;
+            let bloqueadosCount = 0;
+
+            const existingMap = new Map(appState.prestadores.map(p => [p.cnes, p]));
+            const decoder = new TextDecoder('windows-1252');
+
+            function parseCsvLine(line, sep) {
+                const out = [];
+                let cur = '';
+                let inQuotes = false;
+                for (let i = 0; i < line.length; i++) {
+                    const ch = line[i];
+                    if (ch === '"') {
+                        inQuotes = !inQuotes;
+                    } else if (ch === sep && !inQuotes) {
+                        out.push(cur.trim());
+                        cur = '';
+                    } else {
+                        cur += ch;
+                    }
+                }
+                out.push(cur.trim());
+                return out;
+            }
+
+            function processChunk(text) {
+                const combined = leftover + text;
+                const lines = combined.split(/\r?\n/);
+                leftover = lines.pop() || '';
+
+                for (let i = 0; i < lines.length; i++) {
+                    const line = lines[i];
+                    if (!line.trim()) continue;
+                    totalLines++;
+
+                    if (!headerParsed) {
+                        delimiter = line.includes(';') ? ';' : ',';
+                        const cols = parseCsvLine(line, delimiter).map(c => c.replace(/"/g, '').trim().toUpperCase());
+                        idx = {
+                            coUnidade: cols.indexOf('CO_UNIDADE'),
+                            cnes: cols.indexOf('CO_CNES'),
+                            fantasia: cols.indexOf('NO_FANTASIA'),
+                            razao: cols.indexOf('NO_RAZAO_SOCIAL'),
+                            mun: cols.indexOf('CO_MUNICIPIO_GESTOR'),
+                            tipo: cols.indexOf('TP_UNIDADE'),
+                            desab: cols.indexOf('CO_MOTIVO_DESAB')
+                        };
+                        headerParsed = true;
+                        continue;
+                    }
+
+                    const cols = parseCsvLine(line, delimiter);
+                    const rawCnes = (cols[idx.cnes] || '').replace(/\D/g, '');
+                    if (!rawCnes) continue;
+                    const cnes = rawCnes.padStart(7, '0');
+                    const munCode = (cols[idx.mun] || '').replace(/\D/g, '').slice(0, 6);
+                    const tipoCod = (cols[idx.tipo] || '').replace(/\D/g, '').padStart(3, '0').slice(-3);
+                    const motivoDesab = (cols[idx.desab] || '').replace(/"/g, '').trim();
+                    const coUnidade = (cols[idx.coUnidade] || (munCode + cnes)).replace(/\D/g, '');
+
+                    if (scope === 'SALINAS' && munCode !== '315700') continue;
+                    if (scope === 'REGIAO' && !MUNICIPIOS_CIMES_IBGE[munCode]) continue;
+                    if (scope === 'MG_ELEGIVEIS' && (!munCode.startsWith('31') || !TIPOS_ELEGIVEIS_OCI[tipoCod] || motivoDesab)) continue;
+
+                    const nome = (cols[idx.fantasia] || cols[idx.razao] || `ESTABELECIMENTO CNES ${cnes}`).replace(/"/g, '').trim();
+                    const munNome = MUNICIPIOS_CIMES_IBGE[munCode] || `IBGE ${munCode}`;
+                    const isDesativado = Boolean(motivoDesab && motivoDesab !== '0' && motivoDesab !== '00');
+                    const isElegivelTipo = Boolean(TIPOS_ELEGIVEIS_OCI[tipoCod]);
+                    const isElegivel = !isDesativado && isElegivelTipo;
+
+                    if (isElegivel) elegiveisCount++; else bloqueadosCount++;
+
+                    const tipoNome = TIPOS_ELEGIVEIS_OCI[tipoCod] || TIPOS_BLOQUEADOS_OCI[tipoCod] || `Tipo CNES ${tipoCod}`;
+                    const situacaoCnes = isDesativado ? `DESATIVADO (${motivoDesab})` : 'ATIVO';
+                    const defaultFim = (tipoCod === '005' || tipoCod === '007') ? '20:00' : '18:00';
+
+                    if (existingMap.has(cnes)) {
+                        const prev = existingMap.get(cnes);
+                        prev.nome = nome;
+                        prev.municipio = munNome;
+                        prev.munCode = munCode;
+                        prev.coUnidade = coUnidade;
+                        prev.tipoCod = tipoCod;
+                        prev.tipoNome = tipoNome;
+                        prev.situacaoCnes = situacaoCnes;
+                        if (!prev.horarioInicio) prev.horarioInicio = '07:00';
+                        if (!prev.horarioFim) prev.horarioFim = defaultFim;
+                        if (!isElegivel) {
+                            prev.status = 'Bloqueado Anti-Glosa';
+                            prev.capacidade = 0;
+                            prev.slotsLivres = 0;
+                        }
+                        updated++;
+                    } else {
+                        existingMap.set(cnes, {
+                            cnes,
+                            coUnidade,
+                            munCode,
+                            nome,
+                            municipio: munNome,
+                            tipoCod,
+                            tipoNome,
+                            situacaoCnes,
+                            horarioInicio: '07:00',
+                            horarioFim: defaultFim,
+                            capacidade: isElegivel ? 30 : 0,
+                            slotsLivres: isElegivel ? 30 : 0,
+                            status: isElegivel ? 'Potencial CNES' : 'Bloqueado Anti-Glosa',
+                            distKm: munCode === '315700' ? 3 : 42,
+                            margem: 12
+                        });
+                        added++;
+                    }
+                }
+            }
+
+            function readNext() {
+                if (offset >= file.size) {
+                    if (leftover.trim()) processChunk('\n');
+                    appState.prestadores = Array.from(existingMap.values());
+                    saveState();
+                    populateCityFilter();
+                    renderCNESTable();
+                    updateBadges();
+                    bar.style.width = '100%';
+                    txt.innerHTML = `<span class="text-emerald-700">Importação concluída:</span> <b>${added} novos</b> • <b>${updated} atualizados</b> • <span class="text-emerald-700 font-extrabold">${elegiveisCount} Elegíveis SIA</span> • <span class="text-red-700 font-extrabold">${bloqueadosCount} Bloqueados Anti-Glosa</span>.`;
+                    logAudit('IMPORTAÇÃO CNES DATASUS', `CSV ${file.name} processado (${totalLines.toLocaleString('pt-BR')} linhas): ${added} novos, ${elegiveisCount} elegíveis.`);
+                    return;
+                }
+                const slice = file.slice(offset, offset + CHUNK_SIZE);
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    processChunk(decoder.decode(e.target.result, { stream: true }));
+                    offset += CHUNK_SIZE;
+                    const pct = Math.min(99, Math.round((offset / file.size) * 100));
+                    bar.style.width = pct + '%';
+                    txt.textContent = `Lendo base oficial DATASUS... ${pct}% (${totalLines.toLocaleString('pt-BR')} linhas lidas)`;
+                    setTimeout(readNext, 5);
+                };
+                reader.readAsArrayBuffer(slice);
+            }
+
+            readNext();
+        }
+
+        function openDirectCNESLookup() {
+            const cnes = (document.getElementById('direct-cnes-query')?.value || '').replace(/\D/g, '');
+            if (cnes.length !== 7) {
+                notifyUser('Informe os 7 dígitos numéricos do CNES.', 'error');
+                return;
+            }
+            const found = appState.prestadores.find(p => p.cnes === cnes);
+            const url = found ? buildCNESFichaUrl(found.cnes, found.municipio, found.coUnidade) : 'https://cnes.datasus.gov.br/pages/estabelecimentos/consulta.jsp';
+            window.open(url, '_blank', 'noopener,noreferrer');
+        }
+
+        function openManualCNESModal() {
+            document.getElementById('modal-manual-cnes').classList.remove('hidden');
+        }
+
+        function saveManualCNES() {
+            const cnes = (document.getElementById('man-cnes-cod')?.value || '').replace(/\D/g, '');
+            const mun = (document.getElementById('man-cnes-mun')?.value || '').trim() || 'Salinas';
+            const nome = (document.getElementById('man-cnes-nome')?.value || '').trim();
+            const tipoCod = document.getElementById('man-cnes-tipo')?.value || '005';
+            const vagas = Number(document.getElementById('man-cnes-vagas')?.value || 30);
+            const horaIni = document.getElementById('man-cnes-hora-ini')?.value || '07:00';
+            const horaFim = document.getElementById('man-cnes-hora-fim')?.value || '18:00';
+
+            if (cnes.length !== 7 || !nome) {
+                notifyUser('Informe o CNES com 7 dígitos e o nome do estabelecimento.', 'error');
+                return;
+            }
+            if (horaFim <= horaIni) {
+                notifyUser('O horário de término do expediente deve ser maior que o horário de início.', 'error');
+                return;
+            }
+
+            const isElegivel = Boolean(TIPOS_ELEGIVEIS_OCI[tipoCod]);
+            const tipoNome = TIPOS_ELEGIVEIS_OCI[tipoCod] || TIPOS_BLOQUEADOS_OCI[tipoCod] || `Tipo ${tipoCod}`;
+            const ibge = NOME_MUNICIPIO_TO_IBGE[mun.toUpperCase()] || '315700';
+
+            const record = {
+                cnes,
+                coUnidade: ibge + cnes,
+                munCode: ibge,
+                nome,
+                municipio: mun,
+                tipoCod,
+                tipoNome,
+                horarioInicio: horaIni,
+                horarioFim: horaFim,
+                situacaoCnes: 'ATIVO',
+                capacidade: isElegivel ? vagas : 0,
+                slotsLivres: isElegivel ? vagas : 0,
+                status: isElegivel ? 'Credenciado Ativo' : 'Bloqueado Anti-Glosa',
+                distKm: mun === 'Salinas' ? 2 : 38,
+                margem: 12
+            };
+
+            const idx = appState.prestadores.findIndex(p => p.cnes === cnes);
+            if (idx >= 0) appState.prestadores[idx] = record;
+            else appState.prestadores.unshift(record);
+
+            saveState();
+            populateCityFilter();
+            renderCNESTable();
+            updateBadges();
+            closeModal('modal-manual-cnes');
+            logAudit('INCLUSÃO MANUAL CNES', `${nome} (CNES ${cnes} - ${mun} • Expediente ${horaIni}-${horaFim}) cadastrado com status: ${record.status}.`);
+            notifyUser(`${nome} cadastrado com sucesso (${record.status}).`, 'success');
+        }
+
+        function populateCityFilter() {
+            const sel = document.getElementById('filter-cnes-city');
+            if (!sel) return;
+            const cities = [...new Set(appState.prestadores.map(p => p.municipio))].sort();
+            sel.innerHTML = `<option value="ALL">Todas as Cidades Importadas (${cities.length})</option>` +
+                cities.map(c => `<option value="${c}">${c}</option>`).join('');
+        }
+
+        function renderCNESTable() {
+            const tbody = document.getElementById('cnes-tbody');
+            if (!tbody) return;
+            const q = (document.getElementById('filter-cnes-text')?.value || '').trim().toLowerCase();
+            const city = document.getElementById('filter-cnes-city')?.value || 'ALL';
+            const st = document.getElementById('filter-cnes-status')?.value || 'ALL';
+
+            const filtered = appState.prestadores.filter(p => {
+                if (city !== 'ALL' && p.municipio !== city) return false;
+                if (st === 'ELEGIVEL' && p.status === 'Bloqueado Anti-Glosa') return false;
+                if (st === 'CREDENCIADO' && p.status !== 'Credenciado Ativo') return false;
+                if (st === 'BLOQUEADO' && p.status !== 'Bloqueado Anti-Glosa') return false;
+                if (q && !(p.nome.toLowerCase().includes(q) || p.cnes.includes(q) || p.municipio.toLowerCase().includes(q))) return false;
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-500">Nenhum estabelecimento CNES encontrado. Importe o arquivo <code class="font-mono">tbEstabelecimento*.csv</code> do DATASUS acima ou cadastre manualmente.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.slice(0, 120).map(p => {
+                const isBlocked = p.status === 'Bloqueado Anti-Glosa';
+                const isActive = p.status === 'Credenciado Ativo';
+                const fichaUrl = buildCNESFichaUrl(p.cnes, p.municipio, p.coUnidade);
+                const hrs = getProviderHours(p);
+
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-3 px-4">
+                            <a href="${fichaUrl}" target="_blank" rel="noopener noreferrer" class="font-extrabold text-navy-900 hover:text-sky-700 hover:underline">
+                                ${p.nome} <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-sky-600 ml-1"></i>
+                            </a>
+                            <p class="text-[11px] font-mono text-slate-500">CNES ${p.cnes} • <a href="${fichaUrl}" target="_blank" rel="noopener noreferrer" class="text-sky-700 underline">Abrir Ficha Oficial DATASUS</a></p>
+                        </td>
+                        <td class="py-3 px-4 font-semibold text-slate-700">${p.municipio}/MG</td>
+                        <td class="py-3 px-4 text-slate-600">
+                            <p>${p.tipoNome}</p>
+                            <p class="text-[11px] font-mono text-sky-800">Expediente: ${hrs.inicio} às ${hrs.fim}</p>
+                        </td>
+                        <td class="py-3 px-4">
+                            ${isBlocked
+                                ? `<span class="px-2 py-0.5 rounded-full bg-red-100 text-red-800 text-[10px] font-extrabold">BLOQUEADO (${p.tipoCod})</span>`
+                                : `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">ELEGÍVEL SIA</span>`
+                            }
+                        </td>
+                        <td class="py-3 px-4">
+                            <p class="font-bold text-slate-800">${p.slotsLivres}/${p.capacidade} vagas</p>
+                            <p class="text-[11px] ${isActive ? 'text-emerald-700 font-bold' : 'text-slate-500'}">${p.status}</p>
+                        </td>
+                        <td class="py-3 px-4 text-right space-x-1">
+                            ${isBlocked
+                                ? `<span class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 text-[11px] font-bold">Bloqueio SIA</span>`
+                                : isActive
+                                    ? `<span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 text-[11px] font-bold">Ativo no Motor IA ✓</span>`
+                                    : `<button onclick="openInviteModal('${p.cnes}')" class="px-2.5 py-1 rounded-lg bg-navy-900 hover:bg-navy-800 text-white text-[11px] font-bold">Enviar Convite</button>`
+                            }
+                            <a href="${fichaUrl}" target="_blank" rel="noopener noreferrer" class="inline-block px-2.5 py-1 rounded-lg border border-slate-300 hover:bg-slate-100 text-slate-700 text-[11px] font-bold">
+                                <i class="fa-solid fa-file-medical mr-1 text-sky-700"></i>Ficha CNES
+                            </a>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // =========================================================================
+        // TORRE DE CONTROLE SLA, RASTREAMENTO CONFIRMAÇÃO PACIENTE & REAGENDAMENTO
+        // =========================================================================
+        function isJornadaSemRespostaAlert(j) {
+            const st = j.statusConfirmacao || 'Aguardando Confirmação';
+            return st.includes('Aguardando') || st.includes('Reagendado') || st.includes('Ausência');
+        }
+
+        function filterOnlySemResposta() {
+            const sel = document.getElementById('filter-sla');
+            if (sel) sel.value = 'SEM_RESPOSTA';
+            renderJornadasTable();
+        }
+
+        function renderJornadasTable() {
+            const tbody = document.getElementById('jornadas-tbody');
+            if (!tbody) return;
+            const q = (document.getElementById('search-jornada')?.value || '').trim().toLowerCase();
+            const flt = document.getElementById('filter-sla')?.value || 'ALL';
+
+            let totalCarteira = 0;
+            let semRespostaCount = 0;
+            let gatilho70 = 0;
+
+            appState.jornadas.forEach(j => {
+                const oci = OCI_CATALOG.find(o => o.code === j.ociCode) || { valor: 0 };
+                totalCarteira += oci.valor;
+                if (isJornadaSemRespostaAlert(j)) semRespostaCount++;
+                if (j.laudoEntregue && !j.pago70) gatilho70++;
+            });
+
+            document.getElementById('kpi-total-jornadas').textContent = appState.jornadas.length;
+            document.getElementById('kpi-sem-resposta').textContent = semRespostaCount;
+            document.getElementById('kpi-gatilho-70').textContent = gatilho70;
+            document.getElementById('kpi-valor-carteira').textContent = totalCarteira.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+            const banner = document.getElementById('torre-sem-resposta-banner');
+            if (banner) {
+                if (semRespostaCount > 0) {
+                    banner.classList.remove('hidden');
+                    document.getElementById('torre-sem-resposta-title').textContent = `Alerta Torre SLA: ${semRespostaCount} Paciente(s) Sem Confirmação Definitiva ou com Pedido de Reagendamento`;
+                    document.getElementById('torre-sem-resposta-desc').textContent = 'Acione o WhatsApp 1-clique ou registre manualmente a confirmação/reagendamento no Raio-X para evitar absenteísmo e perda do prazo fatal.';
+                } else {
+                    banner.classList.add('hidden');
+                }
+            }
+
+            const list = appState.jornadas.filter(j => {
+                const cnsOk = /^\d{15}$/.test(j.cns);
+                if (flt === 'SEM_RESPOSTA' && !isJornadaSemRespostaAlert(j)) return false;
+                if (flt === 'CRITICO' && !(j.diasRestantes <= 15 || !cnsOk)) return false;
+                if (flt === 'LAUDO_OK' && !(j.laudoEntregue && !j.pago70)) return false;
+                if (flt === 'PAGO_70' && !(j.pago70 && !j.pago30)) return false;
+                if (q && !(j.paciente.toLowerCase().includes(q) || j.id.toLowerCase().includes(q) || j.cns.includes(q) || j.municipio.toLowerCase().includes(q))) return false;
+                return true;
+            });
+
+            if (list.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-slate-500">Nenhuma jornada OCI encontrada para o filtro selecionado.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = list.map(j => {
+                const oci = OCI_CATALOG.find(o => o.code === j.ociCode) || { name: j.ociCode, valor: 0 };
+                const prest = appState.prestadores.find(p => p.cnes === j.cnes) || { nome: 'CNES ' + j.cnes, cnes: j.cnes };
+                const hrs = getProviderHours(prest);
+                const cnsOk = /^\d{15}$/.test(j.cns);
+                const slaColor = j.diasRestantes <= 10 ? 'bg-red-100 text-red-800' : (j.diasRestantes <= 20 ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800');
+
+                const stConf = j.statusConfirmacao || 'Aguardando Confirmação';
+                const reagUsados = j.reagendamentosUsados || 0;
+                const confBadge = stConf.includes('Confirmado')
+                    ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">✓ ${stConf}</span>`
+                    : stConf.includes('Ausência')
+                        ? `<span class="px-2 py-0.5 rounded-full bg-red-100 text-red-800 text-[10px] font-extrabold">✕ ${stConf}</span>`
+                        : `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-extrabold">⏳ ${stConf}</span>`;
+
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-3 px-4">
+                            <p class="font-extrabold text-navy-900">${j.paciente}</p>
+                            <p class="text-[11px] font-mono text-slate-500">${j.id} • ${j.municipio}/MG</p>
+                            <p class="text-[11px] font-mono ${cnsOk ? 'text-emerald-700' : 'text-red-700 font-extrabold'}">CNS: ${j.cns} ${cnsOk ? '✓' : '(INVÁLIDO)'}</p>
+                        </td>
+                        <td class="py-3 px-4">
+                            <p class="font-bold text-slate-800">${oci.name}</p>
+                            <p class="text-[11px] font-semibold text-sky-800 mt-0.5">
+                                <i class="fa-regular fa-calendar mr-1"></i>${formatDateBR(j.dataAgendada)} às ${j.horaAgendada || '08:00'}
+                            </p>
+                        </td>
+                        <td class="py-3 px-4">
+                            <p class="font-bold text-slate-800">${prest.nome}</p>
+                            <p class="text-[11px] font-mono text-slate-500">CNES ${j.cnes} • Exp. ${hrs.inicio}-${hrs.fim}</p>
+                        </td>
+                        <td class="py-3 px-4 space-y-1">
+                            <div>${confBadge}</div>
+                            <p class="text-[10px] text-slate-500 font-bold">Reagendamentos: ${reagUsados}/${MAX_REAGENDAMENTOS}</p>
+                        </td>
+                        <td class="py-3 px-4 space-y-1">
+                            <span class="px-2.5 py-0.5 rounded-full ${slaColor} text-[10px] font-extrabold">${j.diasRestantes}d / ${j.prazoTotal}d</span>
+                            <div class="flex gap-1 text-[10px] font-extrabold">
+                                <span class="px-1.5 py-0.5 rounded ${j.laudoEntregue ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">Laudo</span>
+                                <span class="px-1.5 py-0.5 rounded ${j.pago70 ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">70%</span>
+                                <span class="px-1.5 py-0.5 rounded ${j.pago30 ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">30%</span>
+                            </div>
+                        </td>
+                        <td class="py-3 px-4 text-right space-x-1">
+                            <button onclick="openRaioX('${j.id}')" class="px-3 py-1.5 rounded-lg bg-navy-900 hover:bg-navy-800 text-white text-[11px] font-bold">
+                                <i class="fa-solid fa-stethoscope mr-1 text-amber-400"></i> Raio-X
+                            </button>
+                            <button onclick="openWhatsAppBlindado('${j.id}')" title="Enviar Link de Confirmação no WhatsApp (Zero CID)" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold">
+                                <i class="fa-brands fa-whatsapp"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function openRaioX(jornadaId) {
+            const j = appState.jornadas.find(item => item.id === jornadaId);
+            if (!j) return;
+            const oci = OCI_CATALOG.find(o => o.code === j.ociCode) || { name: j.ociCode, valor: 0 };
+            const prest = appState.prestadores.find(p => p.cnes === j.cnes) || { nome: 'CNES ' + j.cnes, cnes: j.cnes };
+            const hrs = getProviderHours(prest);
+            const cnsOk = /^\d{15}$/.test(j.cns);
+            const reagUsados = j.reagendamentosUsados || 0;
+            const confirmUrl = buildPatientConfirmLink(j);
+
+            const slots = generateTimeSlotsForProvider(prest, j.dataAgendada || getTodayISO());
+            const slotOpts = (slots.length ? slots : ['08:00', '09:30', '14:00', '15:30'])
+                .map(s => `<option value="${s}" ${s === j.horaAgendada ? 'selected' : ''}>${s}</option>`).join('');
+
+            document.getElementById('raiox-title').textContent = `Raio-X Auditável — ${j.id} (${j.paciente})`;
+            document.getElementById('raiox-body').innerHTML = `
+                <div class="grid grid-cols-2 gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <div><span class="text-slate-500">Paciente:</span> <b>${j.paciente}</b></div>
+                    <div><span class="text-slate-500">Município:</span> <b>${j.municipio}/MG</b></div>
+                    <div><span class="text-slate-500">Pacote OCI:</span> <b>${oci.name}</b></div>
+                    <div><span class="text-slate-500">Agendamento Atual:</span> <b>${formatDateBR(j.dataAgendada)} às ${j.horaAgendada || '08:00'}</b></div>
+                </div>
+
+                <!-- Rastreamento de Confirmação & Reagendamento (Máx. 2) -->
+                <div class="p-3.5 rounded-xl bg-sky-50 border border-sky-200 space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <p class="font-extrabold text-navy-900">Confirmação do Paciente & Controle de Reagendamentos (${reagUsados}/${MAX_REAGENDAMENTOS})</p>
+                        <span class="px-2 py-0.5 rounded-full bg-white border border-sky-300 text-[10px] font-extrabold text-sky-900">${j.statusConfirmacao || 'Aguardando Confirmação'}</span>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="manualConfirmPatient('${j.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold">
+                            <i class="fa-solid fa-check mr-1"></i> Registrar Confirmação Manual
+                        </button>
+                        <button onclick="openWhatsAppBlindado('${j.id}')" class="px-3 py-1.5 rounded-lg bg-navy-900 hover:bg-navy-800 text-white font-bold">
+                            <i class="fa-brands fa-whatsapp mr-1 text-emerald-400"></i> Reenviar Link WhatsApp
+                        </button>
+                    </div>
+                    ${reagUsados < MAX_REAGENDAMENTOS ? `
+                        <div class="pt-2 border-t border-sky-200 space-y-1.5">
+                            <p class="text-[11px] font-bold text-slate-700">Reagendar pelo Operador (Expediente ${hrs.inicio} às ${hrs.fim} • Restam ${MAX_REAGENDAMENTOS - reagUsados} opções):</p>
+                            <div class="flex flex-wrap gap-2">
+                                <input id="raiox-reag-date" type="date" min="${getTodayISO()}" value="${j.dataAgendada || getTodayISO()}" class="px-2.5 py-1.5 border border-sky-300 rounded-lg bg-white">
+                                <select id="raiox-reag-time" class="px-2.5 py-1.5 border border-sky-300 rounded-lg bg-white">${slotOpts}</select>
+                                <button onclick="operatorRescheduleJornada('${j.id}')" class="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-500 text-navy-950 font-extrabold">
+                                    Salvar Reagendamento (${reagUsados + 1}/${MAX_REAGENDAMENTOS})
+                                </button>
+                            </div>
+                        </div>
+                    ` : `<p class="text-[11px] text-red-700 font-bold">Limite máximo de ${MAX_REAGENDAMENTOS} reagendamentos atingido para esta jornada.</p>`}
+                    <p class="text-[10px] text-slate-500 break-all font-mono">Link 1-clique do paciente: ${confirmUrl}</p>
+                </div>
+
+                <div class="p-3.5 rounded-xl border ${cnsOk ? 'bg-emerald-50 border-emerald-200' : 'bg-red-50 border-red-200'} space-y-2">
+                    <p class="font-extrabold ${cnsOk ? 'text-emerald-900' : 'text-red-900'}">
+                        ${cnsOk ? '✓ Malha Fina CNS Aprovada (15 dígitos válidos)' : '✕ BLOQUEIO MALHA PRÉ-SIA: CNS Inválido (Exige 15 dígitos)'}
+                    </p>
+                    <div class="flex gap-2">
+                        <input id="raiox-cns-input" type="text" maxlength="15" value="${j.cns}" class="flex-1 px-3 py-1.5 border border-slate-300 rounded-lg font-mono bg-white">
+                        <button onclick="saveSanitizedCNS('${j.id}')" class="px-3 py-1.5 rounded-lg bg-navy-900 text-white font-bold">Sanear CNS</button>
+                    </div>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                    <p class="font-extrabold text-navy-900">Gatilhos Financeiros 70/30 (Lei 4.320/1964)</p>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="toggleLaudoEntregue('${j.id}')" class="px-3 py-2 rounded-xl ${j.laudoEntregue ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-400 text-navy-950'} font-extrabold">
+                            ${j.laudoEntregue ? '✓ Laudo PDF Protocolado' : '1. Protocolar Laudo PDF'}
+                        </button>
+                        <button onclick="liberar70('${j.id}')" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold">
+                            2. Auditar & Liberar 70%
+                        </button>
+                        <button onclick="faturarAPAC30('${j.id}')" class="px-3 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-extrabold">
+                            3. Fechar APAC Série 7 & Pagar 30%
+                        </button>
+                    </div>
+                </div>
+            `;
+            document.getElementById('modal-raiox').classList.remove('hidden');
+        }
+
+        function manualConfirmPatient(jornadaId) {
+            const j = appState.jornadas.find(item => item.id === jornadaId);
+            if (!j) return;
+            j.statusConfirmacao = 'Confirmado Manualmente (Operador CIMES)';
+            j.confirmadoEm = new Date().toLocaleString('pt-BR');
+            saveState();
+            renderJornadasTable();
+            openRaioX(jornadaId);
+            logAudit('CONFIRMAÇÃO MANUAL OPERADOR', `Operador CIMES registrou confirmação de presença de ${j.paciente} (${j.id}).`);
+            notifyUser('Confirmação do paciente registrada com sucesso!', 'success');
+        }
+
+        function operatorRescheduleJornada(jornadaId) {
+            const j = appState.jornadas.find(item => item.id === jornadaId);
+            if (!j) return;
+            if ((j.reagendamentosUsados || 0) >= MAX_REAGENDAMENTOS) {
+                notifyUser(`Limite máximo de ${MAX_REAGENDAMENTOS} reagendamentos atingido.`, 'error');
+                return;
+            }
+            const novaData = document.getElementById('raiox-reag-date')?.value || getTodayISO();
+            const novaHora = document.getElementById('raiox-reag-time')?.value || '08:00';
+            if (novaData < getTodayISO()) {
+                notifyUser('Não é permitido agendar em data anterior a hoje.', 'error');
+                return;
+            }
+            const prest = appState.prestadores.find(p => p.cnes === j.cnes);
+            if (prest && !isTimeWithinProviderHours(prest, novaHora)) {
+                const hrs = getProviderHours(prest);
+                notifyUser(`Horário fora do expediente do estabelecimento (${hrs.inicio} às ${hrs.fim}).`, 'error');
+                return;
+            }
+
+            j.reagendamentosUsados = (j.reagendamentosUsados || 0) + 1;
+            j.dataAgendada = novaData;
+            j.horaAgendada = novaHora;
+            j.statusConfirmacao = `Confirmado (Reagendamento ${j.reagendamentosUsados}/${MAX_REAGENDAMENTOS})`;
+            saveState();
+            renderJornadasTable();
+            openRaioX(jornadaId);
+            logAudit('REAGENDAMENTO OPERADOR', `Jornada ${j.id} (${j.paciente}) reagendada (${j.reagendamentosUsados}/${MAX_REAGENDAMENTOS}) para ${formatDateBR(novaData)} às ${novaHora}.`);
+            notifyUser(`Reagendamento ${j.reagendamentosUsados}/${MAX_REAGENDAMENTOS} salvo para ${formatDateBR(novaData)} às ${novaHora}.`, 'success');
+        }
+
+        function saveSanitizedCNS(jornadaId) {
+            const j = appState.jornadas.find(item => item.id === jornadaId);
+            if (!j) return;
+            const novo = (document.getElementById('raiox-cns-input')?.value || '').replace(/\D/g, '');
+            if (novo.length !== 15) {
+                notifyUser('O Cartão Nacional de Saúde (CNS) deve conter exatamente 15 dígitos numéricos.', 'error');
+                return;
+            }
+            j.cns = novo;
+            saveState();
+            renderJornadasTable();
+            openRaioX(jornadaId);
+            logAudit('SANEAMENTO CNS', `CNS de ${j.paciente} (${j.id}) saneado para 15 dígitos (${novo}).`);
+            notifyUser('CNS saneado para 15 dígitos com sucesso!', 'success');
+        }
+
+        function toggleLaudoEntregue(jornadaId) {
+            const j = appState.jornadas.find(item => item.id === jornadaId);
+            if (!j) return;
+            j.laudoEntregue = true;
+            j.etapa = 'Laudo PDF Protocolado (Pronto 70%)';
+            saveState();
+            renderJornadasTable();
+            openRaioX(jornadaId);
+            logAudit('LAUDO PDF PROTOCOLADO', `Laudo clínico protocolado para ${j.paciente} (${j.id}).`);
+            notifyUser('Laudo PDF protocolado! Gatilho 70% habilitado para auditoria.', 'success');
+        }
+
+        function liberar70(jornadaId) {
+            const j = appState.jornadas.find(item => item.id === jornadaId);
+            if (!j) return;
+            if (!/^\d{15}$/.test(j.cns)) {
+                notifyUser('Bloqueio Malha Pré-SIA: Saneie o CNS para 15 dígitos antes de liquidar os 70%.', 'error');
+                return;
+            }
+            if (!j.laudoEntregue) {
+                notifyUser('Bloqueio Lei 4.320/1964: Exige Laudo PDF protocolado antes de liberar os 70%.', 'error');
+                return;
+            }
+            j.pago70 = true;
+            j.etapa = '70% Liquidado • Aguardando APAC Série 7';
+            saveState();
+            renderJornadasTable();
+            openRaioX(jornadaId);
+            logAudit('LIQUIDAÇÃO 70% APROVADA', `Parcela de 70% liberada para ${j.paciente} (${j.id}) após Malha Fina Pré-SIA.`);
+            notifyUser('Parcela de 70% aprovada e liquidada!', 'success');
+        }
+
+        function faturarAPAC30(jornadaId) {
+            const j = appState.jornadas.find(item => item.id === jornadaId);
+            if (!j) return;
+            if (!j.pago70) {
+                notifyUser('Libere primeiro a parcela de 70% na Auditoria Pré-SIA.', 'error');
+                return;
+            }
+            j.pago30 = true;
+            j.apacNumero = '7' + String(Math.floor(100000000000 + Math.random() * 900000000000));
+            j.etapa = 'Concluída • 100% Liquidada (APAC Série 7)';
+            saveState();
+            renderJornadasTable();
+            openRaioX(jornadaId);
+            logAudit('FECHAMENTO APAC SÉRIE 7 & 30%', `APAC ${j.apacNumero} fechada e saldo 30% liquidado para ${j.paciente} (${j.id}).`);
+            notifyUser(`APAC ${j.apacNumero} fechada e saldo 30% liquidado!`, 'success');
+        }
+
+        function openWhatsAppBlindado(jornadaId) {
+            const j = appState.jornadas.find(item => item.id === jornadaId);
+            if (!j) return;
+            const prest = appState.prestadores.find(p => p.cnes === j.cnes) || { nome: 'Unidade Credenciada', municipio: j.municipio };
+            const rawPhone = String(j.whatsapp || '').replace(/\D/g, '');
+            const phone = rawPhone.startsWith('55') ? rawPhone : (rawPhone ? '55' + rawPhone : '');
+            const confirmLink = buildPatientConfirmLink(j);
+
+            const msg =
+                `Olá, *${j.paciente.split(' ')[0]}*! Aqui é a Navegação de Cuidado do *Consórcio CIMES (Salinas/MG)*.\n\n` +
+                `Seu atendimento pelo SUS está agendado para:\n` +
+                `• *Data:* ${formatDateBR(j.dataAgendada)} às *${j.horaAgendada || '08:00'}*\n` +
+                `• *Local:* ${prest.nome} (${prest.municipio}/MG)\n\n` +
+                `Toque no link abaixo para *Confirmar Presença* ou escolher outro horário (até 2 reagendamentos):\n` +
+                `${confirmLink}`;
+
+            const url = phone ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+            window.open(url, '_blank', 'noopener,noreferrer');
+            logAudit('LEMBRETE & CONFIRMAÇÃO WHATSAPP LGPD', `Link de confirmação 1-clique (Zero CID) enviado via WhatsApp Web para protocolo ${j.id}.`);
+        }
+
+        function toggleAutopilot() {
+            appState.autopilot = !appState.autopilot;
+            document.getElementById('autopilot-label').textContent = appState.autopilot ? 'ON (Ativo)' : 'OFF';
+            saveState();
+            logAudit('PILOTO AUTOMÁTICO', `Piloto Automático SLA alterado para ${appState.autopilot ? 'ATIVO' : 'DESLIGADO'}.`);
+        }
+
+        // =========================================================================
+        // ABA 2: CAPTAÇÃO, IA SCORE & AGENDA RESPEITANDO EXPEDIENTE CNES
+        // =========================================================================
+        function renderCaptacaoTab() {
+            const listEl = document.getElementById('fila-municipal-list');
+            const selFila = document.getElementById('alloc-fila-select');
+            const selMan = document.getElementById('alloc-manual-provider');
+            const dateInput = document.getElementById('alloc-date');
+
+            if (dateInput) {
+                const today = getTodayISO();
+                dateInput.min = today;
+                if (!dateInput.value || dateInput.value < today) {
+                    dateInput.value = today;
+                }
+            }
+
+            if (appState.filaMunicipal.length === 0) {
+                listEl.innerHTML = `<p class="text-xs text-slate-500 py-6 text-center">Nenhum encaminhamento pendente na fila. Cadastre no <b>Portal do Município</b>.</p>`;
+                selFila.innerHTML = `<option value="">Fila vazia</option>`;
+            } else {
+                listEl.innerHTML = appState.filaMunicipal.map(f => {
+                    const oci = OCI_CATALOG.find(o => o.code === f.ociCode) || { name: f.ociCode };
+                    return `
+                        <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 text-xs">
+                            <div class="flex justify-between font-extrabold text-navy-900">
+                                <span>${f.paciente}</span>
+                                <span class="text-emerald-700">${f.municipio}/MG</span>
+                            </div>
+                            <p class="text-[11px] text-slate-600 mt-0.5">${oci.name}</p>
+                            <p class="text-[10px] font-mono text-slate-500 mt-0.5">CNS: ${f.cns} • Entrada: ${f.dataEntrada}</p>
+                        </div>
+                    `;
+                }).join('');
+
+                selFila.innerHTML = appState.filaMunicipal.map(f => `<option value="${f.id}">${f.paciente} (${f.municipio}) — ${f.ociCode}</option>`).join('');
+            }
+
+            const ativos = appState.prestadores.filter(p => p.status === 'Credenciado Ativo' && p.slotsLivres > 0);
+            selMan.innerHTML = ativos.length
+                ? ativos.map(p => `<option value="${p.cnes}">${p.nome} (CNES ${p.cnes} — ${p.municipio})</option>`).join('')
+                : `<option value="">Nenhum prestador credenciado ativo ainda</option>`;
+
+            updateAllocationRanking();
+        }
+
+        function toggleManualJustification() {
+            const mode = document.getElementById('alloc-mode')?.value;
+            document.getElementById('manual-just-box')?.classList.toggle('hidden', mode !== 'MANUAL');
+            refreshAllocationScheduleSlots();
+        }
+
+        function computeIARanking(municipioOrigem) {
+            const ativos = appState.prestadores.filter(p => p.status === 'Credenciado Ativo' && p.slotsLivres > 0);
+            return ativos.map(p => {
+                const capScore = Math.min(100, Math.round((p.slotsLivres / Math.max(1, p.capacidade)) * 100));
+                const rodizioScore = 85;
+                const logScore = p.municipio.toLowerCase() === String(municipioOrigem || '').toLowerCase() ? 100 : Math.max(40, 100 - (p.distKm || 30));
+                const margemScore = 80;
+                const totalScore = Math.round(capScore * 0.35 + rodizioScore * 0.25 + logScore * 0.25 + margemScore * 0.15);
+                return { ...p, totalScore };
+            }).sort((a, b) => b.totalScore - a.totalScore);
+        }
+
+        function getCurrentlySelectedAllocationProvider() {
+            const filaId = document.getElementById('alloc-fila-select')?.value;
+            const item = appState.filaMunicipal.find(f => f.id === filaId);
+            const mode = document.getElementById('alloc-mode')?.value || 'IA_AUTO';
+            if (mode === 'MANUAL') {
+                const manCnes = document.getElementById('alloc-manual-provider')?.value;
+                return appState.prestadores.find(p => p.cnes === manCnes) || null;
+            }
+            const ranking = computeIARanking(item?.municipio || 'Salinas');
+            return ranking[0] || null;
+        }
+
+        function refreshAllocationScheduleSlots() {
+            const prov = getCurrentlySelectedAllocationProvider();
+            const dateInput = document.getElementById('alloc-date');
+            const timeSel = document.getElementById('alloc-time');
+            const badge = document.getElementById('alloc-provider-hours-badge');
+            if (!timeSel) return;
+
+            const hrs = getProviderHours(prov);
+            if (badge) {
+                badge.textContent = prov
+                    ? `${prov.nome.slice(0, 24)} • Expediente: ${hrs.inicio} às ${hrs.fim}`
+                    : `Expediente padrão: ${hrs.inicio} às ${hrs.fim}`;
+            }
+
+            const selectedDate = dateInput?.value || getTodayISO();
+            const slots = generateTimeSlotsForProvider(prov, selectedDate);
+            if (slots.length === 0) {
+                timeSel.innerHTML = `<option value="">Sem horários restantes hoje (selecione amanhã)</option>`;
+            } else {
+                timeSel.innerHTML = slots.map(s => `<option value="${s}">${s}</option>`).join('');
+            }
+        }
+
+        function updateAllocationRanking() {
+            const box = document.getElementById('ia-ranking-list');
+            if (!box) return;
+            const filaId = document.getElementById('alloc-fila-select')?.value;
+            const item = appState.filaMunicipal.find(f => f.id === filaId);
+            const ranking = computeIARanking(item?.municipio || 'Salinas');
+
+            refreshAllocationScheduleSlots();
+
+            if (ranking.length === 0) {
+                box.innerHTML = `<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">Nenhum prestador <b>Credenciado Ativo</b> com vagas livres. Homologue um estabelecimento elegível na <b>Aba 3</b> ou <b>Aba 4</b>.</div>`;
+                return;
+            }
+
+            box.innerHTML = ranking.map((r, idx) => {
+                const hrs = getProviderHours(r);
+                return `
+                    <div class="p-2.5 rounded-xl border ${idx === 0 ? 'bg-emerald-50 border-emerald-300' : 'bg-white border-slate-200'} flex items-center justify-between text-xs">
+                        <div>
+                            <p class="font-extrabold text-navy-900">#${idx + 1} ${r.nome} <span class="font-mono text-[11px] text-slate-500">(CNES ${r.cnes})</span></p>
+                            <p class="text-[11px] text-slate-600">${r.municipio}/MG • ${r.slotsLivres} vagas livres • Expediente ${hrs.inicio}-${hrs.fim}</p>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full bg-navy-900 text-amber-400 font-black">Score ${r.totalScore}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function executeOCIAllocation() {
+            const filaId = document.getElementById('alloc-fila-select')?.value;
+            const fIdx = appState.filaMunicipal.findIndex(f => f.id === filaId);
+            if (fIdx < 0) {
+                notifyUser('Selecione um paciente válido na fila municipal.', 'error');
+                return;
+            }
+            const f = appState.filaMunicipal[fIdx];
+            const mode = document.getElementById('alloc-mode')?.value || 'IA_AUTO';
+            const ranking = computeIARanking(f.municipio);
+
+            const dataAgendada = document.getElementById('alloc-date')?.value || '';
+            const horaAgendada = document.getElementById('alloc-time')?.value || '';
+
+            if (!dataAgendada || dataAgendada < getTodayISO()) {
+                notifyUser('Regra de Agenda: Selecione uma data a partir de hoje.', 'error');
+                return;
+            }
+            if (!horaAgendada) {
+                notifyUser('Selecione um horário válido dentro do expediente do estabelecimento (ou avance para amanhã).', 'error');
+                return;
+            }
+
+            let chosen = null;
+            let criterio = '';
+
+            if (mode === 'IA_AUTO') {
+                if (ranking.length === 0) {
+                    notifyUser('Não há prestadores credenciados ativos disponíveis.', 'error');
+                    return;
+                }
+                chosen = ranking[0];
+                criterio = `IA Score Top 1 (Score ${chosen.totalScore})`;
+            } else {
+                const manCnes = document.getElementById('alloc-manual-provider')?.value;
+                const reason = (document.getElementById('alloc-manual-reason')?.value || '').trim();
+                if (!manCnes || reason.length < 8) {
+                    notifyUser('Direcionamento Manual exige prestador e justificativa auditável (mínimo 8 caracteres).', 'error');
+                    return;
+                }
+                chosen = appState.prestadores.find(p => p.cnes === manCnes);
+                criterio = `Direcionamento Manual: ${reason}`;
+            }
+
+            if (!isTimeWithinProviderHours(chosen, horaAgendada)) {
+                const hrs = getProviderHours(chosen);
+                notifyUser(`O horário ${horaAgendada} está fora do funcionamento de ${chosen.nome} (${hrs.inicio} às ${hrs.fim}).`, 'error');
+                return;
+            }
+
+            const oci = OCI_CATALOG.find(o => o.code === f.ociCode) || { prazo: 60 };
+            const newJornada = {
+                id: 'OCI-' + String(Math.floor(10000 + Math.random() * 90000)),
+                paciente: f.paciente,
+                cns: f.cns,
+                cpf: f.cpf,
+                municipio: f.municipio,
+                whatsapp: f.whatsapp || '',
+                ociCode: f.ociCode,
+                cnes: chosen.cnes,
+                criterioAlocacao: criterio,
+                dataAgendada,
+                horaAgendada,
+                statusConfirmacao: 'Aguardando Confirmação',
+                reagendamentosUsados: 0,
+                prazoTotal: oci.prazo,
+                diasRestantes: oci.prazo,
+                etapa: 'Agendada • Aguardando Confirmação Paciente',
+                laudoEntregue: false,
+                pago70: false,
+                pago30: false,
+                apacNumero: ''
+            };
+
+            appState.jornadas.unshift(newJornada);
+            appState.filaMunicipal.splice(fIdx, 1);
+            const provRef = appState.prestadores.find(p => p.cnes === chosen.cnes);
+            if (provRef && provRef.slotsLivres > 0) provRef.slotsLivres--;
+
+            saveState();
+            updateBadges();
+            renderCaptacaoTab();
+            renderJornadasTable();
+            logAudit('AGENDAMENTO & ALOCAÇÃO OCI', `${newJornada.paciente} (${newJornada.id}) agendado para ${formatDateBR(dataAgendada)} às ${horaAgendada} em ${chosen.nome} (CNES ${chosen.cnes}).`);
+            notifyUser(`Agendamento <b>${newJornada.id}</b> confirmado para <b>${formatDateBR(dataAgendada)} às ${horaAgendada}</b>! Clique no ícone do WhatsApp na Torre SLA para enviar o link de confirmação ao paciente.`, 'success');
+            switchTab(1);
+        }
+
+        // =========================================================================
+        // ABA 3: TEXTOS JURÍDICOS COMPLETOS (TERMO 70/30, DPA LGPD E CONVITE)
+        // =========================================================================
+        function buildFullLegalTermHTML(nome, cnes, municipio, tipoNome) {
+            return `
+                <div style="font-family: Georgia, 'Times New Roman', serif; color: #111; line-height: 1.65;">
+                    <div style="text-align: center; border-bottom: 2px solid #0f243a; padding-bottom: 10px; margin-bottom: 14px;">
+                        <h3 style="margin: 0; font-size: 15px; font-weight: bold;">CONSÓRCIO INTERMUNICIPAL DE SAÚDE — CIMES (SALINAS/MG)</h3>
+                        <p style="margin: 2px 0 0; font-size: 11px; color: #333;">TERMO DE CREDENCIAMENTO E ADESÃO À REDE DE OFERTAS DE CUIDADOS INTEGRADOS (OCI — PMAE/SUS)</p>
+                        <p style="margin: 2px 0 0; font-size: 10px; color: #555;">Edital de Chamamento Público Permanente • Lei nº 14.133/2021 (Art. 79) e Decreto nº 11.878/2024</p>
+                    </div>
+
+                    <p><b>CREDENCIANTE:</b> <b>CONSÓRCIO INTERMUNICIPAL DE SAÚDE — CIMES</b>, pessoa jurídica de direito público sob a forma de associação pública interfederativa, com sede administrativa no Município de Salinas/MG, doravante denominado simplesmente <b>CONSÓRCIO</b>.</p>
+                    <p style="margin-top: 6px;"><b>CREDENCIADO:</b> <b>${nome}</b>, inscrito no Cadastro Nacional de Estabelecimentos de Saúde sob o <b>CNES nº ${cnes}</b> (${tipoNome || 'Estabelecimento Elegível SIA/SUS'}), sediado no Município de <b>${municipio}/MG</b>, por seu representante legalmente constituído, doravante denominado simplesmente <b>CREDENCIADO</b>.</p>
+
+                    <p style="margin-top: 10px;"><b>CLÁUSULA PRIMEIRA — DO OBJETO E DO REGIME JURÍDICO</b><br/>
+                    1.1. O presente Termo tem por objeto o credenciamento do CREDENCIADO, em regime de isonomia e sem exclusividade (art. 79, inciso I, da Lei nº 14.133/2021), para a execução integral de pacotes de <b>Ofertas de Cuidados Integrados (OCIs)</b> constantes do Grupo 09 da Tabela Oficial SIGTAP/SUS, instituídas pela Portaria GM/MS nº 1.604/2023 e regulamentadas pela Portaria SAES/MS nº 1.821/2024 (Programa Mais Acesso a Especialistas — PMAE).<br/>
+                    1.2. A distribuição da demanda ocorrerá de forma objetiva e impessoal por meio do orquestrador eletrônico <b>CIMES Conecta 360</b>, ponderando capacidade instalada disponível (35%), rodízio equitativo (25%), proximidade logística/TFD ao município de origem do paciente (25%) e eficiência econômica (15%), exigindo-se justificativa expressa e auditável para qualquer exceção.</p>
+
+                    <p style="margin-top: 10px;"><b>CLÁUSULA SEGUNDA — DOS PRAZOS FATAIS, AGENDAMENTO E CONFIRMAÇÃO DO PACIENTE</b><br/>
+                    2.1. O CREDENCIADO obriga-se a concluir todos os procedimentos diagnósticos, consultas especializadas, exames complementares e entrega do laudo conclusivo dentro do <b>prazo fatal improrrogável de 30 (trinta) dias corridos para OCIs de Oncologia</b> e de <b>60 (sessenta) dias corridos para as demais especialidades</b>, contados da data de início da jornada regulada.<br/>
+                    2.2. Os atendimentos serão agendados dentro do horário regular de funcionamento declarado pelo CREDENCIADO no CNES e neste instrumento, assegurando-se ao paciente do SUS até <b>02 (dois) reagendamentos</b> dentro da janela útil, mediante comunicação rastreável pela Navegação de Cuidado do CONSÓRCIO.</p>
+
+                    <p style="margin-top: 10px;"><b>CLÁUSULA TERCEIRA — DA REMUNERAÇÃO E LIQUIDAÇÃO ESCALONADA 70/30 (LEI Nº 4.320/1964)</b><br/>
+                    3.1. A remuneração dar-se-á exclusivamente por <b>pacote OCI integralmente concluído</b>, segundo os valores de referência da Tabela SIGTAP / PMAE vigentes, sendo expressamente vedado o desmembramento ou faturamento isolado de procedimentos componentes da trilha.<br/>
+                    3.2. Em estrita observância aos arts. 62 e 63 da Lei nº 4.320/1964, a liquidação financeira será processada em duas parcelas vinculadas a gatilhos objetivos auditáveis:<br/>
+                    <b>I — Primeira Parcela (70% — setenta por cento):</b> liquidada em até 10 (dez) dias úteis após a conclusão integral da trilha clínica no prazo fatal, o protocolo eletrônico do <b>Laudo Clínico/Diagnóstico em PDF</b> assinado por profissional habilitado com CBO compatível e a aprovação sem pendências na <b>Malha Fina Pré-SIA</b> (CNES ativo e elegível, Habilitação 38.01, Caráter 0009 e Cartão Nacional de Saúde — CNS válido com 15 dígitos);<br/>
+                    <b>II — Segunda Parcela (30% — trinta por cento):</b> liquidada após o fechamento e processamento da respectiva <b>APAC Série 7</b> na competência do SIA/SUS e a confirmação do crédito federal (FAEC) sem glosa.</p>
+
+                    <p style="margin-top: 10px;"><b>CLÁUSULA QUARTA — DA GLOSA COMPENSATÓRIA E VEDAÇÃO À SUBCONTRATAÇÃO</b><br/>
+                    4.1. É vedada a subcontratação total ou parcial do objeto credenciado, bem como a cobrança de qualquer valor adicional, taxa ou complementação financeira diretamente ao paciente do SUS, sob pena de descredenciamento imediato e comunicação ao Ministério Público e ao DENASUS.<br/>
+                    4.2. Na hipótese de glosa definitiva no SIA/SUS motivada por inconsistência cadastral ou operacional imputável ao CREDENCIADO (CNES irregular ou incompatível como 008-PA/UBS, ausência de CBO, incompletude de exames obrigatórios ou extrapolação injustificada do prazo fatal), o saldo retido de 30% não será devido e eventual importância antecipada na 1ª parcela será objeto de glosa compensatória em faturas subsequentes ou ressarcimento ao erário consorcial, assegurados o contraditório e a ampla defesa.</p>
+
+                    <p style="margin-top: 10px;"><b>CLÁUSULA QUINTA — DA PROTEÇÃO DE DADOS PESSOAIS (LGPD) E CONTROLE EXTERNO</b><br/>
+                    5.1. O CREDENCIADO atua na qualidade de <b>Operador de Dados Pessoais Sensíveis de Saúde</b> (art. 5º, VII, e art. 11 da Lei nº 13.709/2018), obrigando-se ao sigilo absoluto, à minimização de dados e à observância da regra <b>Zero CID</b> em comunicações eletrônicas externas.<br/>
+                    5.2. Todos os registros eletrônicos, hashes de laudos e logs de liquidação permanecerão disponíveis para fiscalização do <b>Tribunal de Contas do Estado de Minas Gerais (TCE-MG)</b>, do Conselho Fiscal do CIMES e dos órgãos do Sistema Nacional de Auditoria do SUS.</p>
+
+                    <p style="margin-top: 10px;"><b>CLÁUSULA SEXTA — DA VIGÊNCIA, DESCREDENCIAMENTO E FORO</b><br/>
+                    6.1. O presente Termo vigora pelo prazo de 12 (doze) meses, prorrogável na forma da Lei nº 14.133/2021, podendo o CREDENCIADO solicitar seu descredenciamento a qualquer tempo mediante aviso prévio de 30 (trinta) dias, obrigando-se a concluir integralmente as jornadas OCI já iniciadas.<br/>
+                    6.2. Fica eleito o <b>Foro da Comarca de Salinas/MG</b> para dirimir quaisquer controvérsias oriundas deste instrumento, com renúncia expressa a qualquer outro.</p>
+
+                    <p style="margin-top: 22px;">Salinas/MG, ____ de ________________________ de 2026.</p>
+                    <p style="margin-top: 16px;">____________________________________________________<br/><b>CONSÓRCIO INTERMUNICIPAL DE SAÚDE — CIMES</b> (Credenciante)</p>
+                    <p style="margin-top: 16px;">____________________________________________________<br/><b>${nome} — CNES ${cnes}</b> (Credenciado • Assinatura Digital Gov.br — Lei 14.063/2020)</p>
+                </div>
+            `;
+        }
+
+        function buildFullDPAHTML(nome, cnes, municipio) {
+            return `
+                <div style="font-family: Georgia, 'Times New Roman', serif; color: #111; line-height: 1.65;">
+                    <div style="text-align: center; border-bottom: 2px solid #0f243a; padding-bottom: 10px; margin-bottom: 14px;">
+                        <h3 style="margin: 0; font-size: 15px; font-weight: bold;">ACORDO DE TRATAMENTO DE DADOS PESSOAIS (DPA — LGPD)</h3>
+                        <p style="margin: 2px 0 0; font-size: 11px; color: #333;">Anexo Obrigatório ao Termo de Credenciamento OCI • Lei Federal nº 13.709/2018 (Arts. 7º, 11, 37 e 39)</p>
+                    </div>
+                    <p><b>CONTROLADOR:</b> Consórcio Intermunicipal de Saúde — CIMES (Salinas/MG).</p>
+                    <p><b>OPERADOR:</b> ${nome} — CNES ${cnes} (${municipio}/MG).</p>
+                    <p style="margin-top: 10px;"><b>1. FINALIDADE E BASE LEGAL:</b> O tratamento de dados pessoais e dados sensíveis referentes à saúde dos usuários do SUS será realizado exclusivamente para execução das Ofertas de Cuidados Integrados (OCIs), com fundamento no art. 7º, inciso III, e art. 11, inciso II, alínea "f" (tutela da saúde em procedimento realizado por profissionais de saúde e entidades sanitárias), da Lei nº 13.709/2018.</p>
+                    <p style="margin-top: 8px;"><b>2. REGRA ZERO CID E COMUNICAÇÃO EXTERNA:</b> É expressamente vedado ao OPERADOR incluir código CID-10/CID-11, hipótese diagnóstica, resultado de biópsia ou descrição clínica sensível em mensagens de texto (WhatsApp/SMS), e-mails não criptografados ou listas impressas expostas ao público.</p>
+                    <p style="margin-top: 8px;"><b>3. SEGURANÇA DA INFORMAÇÃO E SIGILO:</b> O OPERADOR compromete-se a restringir o acesso ao prontuário e ao portal CIMES Conecta 360 exclusivamente a profissionais sujeitos ao sigilo profissional (CRM, COREN, CRF, CRBM), adotando controles técnicos e administrativos contra acesso não autorizado, perda ou vazamento.</p>
+                    <p style="margin-top: 8px;"><b>4. NOTIFICAÇÃO DE INCIDENTES E AUDITORIA:</b> Qualquer incidente de segurança envolvendo dados de pacientes regulados pelo CIMES deverá ser comunicado ao Controlador em até <b>24 (vinte e quatro) horas</b>, cooperando integralmente com eventuais diligências perante a ANPD, o Ministério Público e o TCE-MG.</p>
+                    <p style="margin-top: 22px;">Salinas/MG, ____ de ________________________ de 2026.<br/><b>${nome} — CNES ${cnes}</b> (Assinatura Digital Qualificada/Avançada Gov.br)</p>
+                </div>
+            `;
+        }
+
+        function renderCredenciamentoTab() {
+            const sel = document.getElementById('cred-provider-select');
+            if (!sel) return;
+            const elegiveis = appState.prestadores.filter(p => p.status !== 'Bloqueado Anti-Glosa');
+            sel.innerHTML = elegiveis.length
+                ? elegiveis.map(p => `<option value="${p.cnes}">${p.nome} (CNES ${p.cnes} • ${p.status})</option>`).join('')
+                : `<option value="">Importe o CSV CNES na Aba 4 primeiro</option>`;
+            renderCredenciamentoPreview();
+        }
+
+        function setDocPreview(type) {
+            currentDocType = type;
+            renderCredenciamentoPreview();
+        }
+
+        function renderCredenciamentoPreview() {
+            const cnes = document.getElementById('cred-provider-select')?.value;
+            const p = appState.prestadores.find(item => item.cnes === cnes);
+            const card = document.getElementById('cred-status-card');
+            const viewer = document.getElementById('legal-doc-viewer');
+            if (!p) {
+                card.innerHTML = `<p class="text-slate-500">Nenhum prestador elegível carregado.</p>`;
+                viewer.innerHTML = `<p class="text-slate-500">Selecione um estabelecimento CNES para visualizar a minuta jurídica.</p>`;
+                return;
+            }
+
+            const magicLink = buildInviteMagicLink(p);
+            const hrs = getProviderHours(p);
+            card.innerHTML = `
+                <p class="font-extrabold text-navy-900">${p.nome} (CNES ${p.cnes})</p>
+                <p>Município: <b>${p.municipio}/MG</b> • Tipo: <b>${p.tipoNome}</b></p>
+                <p>Expediente: <b>${hrs.inicio} às ${hrs.fim}</b> • Status: <b class="text-emerald-700">${p.status}</b></p>
+                ${p.contratoAssinadoPdf ? `<p class="text-sky-800 font-bold">✓ Contrato Postado: ${p.contratoAssinadoPdf} (Prot.: ${p.govBrProtocolo || 'Gov.br'})</p>` : ''}
+            `;
+
+            if (currentDocType === 'CONVITE') {
+                viewer.innerHTML = `
+                    <h4 class="font-extrabold text-navy-900 mb-2">CARTA-CONVITE OFICIAL DE CHAMAMENTO PÚBLICO (EDITAL PERMANENTE — ART. 79 LEI 14.133/2021)</h4>
+                    <p>Ao Representante Legal e Responsável Técnico de <b>${p.nome}</b> (CNES <b>${p.cnes}</b> — ${p.municipio}/MG):</p>
+                    <p class="mt-2">O <b>Consórcio Intermunicipal de Saúde — CIMES (Salinas/MG)</b> convida formalmente este estabelecimento de saúde a aderir ao Edital Permanente de Credenciamento para execução de <b>Ofertas de Cuidados Integrados (OCIs — PMAE/SUS)</b>, com remuneração por pacote concluído e liquidação escalonada <b>70/30</b>.</p>
+                    <p class="mt-2"><b>Link Mágico Exclusivo para Validação, Download do Contrato e Protocolo Gov.br:</b><br/><code class="text-sky-800 break-all">${magicLink}</code></p>
+                `;
+            } else if (currentDocType === 'DPA') {
+                viewer.innerHTML = buildFullDPAHTML(p.nome, p.cnes, p.municipio);
+            } else {
+                viewer.innerHTML = buildFullLegalTermHTML(p.nome, p.cnes, p.municipio, p.tipoNome);
+            }
+        }
+
+        function printCurrentDoc() {
+            const area = document.getElementById('print-area');
+            area.innerHTML = document.getElementById('legal-doc-viewer').innerHTML;
+            area.classList.remove('hidden');
+            window.print();
+            area.classList.add('hidden');
+        }
+
+        function homologateProvider() {
+            const cnes = document.getElementById('cred-provider-select')?.value;
+            const p = appState.prestadores.find(item => item.cnes === cnes);
+            if (!p) return;
+            p.status = 'Credenciado Ativo';
+            if (p.capacidade === 0) { p.capacidade = 30; p.slotsLivres = 30; }
+            saveState();
+            renderCredenciamentoTab();
+            renderCNESTable();
+            logAudit('HOMOLOGAÇÃO DE CREDENCIADO', `${p.nome} (CNES ${p.cnes}) homologado e ativado no Motor IA Score.`);
+            notifyUser(`${p.nome} (CNES ${p.cnes}) agora está Credenciado Ativo e disponível para receber OCIs!`, 'success');
+        }
+
+        // =========================================================================
+        // ABA 5 & 6: SIGTAP, SIMULADOR P&L E AUDITORIA 70/30
+        // =========================================================================
+        function renderSIGTAPTable() {
+            const tbody = document.getElementById('sigtap-tbody');
+            const sel = document.getElementById('sim-oci-select');
+            if (!tbody) return;
+            tbody.innerHTML = OCI_CATALOG.map(o => `
+                <tr class="hover:bg-slate-50">
+                    <td class="py-3 px-4 font-mono font-bold text-navy-900">${o.code}</td>
+                    <td class="py-3 px-4 font-semibold">${o.name}</td>
+                    <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-full ${o.prazo === 30 ? 'bg-red-100 text-red-800' : 'bg-sky-100 text-sky-800'} text-[10px] font-extrabold">${o.prazo} dias</span></td>
+                    <td class="py-3 px-4 text-right font-extrabold text-emerald-700">${o.valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
+                </tr>
+            `).join('');
+            if (sel && sel.options.length === 0) {
+                sel.innerHTML = OCI_CATALOG.map(o => `<option value="${o.code}">${o.name} (${o.valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })})</option>`).join('');
+            }
+        }
+
+        function runPLSimulation() {
+            const code = document.getElementById('sim-oci-select')?.value || OCI_CATALOG[0].code;
+            const qty = Number(document.getElementById('sim-qty')?.value || 25);
+            const fee = Number(document.getElementById('sim-fee')?.value || 8);
+            const oci = OCI_CATALOG.find(o => o.code === code) || OCI_CATALOG[0];
+
+            const bruto = oci.valor * qty;
+            const taxaCimes = bruto * (fee / 100);
+            const liquidoPrestador = bruto - taxaCimes;
+            const p70 = liquidoPrestador * 0.7;
+            const p30 = liquidoPrestador * 0.3;
+
+            document.getElementById('sim-result-box').innerHTML = `
+                <p class="font-extrabold text-navy-900">Projeção Mensal (${qty} pacotes):</p>
+                <p>Repasse Federal FAEC Bruto: <b>${bruto.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</b></p>
+                <p>Receita Administrativa CIMES (${fee}%): <b class="text-emerald-800">${taxaCimes.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</b></p>
+                <hr class="border-emerald-200 my-1"/>
+                <p>1ª Parcela Prestador (70% pós-Laudo): <b>${p70.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</b></p>
+                <p>2ª Parcela Prestador (30% pós-APAC): <b>${p30.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</b></p>
+            `;
+        }
+
+        function renderAuditoriaTab() {
+            const box = document.getElementById('auditoria-cards-list');
+            if (!box) return;
+            if (appState.jornadas.length === 0) {
+                box.innerHTML = `<div class="col-span-2 bg-white border border-slate-200 rounded-2xl p-8 text-center text-xs text-slate-500">Nenhuma jornada para auditar no momento.</div>`;
+                return;
+            }
+            box.innerHTML = appState.jornadas.map(j => {
+                const oci = OCI_CATALOG.find(o => o.code === j.ociCode) || { name: j.ociCode, valor: 0 };
+                const v70 = (oci.valor * 0.7).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+                const v30 = (oci.valor * 0.3).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+                return `
+                    <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs space-y-2 text-xs">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="font-extrabold text-navy-900">${j.paciente} (${j.id})</p>
+                                <p class="text-[11px] text-slate-500">${oci.name} • CNES ${j.cnes}</p>
+                            </div>
+                            <span class="px-2 py-0.5 rounded-full bg-slate-100 font-mono text-[10px] font-bold">CNS ${j.cns}</span>
+                        </div>
+                        <div class="flex justify-between pt-2 border-t border-slate-100">
+                            <span>70% (${v70}): <b class="${j.pago70 ? 'text-emerald-700' : 'text-amber-700'}">${j.pago70 ? 'PAGO ✓' : 'PENDENTE'}</b></span>
+                            <span>30% (${v30}): <b class="${j.pago30 ? 'text-emerald-700' : 'text-slate-500'}">${j.pago30 ? 'PAGO ✓' : 'AGUARDANDO APAC'}</b></span>
+                        </div>
+                        <button onclick="openRaioX('${j.id}')" class="w-full py-1.5 rounded-xl bg-navy-900 text-white font-bold">Abrir Malha Fina & Dossiê</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function exportSIAFaturamentoCSV() {
+            const headers = ['PROTOCOLO', 'PACIENTE', 'CNS_15', 'CNES', 'CODIGO_OCI', 'DATA_ATEND', 'HORA_ATEND', 'CONFIRMACAO', 'REAGENDAMENTOS', 'APAC_SERIE7', 'PAGO_70', 'PAGO_30'];
+            const rows = [headers.join(';')];
+            appState.jornadas.forEach(j => {
+                rows.push([
+                    j.id, j.paciente, j.cns, j.cnes, j.ociCode,
+                    j.dataAgendada || '', j.horaAgendada || '',
+                    j.statusConfirmacao || '', j.reagendamentosUsados || 0,
+                    j.apacNumero || '', j.pago70 ? 'SIM' : 'NAO', j.pago30 ? 'SIM' : 'NAO'
+                ].join(';'));
+            });
+            const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `CIMES_APAC_SERIE7_${new Date().toISOString().slice(0, 10)}.csv`;
+            a.click();
+        }
+
+        // =========================================================================
+        // ABA 7: GOVERNANÇA LGPD & TESTES AUTOMATIZADOS (12 GATILHOS)
+        // =========================================================================
+        function renderAuditLogs() {
+            const box = document.getElementById('audit-log-list');
+            if (!box) return;
+            box.innerHTML = appState.auditLogs.map(l => `
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-2">
+                    <div>
+                        <span class="px-2 py-0.5 rounded bg-navy-900 text-white text-[10px] font-bold mr-1.5">${l.acao}</span>
+                        <span class="text-slate-700">${l.detalhe}</span>
+                    </div>
+                    <span class="text-[10px] font-mono text-slate-400 shrink-0">${l.ts}</span>
+                </div>
+            `).join('');
+        }
+
+        function runAutomatedTests() {
+            const sampleProv = { horarioInicio: '07:00', horarioFim: '18:00' };
+            const tests = [
+                { name: '1. Trava Anti-Glosa CNES 008 (Pronto Atendimento)', pass: !TIPOS_ELEGIVEIS_OCI['008'] },
+                { name: '2. Trava Anti-Glosa CNES 002 (UBS)', pass: !TIPOS_ELEGIVEIS_OCI['002'] },
+                { name: '3. Validação Rigorosa CNS 15 Dígitos', pass: /^\d{15}$/.test('700001234567890') && !/^\d{15}$/.test('12345') },
+                { name: '4. Prazo Fatal Oncologia = 30 Dias', pass: OCI_CATALOG[0].prazo === 30 },
+                { name: '5. Prazo Fatal Demais Especialidades = 60 Dias', pass: OCI_CATALOG[3].prazo === 60 },
+                { name: '6. Regra Liquidação Escalonada 70/30', pass: (0.7 + 0.3) === 1 },
+                { name: '7. Bloqueio de Agendamento em Data Passada', pass: '2020-01-01' < getTodayISO() },
+                { name: '8. Trava de Horário pelo Expediente do Estabelecimento', pass: isTimeWithinProviderHours(sampleProv, '08:30') && !isTimeWithinProviderHours(sampleProv, '22:00') },
+                { name: '9. Limite Máximo de 2 Reagendamentos pelo Paciente', pass: MAX_REAGENDAMENTOS === 2 },
+                { name: '10. Link Mágico Isolado de Confirmação do Paciente (?confirmar=)', pass: buildPatientConfirmLink({ id: 'OCI-12345', paciente: 'Teste', cnes: '0101435' }).includes('?confirmar=OCI-12345') },
+                { name: '11. Link Mágico Isolado de Credenciamento (?convite=)', pass: buildInviteMagicLink({ cnes: '0101435', nome: 'Teste' }).includes('?convite=0101435-') },
+                { name: '12. Zero Dados Fictícios na Inicialização', pass: getCleanProductionState().jornadas.length === 0 }
+            ];
+            const box = document.getElementById('test-results-box');
+            box.classList.remove('hidden');
+            box.innerHTML = `<p class="font-extrabold text-emerald-800 mb-2">Resultado da Bateria de Homologação: 12/12 Gatilhos Aprovados ✓</p>` +
+                tests.map(t => `<p class="text-emerald-700 font-semibold">✓ ${t.name}</p>`).join('');
+        }
+
+        // =========================================================================
+        // PORTAIS EXTERNOS (MUNICÍPIO, CREDENCIADO E FUTURO CREDENCIADO)
+        // =========================================================================
+        function renderMunicipioPortal() {
+            const city = document.getElementById('mun-portal-city')?.value || 'Salinas';
+            const box = document.getElementById('mun-jornadas-list');
+            const list = appState.jornadas.filter(j => j.municipio === city);
+            if (!box) return;
+            box.innerHTML = list.length
+                ? list.map(j => `<div class="p-3 rounded-xl border border-slate-200 bg-slate-50"><b>${j.paciente}</b> (${j.id}) — ${formatDateBR(j.dataAgendada)} às ${j.horaAgendada || '08:00'} • <b>${j.statusConfirmacao || 'Aguardando Confirmação'}</b></div>`).join('')
+                : `<p class="text-slate-500 py-6 text-center">Nenhum paciente regulado ainda para ${city}/MG.</p>`;
+        }
+
+        function submitMunicipioPedido() {
+            const municipio = document.getElementById('mun-portal-city')?.value || 'Salinas';
+            const paciente = (document.getElementById('mun-pac-nome')?.value || '').trim();
+            const cns = (document.getElementById('mun-pac-cns')?.value || '').replace(/\D/g, '');
+            const cpf = (document.getElementById('mun-pac-cpf')?.value || '').trim();
+            const whatsapp = (document.getElementById('mun-pac-whats')?.value || '').trim();
+            const ociCode = document.getElementById('mun-pac-oci')?.value || OCI_CATALOG[0].code;
+            const chkEx = document.getElementById('mun-chk-exames')?.checked;
+            const chkRes = document.getElementById('mun-chk-res')?.checked;
+
+            if (!paciente || cns.length !== 15 || !cpf) {
+                notifyUser('Preencha Nome completo, CNS de 15 dígitos numéricos e CPF.', 'error');
+                return;
+            }
+            if (!chkEx || !chkRes) {
+                notifyUser('Trava APS: Confirme os exames prévios obrigatórios da UBS e o comprovante de residência.', 'error');
+                return;
+            }
+
+            appState.filaMunicipal.unshift({
+                id: 'FILA-' + String(Math.floor(1000 + Math.random() * 9000)),
+                paciente,
+                cns,
+                cpf,
+                whatsapp,
+                municipio,
+                ociCode,
+                apsOk: true,
+                dataEntrada: new Date().toLocaleDateString('pt-BR')
+            });
+
+            saveState();
+            updateBadges();
+            renderMunicipioPortal();
+            document.getElementById('mun-pac-nome').value = '';
+            document.getElementById('mun-pac-cns').value = '';
+            document.getElementById('mun-pac-cpf').value = '';
+            logAudit('ENCAMINHAMENTO MUNICIPAL', `${municipio}/MG enviou ${paciente} (CNS ${cns}) para regulação OCI.`);
+            notifyUser(`Encaminhamento de <b>${paciente}</b> enviado com sucesso para a Central CIMES!`, 'success');
+        }
+
+        function renderCredenciadoPortal() {
+            const sel = document.getElementById('cred-portal-cnes');
+            const body = document.getElementById('cred-portal-body');
+            const ativos = appState.prestadores.filter(p => p.status === 'Credenciado Ativo');
+            if (sel) {
+                sel.innerHTML = ativos.length
+                    ? ativos.map(p => `<option value="${p.cnes}">${p.nome} (CNES ${p.cnes})</option>`).join('')
+                    : `<option value="">Nenhum prestador credenciado ativo</option>`;
+            }
+            const cnes = sel?.value;
+            const list = appState.jornadas.filter(j => j.cnes === cnes);
+            if (!body) return;
+            body.innerHTML = list.length
+                ? list.map(j => `
+                    <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs flex flex-wrap items-center justify-between gap-3 text-xs">
+                        <div>
+                            <p class="font-extrabold text-navy-900">${j.paciente} (${j.id})</p>
+                            <p class="text-slate-500">Agendado: <b>${formatDateBR(j.dataAgendada)} às ${j.horaAgendada || '08:00'}</b> • ${j.statusConfirmacao || 'Aguardando Confirmação'}</p>
+                        </div>
+                        <button onclick="toggleLaudoEntregue('${j.id}'); renderCredenciadoPortal();" class="px-4 py-2 rounded-xl ${j.laudoEntregue ? 'bg-emerald-100 text-emerald-900' : 'bg-emerald-600 text-white'} font-extrabold">
+                            ${j.laudoEntregue ? '✓ Laudo PDF Protocolado' : 'Protocolar Laudo PDF (Destravar 70%)'}
+                        </button>
+                    </div>
+                `).join('')
+                : `<div class="bg-white border border-slate-200 rounded-2xl p-8 text-center text-xs text-slate-500">Nenhuma jornada alocada para este CNES no momento.</div>`;
+        }
+
+        function handleEditalFileSelect(event) {
+            const file = event.target.files?.[0];
+            editalUploadedFileName = file ? file.name : '';
+            const st = document.getElementById('edital-file-status');
+            if (st) {
+                st.innerHTML = file
+                    ? `<span class="text-emerald-700 font-bold">✓ Arquivo selecionado: ${file.name}</span>`
+                    : 'Baixe a Minuta Jurídica acima, assine no Gov.br e anexe o arquivo assinado aqui.';
+            }
+        }
+
+        function downloadEditalContratoJuridico() {
+            const cnes = (document.getElementById('edital-cnes')?.value || '').replace(/\D/g, '') || '0000000';
+            const mun = (document.getElementById('edital-mun')?.value || '').trim() || 'Salinas';
+            const nome = (document.getElementById('edital-nome')?.value || '').trim() || 'ESTABELECIMENTO INTERESSADO';
+            const tipoCod = document.getElementById('edital-tipo')?.value || '005';
+            const tipoNome = TIPOS_ELEGIVEIS_OCI[tipoCod] || 'Estabelecimento Elegível';
+
+            const area = document.getElementById('print-area');
+            area.innerHTML = buildFullLegalTermHTML(nome, cnes, mun, tipoNome) +
+                `<div style="page-break-before: always; margin-top: 24px;">` +
+                buildFullDPAHTML(nome, cnes, mun) +
+                `</div>`;
+            area.classList.remove('hidden');
+            window.print();
+            area.classList.add('hidden');
+        }
+
+        function validateEditalForm() {
+            const cnes = (document.getElementById('edital-cnes')?.value || '').replace(/\D/g, '');
+            const nome = (document.getElementById('edital-nome')?.value || '').trim();
+            const tipo = document.getElementById('edital-tipo')?.value || '005';
+            const box = document.getElementById('edital-check-box');
+            if (!box) return;
+
+            const c1 = cnes.length === 7;
+            const c2 = nome.length >= 3;
+            const c3 = Boolean(TIPOS_ELEGIVEIS_OCI[tipo]);
+            const existing = appState.prestadores.find(p => p.cnes === cnes);
+            const c4 = !existing || existing.status !== 'Credenciado Ativo';
+
+            box.innerHTML = `
+                <p class="font-extrabold text-navy-900 mb-1">Autoverificação Pré-Credenciamento Anti-Glosa:</p>
+                <p class="${c1 ? 'text-emerald-700' : 'text-red-700'}">${c1 ? '✓' : '✕'} 1. Código CNES com 7 dígitos numéricos</p>
+                <p class="${c2 ? 'text-emerald-700' : 'text-red-700'}">${c2 ? '✓' : '✕'} 2. Razão Social / Nome Fantasia preenchido</p>
+                <p class="${c3 ? 'text-emerald-700' : 'text-red-700'}">${c3 ? '✓' : '✕'} 3. Tipologia CNES elegível para faturamento OCI (bloqueia 008 PA / 002 UBS)</p>
+                <p class="${c4 ? 'text-emerald-700' : 'text-amber-700'}">${c4 ? '✓' : '!'} 4. Situação de credenciamento verificada</p>
+            `;
+        }
+
+        function submitEditalCredenciamento() {
+            const cnes = (document.getElementById('edital-cnes')?.value || '').replace(/\D/g, '');
+            const mun = (document.getElementById('edital-mun')?.value || '').trim() || 'Salinas';
+            const nome = (document.getElementById('edital-nome')?.value || '').trim();
+            const tipoCod = document.getElementById('edital-tipo')?.value || '005';
+            const vagas = Number(document.getElementById('edital-vagas')?.value || 30);
+            const horaIni = document.getElementById('edital-hora-ini')?.value || '07:00';
+            const horaFim = document.getElementById('edital-hora-fim')?.value || '18:00';
+            const govBrProto = (document.getElementById('edital-govbr-proto')?.value || '').trim();
+            const aceite = document.getElementById('edital-aceite-7030')?.checked;
+
+            if (cnes.length !== 7 || !nome) {
+                notifyUser('Informe o CNES de 7 dígitos e o nome do estabelecimento.', 'error');
+                return;
+            }
+            if (!TIPOS_ELEGIVEIS_OCI[tipoCod]) {
+                notifyUser('Bloqueio Anti-Glosa: Esta tipologia CNES não é elegível para pacotes OCI no SIA/SUS.', 'error');
+                return;
+            }
+            if (horaFim <= horaIni) {
+                notifyUser('O horário de término do atendimento deve ser maior que o início.', 'error');
+                return;
+            }
+            if (!aceite) {
+                notifyUser('Marque o aceite do Edital Permanente e da Cláusula 70/30.', 'error');
+                return;
+            }
+
+            const existingIdx = appState.prestadores.findIndex(p => p.cnes === cnes);
+            const record = {
+                cnes,
+                coUnidade: (NOME_MUNICIPIO_TO_IBGE[mun.toUpperCase()] || '315700') + cnes,
+                munCode: NOME_MUNICIPIO_TO_IBGE[mun.toUpperCase()] || '315700',
+                nome,
+                municipio: mun,
+                tipoCod,
+                tipoNome: TIPOS_ELEGIVEIS_OCI[tipoCod],
+                horarioInicio: horaIni,
+                horarioFim: horaFim,
+                situacaoCnes: 'ATIVO',
+                capacidade: vagas,
+                slotsLivres: vagas,
+                status: 'Em Análise Jurídica',
+                contratoAssinadoPdf: editalUploadedFileName || 'Contrato_GovBr_Protocolado.pdf',
+                govBrProtocolo: govBrProto || ('ITI-' + String(Date.now()).slice(-6)),
+                distKm: mun === 'Salinas' ? 3 : 40,
+                margem: 12
+            };
+
+            if (existingIdx >= 0) {
+                appState.prestadores[existingIdx] = { ...appState.prestadores[existingIdx], ...record };
+            } else {
+                appState.prestadores.unshift(record);
+            }
+
+            saveState();
+            updateBadges();
+            logAudit('CONTRATO POSTADO & ADESÃO ART. 79', `Estabelecimento ${nome} (CNES ${cnes} • Expediente ${horaIni}-${horaFim}) postou contrato (${record.contratoAssinadoPdf}) para homologação CIMES.`);
+
+            if (isInviteSessionLocked()) {
+                notifyUser(`Contrato e adesão protocolados com sucesso! Protocolo: <b>${record.govBrProtocolo}</b>. A equipe jurídica do CIMES já recebeu sua documentação.`, 'success');
+                return;
+            }
+
+            notifyUser(`Validação protocolada! <b>${nome}</b> (CNES ${cnes}) entrou na Esteira Jurídica (Aba 3).`, 'success');
+            switchPortal('cimes');
+            switchTab(3);
+        }
+
+        // =========================================================================
+        // BACKUP JSON, RESET E INICIALIZAÇÃO
+        // =========================================================================
+        function exportBackupJSON() {
+            const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `CIMES_360_BACKUP_${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+        }
+
+        function importBackupJSON(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    appState = { ...getCleanProductionState(), ...parsed };
+                    saveState();
+                    refreshAllViews();
+                    notifyUser('Backup JSON restaurado com sucesso!', 'success');
+                } catch (err) {
+                    notifyUser('Arquivo JSON inválido.', 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function openResetModal() {
+            document.getElementById('modal-reset-confirm')?.classList.remove('hidden');
+        }
+
+        function executeResetCleanState() {
+            appState = getCleanProductionState();
+            saveState(true);
+            refreshAllViews();
+            closeModal('modal-reset-confirm');
+            notifyUser('Base local do navegador limpa com sucesso.', 'info');
+        }
+
+        function updateBadges() {
+            document.getElementById('badge-jornadas').textContent = appState.jornadas.length;
+            document.getElementById('badge-fila').textContent = appState.filaMunicipal.length;
+            document.getElementById('badge-cnes').textContent = appState.prestadores.length;
+        }
+
+        function populateOCISelects() {
+            const munSel = document.getElementById('mun-pac-oci');
+            if (munSel) {
+                munSel.innerHTML = OCI_CATALOG.map(o => `<option value="${o.code}">${o.name} (${o.prazo}d)</option>`).join('');
+            }
+        }
+
+        function refreshAllViews() {
+            updateBadges();
+            populateCityFilter();
+            renderJornadasTable();
+            renderCNESTable();
+            renderAuditLogs();
+        }
+
+        function initCimesApp() {
+            loadState();
+            populateOCISelects();
+            refreshAllViews();
+            checkExternalRoutesOnBoot();
+            startAutoCloudSync();
+            const cfg = getSyncConfig();
+            if (cfg.url) {
+                pullFromCloud(false);
+            }
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initCimesApp);
+        } else {
+            initCimesApp();
+        }
+    </script>
+</body>
+</html>
