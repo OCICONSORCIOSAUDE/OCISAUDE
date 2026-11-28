@@ -2591,6 +2591,107 @@
         }
 
         // =====================================================================
+        // PORTAL DO PACIENTE (?confirmar=PROTOCOLO • LINK MÁGICO)
+        // =====================================================================
+        function renderPatientMagicPortal(protocolo) {
+            const card = document.getElementById('portal-paciente-card');
+            if (!card) return;
+            const j = state.jornadas.find(x => x.id.toLowerCase() === String(protocolo || '').trim().toLowerCase());
+            if (!j) {
+                card.innerHTML = `
+                    <div class="text-center py-8 space-y-3">
+                        <i class="fa-solid fa-triangle-exclamation text-rose-500 text-3xl"></i>
+                        <h3 class="font-extrabold text-navy-900 text-base">Protocolo não encontrado</h3>
+                        <p class="text-xs text-slate-500">O link acessado é inválido ou o atendimento já foi concluído na base do Consórcio CIMES.</p>
+                        <a href="index.html" class="inline-block px-4 py-2 rounded-xl bg-navy-900 text-white text-xs font-extrabold">Ir para o Início ↗</a>
+                    </div>
+                `;
+                return;
+            }
+            const prest = state.prestadores.find(p => p.cnes === j.cnes);
+            const confirmado = j.statusConfirmacao === 'CONFIRMADO';
+            const reagSolicitado = j.statusConfirmacao === 'REAGENDAMENTO_SOLICITADO';
+
+            card.innerHTML = `
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <div>
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-100 text-sky-800">PORTAL DO PACIENTE SUS • COnfIRMAÇÃO DE AGENDA</span>
+                        <h3 class="text-lg font-extrabold text-navy-900 mt-1">Olá, ${maskNameLGPD(j.paciente)}!</h3>
+                    </div>
+                    <span class="font-mono text-xs font-bold text-slate-400">${j.id}</span>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
+                    <div class="flex justify-between"><span class="text-slate-500">Oferta OCI:</span><span class="font-extrabold text-navy-900">${j.ociCode}</span></div>
+                    <div class="flex justify-between"><span class="text-slate-500">Estabelecimento:</span><span class="font-extrabold text-navy-900">${prest ? prest.nome : 'Unidade Credenciada'}</span></div>
+                    <div class="flex justify-between"><span class="text-slate-500">Município:</span><span class="font-bold">${prest ? prest.municipio : ''}/MG</span></div>
+                    <div class="flex justify-between"><span class="text-slate-500">Data Agendada:</span><span class="font-extrabold text-emerald-700">${j.dataAgendada || 'A confirmar'} às ${j.horaAgendada || '08:00'}</span></div>
+                </div>
+
+                ${confirmado ? `
+                    <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-center text-xs text-emerald-900 space-y-1">
+                        <i class="fa-solid fa-circle-check text-emerald-600 text-2xl"></i>
+                        <div class="font-extrabold text-sm">Presença Confirmada com Sucesso!</div>
+                        <p class="text-[11px] text-emerald-700">Aguardamos você na data e horário marcados. Leve documento com foto, Cartão SUS e este comprovante.</p>
+                    </div>
+                ` : reagSolicitado ? `
+                    <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-center text-xs text-amber-900 space-y-1">
+                        <i class="fa-solid fa-calendar-days text-amber-600 text-2xl"></i>
+                        <div class="font-extrabold text-sm">Proposta de Nova Data Enviada!</div>
+                        <p class="text-[11px] text-amber-800">Sua solicitação foi encaminhada para a Central de Regulação CIMES. Entraremos em contato em breve.</p>
+                    </div>
+                ` : `
+                    <div class="space-y-3 pt-2">
+                        <button onclick="patientMagicConfirm('${j.id}')" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-check-double"></i> ✅ Confirmar Minha Presença
+                        </button>
+                        <div class="border-t border-slate-100 pt-3 space-y-2">
+                            <div class="text-[11px] font-bold text-slate-600">Precisa de transporte (TFD) ou nova data? Proponha um horário:</div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <input id="pac-new-date" type="date" min="${new Date().toISOString().slice(0,10)}" class="px-3 py-2 border border-slate-300 rounded-xl text-xs">
+                                <input id="pac-new-time" type="time" value="08:00" class="px-3 py-2 border border-slate-300 rounded-xl text-xs">
+                            </div>
+                            <input id="pac-new-motivo" type="text" placeholder="Motivo (ex: Transporte TFD / Trabalho)" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs">
+                            <button onclick="patientMagicProposeReschedule('${j.id}')" class="w-full py-2.5 rounded-2xl bg-navy-900 hover:bg-navy-800 text-amber-400 text-xs font-extrabold shadow">
+                                📅 Solicitar Nova Data / Horário
+                            </button>
+                        </div>
+                    </div>
+                `}
+            `;
+        }
+
+        function patientMagicConfirm(id) {
+            const j = state.jornadas.find(x => x.id === id);
+            if (!j) return;
+            j.statusConfirmacao = 'CONFIRMADO';
+            j.statusClinica = 'ACEITO';
+            j.propostaReagendamento = '';
+            logAudit('PACIENTE_CONFIRMOU_PRESENCA', `Paciente ${j.paciente} confirmou presença pelo link mágico (${j.id})`);
+            saveState();
+            renderPatientMagicPortal(j.id);
+            notifyUser('Presença confirmada com sucesso!', 'success');
+        }
+
+        function patientMagicProposeReschedule(id) {
+            const j = state.jornadas.find(x => x.id === id);
+            if (!j) return;
+            const novaData = document.getElementById('pac-new-date')?.value;
+            const novoHorario = document.getElementById('pac-new-time')?.value || '08:00';
+            const motivo = document.getElementById('pac-new-motivo')?.value.trim();
+            if (!novaData || !motivo) {
+                notifyUser('Informe a nova data pretendida e o motivo.', 'error');
+                return;
+            }
+            j.statusConfirmacao = 'REAGENDAMENTO_SOLICITADO';
+            j.propostaReagendamento = `Paciente propôs ${novaData} às ${novoHorario} (${motivo})`;
+            logAudit('PACIENTE_PROPOS_REAGENDAMENTO', `Paciente ${j.paciente} (${j.id}) solicitou remarcação: ${j.propostaReagendamento}`);
+            saveState();
+            renderPatientMagicPortal(j.id);
+            notifyUser('Sua proposta de reagendamento foi enviada à Central de Regulação!', 'success');
+        }
+
+        // =====================================================================
         // 9. FICHA FULL 360° DO PACIENTE, REAGENDAMENTO, RAIO-X 70/30 & CONVITE
         // =====================================================================
         function openPatientFull360(query) {
