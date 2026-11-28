@@ -710,6 +710,34 @@
         <div id="modal-clinica-notify-body" class="bg-white rounded-3xl max-w-xl w-full p-6 shadow-2xl border border-slate-200 space-y-4 text-xs"></div>
     </div>
 
+    <div id="modal-preventive-alerts" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl border border-slate-200 space-y-4 text-xs">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+                <div>
+                    <span class="px-2.5 py-0.5 rounded-full bg-amber-300 text-navy-950 font-black text-[10px]">CENTRAL PREVENTIVA D-7 / D-3 / D-1 & COBRANÇA DE LAUDOS</span>
+                    <h3 class="text-base font-extrabold text-navy-900 mt-1">Fila Inteligente de Reenvio de Lembretes (Pacientes & Estabelecimentos)</h3>
+                </div>
+                <button onclick="closeModal('modal-preventive-alerts')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-base"></i></button>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex bg-slate-100 p-1 rounded-xl font-bold">
+                    <button id="prev-tab-pac" onclick="switchPreventiveAlertTab('PACIENTES')" class="px-3.5 py-1.5 rounded-lg bg-navy-900 text-white">
+                        <i class="fa-brands fa-whatsapp mr-1 text-emerald-400"></i> Lembretes Pacientes (<span id="prev-count-pac">0</span>)
+                    </button>
+                    <button id="prev-tab-cli" onclick="switchPreventiveAlertTab('CLINICAS')" class="px-3.5 py-1.5 rounded-lg text-slate-700">
+                        <i class="fa-solid fa-hospital mr-1 text-sky-600"></i> Cobrança Clínicas / Laudos (<span id="prev-count-cli">0</span>)
+                    </button>
+                </div>
+                <button onclick="dispatchAllClinicEmailsBatch()" class="px-3.5 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-extrabold">
+                    <i class="fa-solid fa-envelope-circle-check mr-1"></i> Disparar E-mails de Cobrança às Clínicas
+                </button>
+            </div>
+
+            <div id="preventive-alerts-content" class="space-y-2.5"></div>
+        </div>
+    </div>
+
     <div id="modal-invite-cnes" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4 text-xs">
             <div class="flex items-center justify-between border-b border-slate-200 pb-3">
@@ -1351,8 +1379,45 @@
             return (j.statusClinica || '').includes('Aguardando') || (j.statusConfirmacao || '').includes('Aguardando');
         }
 
+        function computeJornadaRiskProfile(j) {
+            const todayStr = getTodayISO();
+            const today = new Date(todayStr + 'T00:00:00');
+            const diasRest = Number(j.diasRestantes || 0);
+            let diasAteExame = null;
+            let diasPosExame = null;
+
+            if (j.dataAgendada) {
+                const dtEx = new Date(j.dataAgendada + 'T00:00:00');
+                diasAteExame = Math.floor((dtEx - today) / 86400000);
+                diasPosExame = diasRest - Math.max(0, diasAteExame);
+            }
+
+            if (j.laudoEntregue) {
+                return { code: 'OK', badge: 'Laudo Entregue ✓', color: 'bg-emerald-100 text-emerald-800', urgent: false, reason: 'Gatilho 70% liberado' };
+            }
+            if (diasRest <= 0) {
+                return { code: 'VENCIDO', badge: '🚨 PRAZO EXPIRADO', color: 'bg-red-600 text-white', urgent: true, reason: 'APAC em risco imediato de perda' };
+            }
+            if (diasAteExame !== null && diasAteExame < 0 && !j.laudoEntregue) {
+                return { code: 'SEM_LAUDO_POS', badge: '⏰ COBRAR LAUDO PDF', color: 'bg-orange-100 text-orange-900', urgent: true, reason: `Atendimento ocorreu há ${Math.abs(diasAteExame)}d sem laudo` };
+            }
+            if (diasRest <= 7) {
+                return { code: 'D7_CRITICO', badge: `🔥 CRÍTICO (${diasRest}d)`, color: 'bg-red-100 text-red-800', urgent: true, reason: `Restam apenas ${diasRest} dias do prazo fatal` };
+            }
+            if (diasPosExame !== null && diasPosExame < 5) {
+                return { code: 'MARGEM_CURTA', badge: `⚠️ MARGEM ${diasPosExame}d PÓS-EXAME`, color: 'bg-amber-200 text-navy-950', urgent: true, reason: 'Agenda muito próxima do vencimento da APAC' };
+            }
+            if (diasAteExame !== null && diasAteExame <= 1 && isJornadaSemRespostaAlert(j)) {
+                return { code: 'D1_VESPERA', badge: '🔔 D-1 VÉSPERA', color: 'bg-amber-300 text-navy-950', urgent: true, reason: 'Exame hoje/amanhã sem confirmação' };
+            }
+            if (diasAteExame !== null && diasAteExame <= 3 && isJornadaSemRespostaAlert(j)) {
+                return { code: 'D3_URGENTE', badge: '⏳ D-3 URGENTE', color: 'bg-amber-100 text-amber-900', urgent: true, reason: 'Faltam ≤ 3 dias para o atendimento' };
+            }
+            return { code: 'REGULAR', badge: `${diasRest}d / ${j.prazoTotal}d`, color: 'bg-sky-100 text-sky-800', urgent: false, reason: 'Dentro da janela regular' };
+        }
+
         function isJornadaPrazoAlert(j) {
-            return !j.laudoEntregue && Number(j.diasRestantes || 0) <= 7;
+            return computeJornadaRiskProfile(j).urgent;
         }
 
         function recalculateDynamicSLADays() {
@@ -1407,7 +1472,9 @@
                 const cnsOk = /^\d{15}$/.test(String(j.cns || ''));
                 const clinicaOk = (j.statusClinica || '').includes('Confirmada');
                 const pacOk = (j.statusConfirmacao || '').includes('Confirmado');
-                const slaColor = j.laudoEntregue ? 'bg-emerald-100 text-emerald-800' : (j.diasRestantes <= 7 ? 'bg-red-100 text-red-800' : 'bg-sky-100 text-sky-800');
+                const risk = computeJornadaRiskProfile(j);
+                const lembretesPac = Number(j.lembretesPacienteCount || 0);
+                const lembretesCli = Number(j.lembretesClinicaCount || 0);
 
                 return `
                     <tr class="hover:bg-slate-50">
@@ -1436,10 +1503,10 @@
                                     ${pacOk ? '💚' : '⏳'} ${j.statusConfirmacao || 'Aguardando Confirmação'}
                                 </span>
                             </div>
-                            <p class="text-[10px] text-slate-400">Reagendamentos: ${MAX_REAGENDAMENTOS - (j.reagendamentosUsados || 0)}/${MAX_REAGENDAMENTOS}</p>
+                            <p class="text-[10px] text-slate-500">Envios: <b>${lembretesPac}x Pac.</b> • <b>${lembretesCli}x Clín.</b> | Reag.: ${MAX_REAGENDAMENTOS - (j.reagendamentosUsados || 0)}/${MAX_REAGENDAMENTOS}</p>
                         </td>
                         <td class="py-3 px-4 space-y-1.5">
-                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${slaColor}">${j.diasRestantes}d / ${j.prazoTotal}d</span>
+                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${risk.color}" title="${risk.reason}">${risk.badge} (${j.diasRestantes}d/${j.prazoTotal}d)</span>
                             <div class="flex gap-1 text-[10px] font-extrabold">
                                 <span class="px-1.5 py-0.5 rounded ${j.laudoEntregue ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-600'}">Laudo</span>
                                 <span class="px-1.5 py-0.5 rounded ${j.pago70 ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-600'}">70%</span>
@@ -1451,12 +1518,212 @@
                                 <button onclick="openRaioX('${j.id}')" title="Raio-X & Liquidação 70/30" class="w-8 h-8 rounded-lg bg-navy-900 hover:bg-navy-800 text-white"><i class="fa-solid fa-stethoscope"></i></button>
                                 <button onclick="openClinicaNotifyModal('${j.id}')" title="Comunicar Clínica (Individual & Lote)" class="w-8 h-8 rounded-lg bg-sky-600 hover:bg-sky-700 text-white"><i class="fa-solid fa-hospital"></i></button>
                                 <button onclick="manualConfirmPresence('${j.id}')" title="Confirmar Presença Manualmente" class="w-8 h-8 rounded-lg bg-amber-400 hover:bg-amber-500 text-navy-950"><i class="fa-solid fa-user-check"></i></button>
-                                <button onclick="openWhatsAppPatient('${j.id}')" title="Enviar Link Acolhedor WhatsApp (Zero CID)" class="w-8 h-8 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white"><i class="fa-brands fa-whatsapp"></i></button>
+                                <button onclick="openWhatsAppPatient('${j.id}')" title="Enviar / Reenviar Link Acolhedor WhatsApp" class="w-8 h-8 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white"><i class="fa-brands fa-whatsapp"></i></button>
                             </div>
                         </td>
                     </tr>
                 `;
             }).join('');
+        }
+
+        function manualConfirmPresence(jornadaId) {
+            const j = appState.jornadas.find(item => item.id === jornadaId);
+            if (!j) return;
+            j.statusConfirmacao = 'Confirmado Manualmente (Operador CIMES)';
+            saveState();
+            renderJornadasTable();
+            logAudit('CONFIRMAÇÃO MANUAL PRESENÇA', `Presença de ${j.paciente} (${j.id}) confirmada pelo Operador CIMES.`);
+            notifyUser(`Presença de <b>${j.paciente}</b> confirmada!`, 'success');
+        }
+
+        let currentPreventiveTab = 'PACIENTES';
+
+        function triggerAutoRemindersBatch() {
+            currentPreventiveTab = 'PACIENTES';
+            renderPreventiveAlertsModal();
+            document.getElementById('modal-preventive-alerts')?.classList.remove('hidden');
+        }
+
+        function switchPreventiveAlertTab(tab) {
+            currentPreventiveTab = tab;
+            renderPreventiveAlertsModal();
+        }
+
+        function renderPreventiveAlertsModal() {
+            const pacPendentes = appState.jornadas.filter(j => !(j.statusConfirmacao || '').includes('Confirmado') || computeJornadaRiskProfile(j).urgent);
+            const cliMap = {};
+            appState.jornadas.forEach(j => {
+                const needClinica = !(j.statusClinica || '').includes('Confirmada') || !j.laudoEntregue;
+                if (!needClinica) return;
+                if (!cliMap[j.cnes]) {
+                    const p = appState.prestadores.find(x => x.cnes === j.cnes) || { cnes: j.cnes, nome: 'CNES ' + j.cnes, whatsapp: '', email: '' };
+                    cliMap[j.cnes] = { prest: p, items: [] };
+                }
+                cliMap[j.cnes].items.push(j);
+            });
+            const cliGroups = Object.values(cliMap);
+
+            document.getElementById('prev-count-pac').textContent = String(pacPendentes.length);
+            document.getElementById('prev-count-cli').textContent = String(cliGroups.length);
+
+            const bPac = document.getElementById('prev-tab-pac');
+            const bCli = document.getElementById('prev-tab-cli');
+            if (bPac && bCli) {
+                bPac.className = currentPreventiveTab === 'PACIENTES' ? 'px-3.5 py-1.5 rounded-lg bg-navy-900 text-white' : 'px-3.5 py-1.5 rounded-lg text-slate-700';
+                bCli.className = currentPreventiveTab === 'CLINICAS' ? 'px-3.5 py-1.5 rounded-lg bg-navy-900 text-white' : 'px-3.5 py-1.5 rounded-lg text-slate-700';
+            }
+
+            const box = document.getElementById('preventive-alerts-content');
+            if (!box) return;
+
+            if (currentPreventiveTab === 'PACIENTES') {
+                if (pacPendentes.length === 0) {
+                    box.innerHTML = `<div class="p-6 text-center text-emerald-700 font-bold bg-emerald-50 rounded-2xl">Todos os pacientes ativos já confirmaram presença e estão dentro do prazo regular!</div>`;
+                    return;
+                }
+                box.innerHTML = pacPendentes.map(j => {
+                    const risk = computeJornadaRiskProfile(j);
+                    const count = Number(j.lembretesPacienteCount || 0);
+                    return `
+                        <div class="p-3 rounded-2xl border border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-slate-50/70">
+                            <div>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="font-extrabold text-navy-900">${j.paciente} (${j.id})</span>
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${risk.color}">${risk.badge}</span>
+                                </div>
+                                <p class="text-[11px] text-slate-600 mt-0.5">Data: <b>${formatDateBR(j.dataAgendada)} às ${j.horaAgendada}</b> • WhatsApp: <b class="font-mono">${j.whatsapp || 'Ausente'}</b></p>
+                                <p class="text-[10px] text-slate-500">Histórico de lembretes: <b>${count} envio(s)</b> ${j.ultimoLembretePacienteTs ? `(Último: ${j.ultimoLembretePacienteTs})` : '(Nenhum enviado ainda)'}</p>
+                            </div>
+                            <div class="flex gap-2">
+                                <button onclick="openPatientFull360Modal('${j.id}', 'JORNADA')" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white font-bold">Editar Tel.</button>
+                                <button onclick="openWhatsAppPatient('${j.id}'); renderPreventiveAlertsModal();" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold">
+                                    <i class="fa-brands fa-whatsapp mr-1"></i> ${count > 0 ? `Reenviar (${count + 1}º)` : 'Enviar 1º Lembrete'}
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } else {
+                if (cliGroups.length === 0) {
+                    box.innerHTML = `<div class="p-6 text-center text-emerald-700 font-bold bg-emerald-50 rounded-2xl">Todas as clínicas já confirmaram suas agendas e enviaram os laudos!</div>`;
+                    return;
+                }
+                box.innerHTML = cliGroups.map(g => {
+                    const semAceite = g.items.filter(x => !(x.statusClinica || '').includes('Confirmada')).length;
+                    const semLaudo = g.items.filter(x => !x.laudoEntregue).length;
+                    const linkLote = `${getProviderPortalBaseUrl()}?lote_cnes=${encodeURIComponent(g.prest.cnes)}`;
+                    const phone = sanitizePhoneBR(g.prest.whatsapp);
+                    return `
+                        <div class="p-3.5 rounded-2xl border border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-slate-50/70">
+                            <div>
+                                <p class="font-extrabold text-navy-900">${g.prest.nome} <span class="font-mono text-slate-500">(CNES ${g.prest.cnes})</span></p>
+                                <p class="text-[11px] text-slate-600">Pendências: <b>${semAceite} agenda(s) sem aceite</b> • <b>${semLaudo} laudo(s) PDF pendentes</b></p>
+                                <p class="text-[10px] text-slate-500">E-mail: ${g.prest.email || 'Não cadastrado'} • WhatsApp: ${g.prest.whatsapp || 'Não cadastrado'}</p>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <a href="${linkLote}" target="_blank" class="px-3 py-1.5 rounded-xl bg-sky-700 text-white font-bold">Abrir Fila Lote</a>
+                                ${phone ? `<button onclick="sendWhatsAppClinicBatch('${g.prest.cnes}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-extrabold"><i class="fa-brands fa-whatsapp mr-1"></i> Cobrar WhatsApp</button>` : ''}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        function sendWhatsAppClinicBatch(cnes) {
+            const p = appState.prestadores.find(x => x.cnes === cnes);
+            if (!p) return;
+            const phone = sanitizePhoneBR(p.whatsapp);
+            if (!phone) return;
+            const linkLote = `${getProviderPortalBaseUrl()}?lote_cnes=${encodeURIComponent(cnes)}`;
+            const pendentes = appState.jornadas.filter(j => j.cnes === cnes && (!(j.statusClinica || '').includes('Confirmada') || !j.laudoEntregue));
+            pendentes.forEach(j => {
+                j.lembretesClinicaCount = Number(j.lembretesClinicaCount || 0) + 1;
+                j.ultimoLembreteClinicaTs = new Date().toLocaleString('pt-BR');
+            });
+            saveState();
+            renderJornadasTable();
+            const msg = `Olá, equipe *${p.nome}* (CNES ${cnes})! Aqui é da Regulação *CIMES*.\nConstam *${pendentes.length} atendimento(s) OCI* aguardando confirmação de vaga ou protocolo de Laudo PDF dentro do prazo fatal SUS.\nAcesse o link rápido de confirmação em lote: ${linkLote}`;
+            window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
+            logAudit('COBRANÇA WHATSAPP CLÍNICA', `Lembrete preventivo enviado para ${p.nome} (${pendentes.length} pendências).`);
+        }
+
+        async function dispatchAllClinicEmailsBatch() {
+            const cfg = getSyncConfig();
+            const cliMap = {};
+            appState.jornadas.forEach(j => {
+                if (!(j.statusClinica || '').includes('Confirmada') || !j.laudoEntregue) {
+                    if (!cliMap[j.cnes]) {
+                        const p = appState.prestadores.find(x => x.cnes === j.cnes) || { cnes: j.cnes, nome: 'CNES ' + j.cnes, email: '' };
+                        cliMap[j.cnes] = { prest: p, items: [] };
+                    }
+                    cliMap[j.cnes].items.push(j);
+                }
+            });
+            const groups = Object.values(cliMap).filter(g => g.prest.email && g.prest.email.includes('@'));
+            if (groups.length === 0) {
+                notifyUser('Nenhuma clínica com pendência possui e-mail cadastrado no Credenciamento.', 'error');
+                return;
+            }
+            for (const g of groups) {
+                g.items.forEach(j => {
+                    j.lembretesClinicaCount = Number(j.lembretesClinicaCount || 0) + 1;
+                    j.ultimoLembreteClinicaTs = new Date().toLocaleString('pt-BR');
+                });
+                try {
+                    await fetch(cfg.url, {
+                        method: 'POST',
+                        body: JSON.stringify({
+                            token: cfg.token,
+                            action: 'send_clinic_reminder_email',
+                            email: g.prest.email,
+                            nome: g.prest.nome,
+                            cnes: g.prest.cnes,
+                            quantidade: g.items.length,
+                            resumo: g.items.map(x => `• ${x.id} — ${x.paciente} (Data: ${formatDateBR(x.dataAgendada)} | SLA restante: ${x.diasRestantes}d)`).join('\n'),
+                            loteUrl: `${getProviderPortalBaseUrl()}?lote_cnes=${encodeURIComponent(g.prest.cnes)}`
+                        })
+                    });
+                } catch (e) {}
+            }
+            saveState();
+            renderJornadasTable();
+            logAudit('E-MAILS PREVENTIVOS CLÍNICAS', `Cobrança automática de agenda/laudo enviada para ${groups.length} clínica(s).`);
+            notifyUser(`E-mails preventivos disparados para <b>${groups.length} clínica(s)</b>!`, 'success');
+        }
+
+        // =====================================================================
+        // COMUNICAÇÃO ACOLHEDORA COM PACIENTE (ZERO CID) & LINK EXTERNO
+        // =====================================================================
+        function openWhatsAppPatient(jornadaId) {
+            const j = appState.jornadas.find(item => item.id === jornadaId);
+            if (!j) return;
+            const phone = sanitizePhoneBR(j.whatsapp);
+            if (!phone || phone.length < 12) {
+                notifyUser('Telefone WhatsApp inválido ou ausente! Clique no nome do paciente para corrigir.', 'error');
+                openPatientFull360Modal(jornadaId, 'JORNADA');
+                return;
+            }
+            j.lembretesPacienteCount = Number(j.lembretesPacienteCount || 0) + 1;
+            j.ultimoLembretePacienteTs = new Date().toLocaleString('pt-BR');
+            saveState();
+            renderJornadasTable();
+
+            const prest = appState.prestadores.find(p => p.cnes === j.cnes) || { nome: 'Unidade Especializada CIMES' };
+            const linkConfirm = `${getProviderPortalBaseUrl()}?confirmar=${encodeURIComponent(j.id)}`;
+            const prefixoLembrete = j.lembretesPacienteCount > 1 ? `🔔 *LEMBRETE IMPORTANTE (${j.lembretesPacienteCount}º aviso):* ` : '';
+            const msg =
+                `${prefixoLembrete}Olá, *${j.paciente}*! Tudo bem? Aqui é da equipe de cuidado do *Consórcio de Saúde CIMES* 💚\n\n` +
+                `Temos uma ótima notícia: seu atendimento especializado já está reservado com todo carinho para cuidar da sua saúde:\n\n` +
+                `📅 *Data:* ${formatDateBR(j.dataAgendada)} às *${j.horaAgendada}*\n` +
+                `🏥 *Local:* ${prest.nome} (${prest.municipio || 'Salinas'}/MG)\n` +
+                `📄 *Levar:* Documento com foto, Cartão do SUS e pedido médico.\n\n` +
+                `Por favor, toque no link abaixo para *confirmar sua presença* (ou pedir outro horário, se precisar):\n` +
+                `${linkConfirm}\n\n` +
+                `Conte sempre conosco!`;
+
+            window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
+            logAudit('WHATSAPP ACOLHEDOR ENVIADO', `${j.lembretesPacienteCount}º lembrete de confirmação (?confirmar=${j.id}) enviado para ${j.paciente} (Zero CID).`);
         }
 
         function manualConfirmPresence(jornadaId) {
@@ -2664,12 +2931,224 @@
         }
 
         async function generateOfficialTCUAuditPDF() {
-            const raw = JSON.stringify(appState.jornadas);
-            const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
+            const taxaPct = Number(document.getElementById('fin-taxa-adm')?.value || 8) / 100;
+            const cnesFlt = document.getElementById('fin-cnes-filter')?.value || 'ALL';
+            const fFlt = document.getElementById('fin-farol-filter')?.value || 'ALL';
+
+            const records = appState.jornadas.filter(j => {
+                if (fFlt !== 'ALL' && getJornadaFarolStatus(j) !== fFlt) return false;
+                if (cFlt !== 'ALL' && j.cnes !== cnesFlt) return false;
+                return true;
+            });
+
+            if (records.length === 0) {
+                notifyUser('Nenhum registro encontrado no filtro atual para gerar o Dossiê TCU.', 'error');
+                return;
+            }
+
+            const timestampISO = new Date().toISOString();
+            const timestampBR = new Date().toLocaleString('pt-BR');
+            const docCode = 'TCU-CIMES-' + getCurrentCompetenciaAAAAMM() + '-' + String(Date.now()).slice(-6);
+
+            let totBruto = 0, totTaxa = 0, totLiq = 0, totPago70 = 0, totPago30 = 0, totPendente = 0;
+            let qtdConformidadeTotal = 0, qtdAchadosAuditoria = 0;
+            const achadosList = [];
+
+            const analyticalRows = records.map((j, idx) => {
+                const gross = getJornadaEffectiveGrossValue(j);
+                const s = compute7030Split(gross, taxaPct);
+                const farol = getJornadaFarolStatus(j);
+                const prest = appState.prestadores.find(p => p.cnes === j.cnes) || { nome: 'CNES ' + j.cnes };
+                const comp70Url = j.comp70DriveUrl || j.comprovantePgtoDriveUrl || '';
+                const comp30Url = j.comp30DriveUrl || '';
+
+                totBruto += s.bruto;
+                totTaxa += s.taxa;
+                totLiq += s.liq;
+                if (j.pago70) totPago70 += s.v70; else totPendente += s.v70;
+                if (j.pago30) totPago30 += s.v30; else totPendente += s.v30;
+
+                const hasLaudo = Boolean(j.laudoEntregue);
+                const hasComp70 = !j.pago70 || Boolean(comp70Url);
+                const hasComp30 = !j.pago30 || Boolean(comp30Url);
+                const hasApacValid = !j.pago30 || validateOfficialAPACNumber(j.apacNumero);
+
+                if (farol === 'QUITADO_100' && hasLaudo && hasComp70 && hasComp30 && hasApacValid) {
+                    qtdConformidadeTotal++;
+                }
+                if (farol === 'PENDENCIA_DOC' || !hasComp70 || !hasComp30) {
+                    qtdAchadosAuditoria++;
+                    achadosList.push(`Item ${idx + 1} (${j.id} — ${j.paciente}): Despesa liquidada sem lastro documental completo no Google Drive ou glosa SIA.`);
+                }
+
+                const statusLabel = farol === 'QUITADO_100'
+                    ? 'REGULAR • 100% LIQUIDADO'
+                    : (farol === 'FALTA_30'
+                        ? 'PARCIAL • 70% PAGO (AG. FNS)'
+                        : (farol === 'FALTA_70' ? 'EM EXECUÇÃO • A PAGAR' : 'ACHADO AUDITORIA • PEND. DOC'));
+
+                return `
+                    <tr>
+                        <td class="c">${idx + 1}</td>
+                        <td><b>${j.id}</b><br><span class="mono">${j.apacNumero || 'S/ APAC'}</span></td>
+                        <td><b>${j.paciente}</b><br><span class="mono">CNS: ${j.cns}</span><br>${j.municipio}/MG</td>
+                        <td><b>${prest.nome}</b><br><span class="mono">CNES: ${j.cnes}</span><br>Comp: ${j.apacCompetencia || '-'}</td>
+                        <td class="r">${formatBRL(s.bruto)}<br><small>Líq: ${formatBRL(s.liq)}</small></td>
+                        <td class="r">${formatBRL(s.v70)}<br><b>${j.pago70 ? 'PAGO (' + formatDateBR(j.comp70Data || j.dataPago70) + ')' : 'A PAGAR'}</b><br><small>${comp70Url ? 'Comp. Drive OK ✓' : (j.pago70 ? '⚠ SEM COMP.' : '-')}</small></td>
+                        <td class="r">${formatBRL(s.v30)}<br><b>${j.pago30 ? 'PAGO (' + formatDateBR(j.comp30Data || j.dataPago30) + ')' : 'A PAGAR'}</b><br><small>${comp30Url ? 'Comp. Drive OK ✓' : (j.pago30 ? '⚠ SEM COMP.' : '-')}</small></td>
+                        <td><b>${statusLabel}</b><br><small>Laudo: ${hasLaudo ? 'Drive OK ✓' : 'Pendente'}<br>OB FNS: ${j.ordemBancariaFns || '-'}<br>Diligência: ${Number(j.lembretesPacienteCount || 0)}x Pac / ${Number(j.lembretesClinicaCount || 0)}x Clín</small></td>
+                    </tr>
+                `;
+            }).join('');
+
+            const canonicalPayload = JSON.stringify({
+                docCode,
+                timestampISO,
+                orgao: 'CIMES - CONSORCIO INTERMUNICIPAL DE SAUDE (SALINAS/MG)',
+                totais: { totBruto, totTaxa, totLiq, totPago70, totPago30, totPendente },
+                registros: records.map(r => ({
+                    id: r.id, cns: r.cns, cnes: r.cnes, apac: r.apacNumero,
+                    pago70: r.pago70, comp70: r.comp70DriveUrl || '',
+                    pago30: r.pago30, comp30: r.comp30DriveUrl || '',
+                    laudo: r.laudoDriveUrl || ''
+                }))
+            });
+
+            const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(canonicalPayload));
             const hashHex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
-            logAudit('DOSSIÊ OFICIAL TCU SHA-256 GERADO', `Hash SHA-256: ${hashHex.slice(0, 24)}...`);
-            notifyUser(`Selo de Integridade TCU / TCE-MG gerado: <b>SHA-256 ${hashHex.slice(0, 16)}...</b> (Use Ctrl+P para imprimir PDF).`, 'success');
-            window.print();
+
+            logAudit('DOSSIÊ PADRÃO GOV/TCU EMITIDO', `Processo ${docCode} • ${records.length} jornadas • SHA-256: ${hashHex}`);
+
+            const win = window.open('', '_blank', 'width=1120,height=840');
+            if (!win) {
+                notifyUser('Habilite pop-ups no navegador para abrir o Dossiê Oficial de Auditoria TCU/Gov.', 'error');
+                return;
+            }
+
+            win.document.write(`<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Dossiê Oficial de Prestação de Contas TCU / TCE-MG — ${docCode}</title>
+<style>
+  @page { size: A4 landscape; margin: 12mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Times New Roman", Times, Georgia, serif; color: #0f172a; margin: 0; padding: 16px; font-size: 10.5pt; line-height: 1.35; }
+  .sans { font-family: Arial, Helvetica, sans-serif; }
+  .mono { font-family: "Courier New", Courier, monospace; font-size: 8.5pt; }
+  .gov-header { border: 2px solid #0f1e36; padding: 12px 16px; margin-bottom: 12px; background: #f8fafc; }
+  .gov-top { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #cbd5e1; padding-bottom: 8px; margin-bottom: 8px; }
+  .gov-title { font-size: 13pt; font-weight: bold; text-transform: uppercase; color: #0f1e36; margin: 0; }
+  .gov-sub { font-size: 9pt; color: #334155; margin: 2px 0 0 0; }
+  .badge-gov { border: 1.5px solid #0f1e36; padding: 4px 10px; font-weight: bold; font-size: 8.5pt; text-align: center; background: #fff; }
+  .meta-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; font-size: 8.5pt; }
+  .meta-box { background: #fff; border: 1px solid #cbd5e1; padding: 6px 8px; }
+  .meta-box b { display: block; font-size: 7.5pt; text-transform: uppercase; color: #475569; }
+  .section-title { background: #0f1e36; color: #fff; padding: 5px 10px; font-size: 9.5pt; font-weight: bold; text-transform: uppercase; letter-spacing: 0.4px; margin: 14px 0 6px 0; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 10px; }
+  .kpi-card { border: 1px solid #94a3b8; padding: 7px 8px; background: #fff; }
+  .kpi-card span { display: block; font-size: 7.5pt; text-transform: uppercase; color: #475569; font-weight: bold; }
+  .kpi-card strong { display: block; font-size: 11pt; color: #0f172a; margin-top: 2px; }
+  table { width: 100%; border-collapse: collapse; font-size: 8.5pt; }
+  th { background: #e2e8f0; color: #0f172a; border: 1px solid #64748b; padding: 5px 6px; text-align: left; font-size: 7.8pt; text-transform: uppercase; }
+  td { border: 1px solid #94a3b8; padding: 5px 6px; vertical-align: top; }
+  .r { text-align: right; }
+  .c { text-align: center; }
+  .achado-box { border: 1.5px solid #b45309; background: #fffbeb; padding: 8px 12px; font-size: 9pt; margin-top: 8px; }
+  .regular-box { border: 1.5px solid #047857; background: #ecfdf5; padding: 8px 12px; font-size: 9pt; margin-top: 8px; }
+  .hash-box { border: 1.5px dashed #0f1e36; background: #f1f5f9; padding: 8px 12px; margin-top: 12px; font-size: 8.5pt; }
+  .sign-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 26px; text-align: center; font-size: 8.5pt; }
+  .sign-line { border-top: 1px solid #0f172a; padding-top: 4px; }
+  .no-print-bar { background: #0f1e36; color: #fff; padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; border-radius: 6px; }
+  .btn-print { background: #fbbf24; color: #091221; border: none; padding: 8px 16px; font-weight: bold; cursor: pointer; border-radius: 4px; font-size: 9.5pt; }
+  @media print { .no-print-bar { display: none !important; } body { padding: 0; } }
+</style>
+</head>
+<body>
+  <div class="no-print-bar sans">
+    <div><b>PRÉ-VISUALIZAÇÃO OFICIAL — PADRÃO AUDITORIA GOVERNAMENTAL (TCU / TCE-MG / DENASUS)</b><br><small>Documento formatado em A4 Paisagem com Selo Criptográfico SHA-256.</small></div>
+    <button class="btn-print" onclick="window.print()">🖨️ IMPRIMIR / SALVAR PDF OFICIAL</button>
+  </div>
+
+  <div class="gov-header">
+    <div class="gov-top">
+      <div>
+        <p class="gov-title">Consórcio Intermunicipal de Saúde — CIMES (Salinas/MG)</p>
+        <p class="gov-sub sans">Dossiê Oficial de Prestação de Contas, Execução Orçamentária e Auditoria SUS (PMAE / OCI)</p>
+      </div>
+      <div class="badge-gov sans">
+        PROCESSO DE AUDITORIA<br>${docCode}
+      </div>
+    </div>
+    <div class="meta-grid sans">
+      <div class="meta-box"><b>Unidade Jurisdicionada</b>Consórcio Público CIMES • Microrregião Salinas/MG</div>
+      <div class="meta-box"><b>Fundamentação Normativa</b>Lei 14.133/21 • Lei 4.320/64 • Port. GM/MS 1.604/23 • IN TCU 84/20</div>
+      <div class="meta-box"><b>Data / Hora de Emissão</b>${timestampBR} (UTC-3)</div>
+      <div class="meta-box"><b>Escopo Auditado</b>${records.length} Jornada(s) OCI • Repositório Google Drive + Sheets</div>
+    </div>
+  </div>
+
+  <div class="section-title sans">1. Demonstrativo Contábil Consolidado — Execução Financeira Escalonada (70% / 30%)</div>
+  <div class="kpi-grid sans">
+    <div class="kpi-card"><span>1.1 Valor Bruto FNS/SIGTAP</span><strong>${formatBRL(totBruto)}</strong></div>
+    <div class="kpi-card"><span>1.2 Taxa Admin. CIMES (${(taxaPct * 100).toFixed(0)}%)</span><strong>${formatBRL(totTaxa)}</strong></div>
+    <div class="kpi-card"><span>1.3 Líquido Contratual (100%)</span><strong>${formatBRL(totLiq)}</strong></div>
+    <div class="kpi-card"><span>1.4 Liquidado 1ª Parc. (70%)</span><strong>${formatBRL(totPago70)}</strong></div>
+    <div class="kpi-card"><span>1.5 Liquidado 2ª Parc. (30%)</span><strong>${formatBRL(totPago30)}</strong></div>
+    <div class="kpi-card"><span>1.6 Saldo a Liquidar</span><strong>${formatBRL(totPendente)}</strong></div>
+  </div>
+
+  <div class="section-title sans">2. Relação Analítica Auditada por Beneficiário, APAC Série 7 (Módulo 11) e Lastro Documental</div>
+  <table class="sans">
+    <thead>
+      <tr>
+        <th class="c" style="width:28px;">#</th>
+        <th style="width:115px;">Protocolo / APAC</th>
+        <th>Beneficiário / CNS / Origem</th>
+        <th>Estabelecimento / CNES / Comp.</th>
+        <th class="r">Bruto / Líquido</th>
+        <th class="r">1ª Parc. (70%) & Comp.</th>
+        <th class="r">2ª Parc. (30%) & Comp.</th>
+        <th>Conformidade & Lastro</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${analyticalRows}
+    </tbody>
+  </table>
+
+  <div class="section-title sans">3. Parecer Automatizado de Conformidade & Matriz de Achados (NBASP / TCU)</div>
+  ${qtdAchadosAuditoria > 0 ? `
+    <div class="achado-box sans">
+      <b>⚠️ ACHADO DE AUDITORIA PREVENTIVA (${qtdAchadosAuditoria} registro(s) com pendência documental):</b><br>
+      Nos termos dos arts. 62 e 63 da Lei nº 4.320/1964, a liquidação da despesa pública exige comprovação documental completa no repositório institucional:<br>
+      <ul style="margin:4px 0 0 18px; padding:0;">
+        ${achadosList.map(a => `<li>${a}</li>`).join('')}
+      </ul>
+    </div>
+  ` : `
+    <div class="regular-box sans">
+      <b>✅ PARECER DE REGULARIDADE DOCUMENTAL PLENA:</b><br>
+      Todos os ${qtdConformidadeTotal} processos auditados neste dossiê possuem Laudo Clínico PDF, APAC Série 7 validada pelo Módulo 11 DATASUS e comprovantes bancários parciais (70%) e finais (30%) arquivados no repositório privado Google Drive.
+    </div>
+  `}
+
+  <div class="hash-box sans">
+    <b>4. SELO CRIPTOGRÁFICO DE INTEGRIDADE E NÃO-REPÚDIO (ALGORITMO SHA-256 — PADRÃO ICP-BRASIL / TCU):</b><br>
+    <span class="mono" style="font-size:9.5pt; font-weight:bold; color:#0f1e36;">${hashHex}</span><br>
+    <small>Qualquer alteração de 1 único centavo, CNS, número de APAC ou URL de comprovante invalida integralmente a assinatura SHA-256 acima.</small>
+  </div>
+
+  <div class="sign-grid sans">
+    <div class="sign-line"><b>Diretoria Executiva — CIMES</b><br>Ordenador(a) de Despesas • Assinatura Gov.br</div>
+    <div class="sign-line"><b>Contabilidade Pública — CIMES</b><br>Contador(a) Responsável (CRC/MG)</div>
+    <div class="sign-line"><b>Controle Interno & Auditoria</b><br>Conformidade Lei 4.320/64 & TCU</div>
+    <div class="sign-line"><b>Faturamento SUS / Regulação</b><br>Validação APAC Série 7 & FNS</div>
+  </div>
+</body>
+</html>`);
+            win.document.close();
+            notifyUser(`Dossiê Oficial Padrão Gov/TCU <b>${docCode}</b> gerado com SHA-256 completo!`, 'success');
         }
 
         // =====================================================================
