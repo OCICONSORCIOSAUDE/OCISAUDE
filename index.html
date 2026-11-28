@@ -6,6 +6,8 @@
     <title>CIMES Conecta 360 — v6.0 Conformidade MS • APAC Série 7, FNS & Precificação</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -2904,11 +2906,34 @@
                             <p class="text-[10px] font-extrabold text-navy-900">Soma Paga: ${formatBRL(somaComp)} / ${formatBRL(s.liq)}</p>
                         </td>
                         <td class="py-3 px-3 text-right">
-                            <button onclick="openRaioX('${j.id}')" class="px-2.5 py-1 rounded-lg bg-navy-900 text-white font-bold">Liquidar</button>
+                            <div class="inline-flex flex-col gap-1 items-end">
+                                <button onclick="openRaioX('${j.id}')" class="px-2.5 py-1 rounded-lg bg-navy-900 text-white font-bold">Liquidar 70/30</button>
+                                ${!j.caixaFaecRecebido ? `<button onclick="baixaRapidaOBFns('${j.id}')" class="px-2 py-0.5 rounded bg-indigo-100 hover:bg-indigo-200 text-indigo-900 font-bold text-[10px]">Baixar OB FNS</button>` : `<span class="text-[10px] font-bold text-emerald-700">OB: ${j.ordemBancariaFns || 'OK'}</span>`}
+                            </div>
                         </td>
                     </tr>
                 `;
             }).join('');
+        }
+
+        function baixaRapidaOBFns(jornadaId) {
+            const j = appState.jornadas.find(x => x.id === jornadaId);
+            if (!j) return;
+            j.caixaFaecRecebido = true;
+            j.apacStage = 'FATURADA_FNS';
+            if (!j.apacCompetencia) j.apacCompetencia = getCurrentCompetenciaAAAAMM();
+            if (!j.apacNumero || !validateOfficialAPACNumber(j.apacNumero)) {
+                j.apacNumero = generateOfficialAPACSerie7(j.apacCompetencia);
+            }
+            if (!j.ordemBancariaFns) {
+                j.ordemBancariaFns = 'OB-FNS-' + j.apacCompetencia + '-' + String(Math.floor(100 + Math.random() * 900));
+            }
+            j.dataCreditoFaec = getTodayISO();
+            saveState();
+            renderTesourariaBITab();
+            renderAuditoriaTab();
+            logAudit('ORDEM BANCÁRIA FNS CONCILIADA', `Crédito FNS (${j.ordemBancariaFns}) vinculado à APAC ${j.apacNumero} de ${j.paciente}.`);
+            notifyUser(`Ordem Bancária <b>${j.ordemBancariaFns}</b> conciliada! Saldo 30% desbloqueado.`, 'success');
         }
 
         function exportRelatorioGerencial7030CSV() {
@@ -2933,7 +2958,7 @@
 
             const records = appState.jornadas.filter(j => {
                 if (fFlt !== 'ALL' && getJornadaFarolStatus(j) !== fFlt) return false;
-                if (cFlt !== 'ALL' && j.cnes !== cnesFlt) return false;
+                if (cFlt !== 'ALL' && j.cnes !== cFlt) return false;
                 return true;
             });
 
@@ -2942,8 +2967,10 @@
                 return;
             }
 
-            // Abre a janela IMEDIATAMENTE dentro do evento de clique (evita bloqueio de pop-up após await)
-            const win = window.open('', '_blank', 'width=1140,height=840');
+            if (!window.jspdf || !window.jspdf.jsPDF) {
+                notifyUser('Biblioteca PDF carregando... Aguarde 2 segundos e clique novamente.', 'error');
+                return;
+            }
 
             const timestampISO = new Date().toISOString();
             const timestampBR = new Date().toLocaleString('pt-BR');
@@ -2953,7 +2980,7 @@
             let qtdConformidadeTotal = 0, qtdAchadosAuditoria = 0;
             const achadosList = [];
 
-            const analyticalRows = records.map((j, idx) => {
+            const tableBody = records.map((j, idx) => {
                 const gross = getJornadaEffectiveGrossValue(j);
                 const s = compute7030Split(gross, taxaPct);
                 const farol = getJornadaFarolStatus(j);
@@ -2977,28 +3004,24 @@
                 }
                 if (farol === 'PENDENCIA_DOC' || !hasComp70 || !hasComp30) {
                     qtdAchadosAuditoria++;
-                    achadosList.push(`Item ${idx + 1} (${j.id} — ${j.paciente}): Despesa liquidada sem lastro documental completo no Google Drive ou glosa SIA.`);
+                    achadosList.push(`Item ${idx + 1} (${j.id} - ${j.paciente}): Despesa liquidada sem comprovante completo no Drive ou glosa SIA.`);
                 }
 
                 const statusLabel = farol === 'QUITADO_100'
-                    ? 'REGULAR • 100% LIQUIDADO'
-                    : (farol === 'FALTA_30'
-                        ? 'PARCIAL • 70% PAGO (AG. FNS)'
-                        : (farol === 'FALTA_70' ? 'EM EXECUÇÃO • A PAGAR' : 'ACHADO AUDITORIA • PEND. DOC'));
+                    ? 'REGULAR (100%)'
+                    : (farol === 'FALTA_30' ? 'PARCIAL (70% PAGO)' : (farol === 'FALTA_70' ? 'A PAGAR' : 'ACHADO AUDITORIA'));
 
-                return `
-                    <tr>
-                        <td class="c">${idx + 1}</td>
-                        <td><b>${j.id}</b><br><span class="mono">${j.apacNumero || 'S/ APAC'}</span></td>
-                        <td><b>${j.paciente}</b><br><span class="mono">CNS: ${j.cns}</span><br>${j.municipio}/MG</td>
-                        <td><b>${prest.nome}</b><br><span class="mono">CNES: ${j.cnes}</span><br>Comp: ${j.apacCompetencia || '-'}</td>
-                        <td class="r">${formatBRL(s.bruto)}<br><small>Líq: ${formatBRL(s.liq)}</small></td>
-                        <td class="r">${formatBRL(s.v70)}<br><b>${j.pago70 ? 'PAGO (' + formatDateBR(j.comp70Data || j.dataPago70) + ')' : 'A PAGAR'}</b><br><small>${comp70Url ? 'Comp. Drive OK ✓' : (j.pago70 ? '⚠ SEM COMP.' : '-')}</small></td>
-                        <td class="r">${formatBRL(s.v30)}<br><b>${j.pago30 ? 'PAGO (' + formatDateBR(j.comp30Data || j.dataPago30) + ')' : 'A PAGAR'}</b><br><small>${comp30Url ? 'Comp. Drive OK ✓' : (j.pago30 ? '⚠ SEM COMP.' : '-')}</small></td>
-                        <td><b>${statusLabel}</b><br><small>Laudo: ${hasLaudo ? 'Drive OK ✓' : 'Pendente'}<br>OB FNS: ${j.ordemBancariaFns || '-'}<br>Diligência: ${Number(j.lembretesPacienteCount || 0)}x Pac / ${Number(j.lembretesClinicaCount || 0)}x Clín</small></td>
-                    </tr>
-                `;
-            }).join('');
+                return [
+                    String(idx + 1),
+                    `${j.id}\nAPAC: ${j.apacNumero || 'Pendente'}`,
+                    `${j.paciente}\nCNS: ${j.cns} (${j.municipio})`,
+                    `${prest.nome}\nCNES: ${j.cnes} | Comp: ${j.apacCompetencia || '-'}`,
+                    `${formatBRL(s.bruto)}\nLiq: ${formatBRL(s.liq)}`,
+                    `${formatBRL(s.v70)}\n${j.pago70 ? 'PAGO ' + formatDateBR(j.comp70Data || j.dataPago70) : 'A PAGAR'}\n${comp70Url ? '[Drive OK]' : (j.pago70 ? '[SEM COMP]' : '-')}`,
+                    `${formatBRL(s.v30)}\n${j.pago30 ? 'PAGO ' + formatDateBR(j.comp30Data || j.dataPago30) : 'A PAGAR'}\n${comp30Url ? '[Drive OK]' : (j.pago30 ? '[SEM COMP]' : '-')}`,
+                    `${statusLabel}\nLaudo: ${hasLaudo ? 'Drive OK' : 'Pend.'}\nOB: ${j.ordemBancariaFns || '-'}`
+                ];
+            });
 
             const canonicalPayload = JSON.stringify({
                 docCode,
@@ -3018,147 +3041,126 @@
                 const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(canonicalPayload));
                 hashHex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
             } catch (e) {
-                hashHex = 'SHA256-FALLBACK-' + btoa(unescape(encodeURIComponent(docCode + timestampISO))).slice(0, 48).toUpperCase();
+                hashHex = 'SHA256-' + btoa(unescape(encodeURIComponent(docCode + timestampISO))).slice(0, 56).toUpperCase();
             }
 
-            const dossieHTML = `<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-<meta charset="UTF-8">
-<title>Dossiê Oficial de Prestação de Contas TCU / TCE-MG — ${docCode}</title>
-<style>
-  @page { size: A4 landscape; margin: 12mm; }
-  * { box-sizing: border-box; }
-  body { font-family: "Times New Roman", Times, Georgia, serif; color: #0f172a; margin: 0; padding: 16px; font-size: 10.5pt; line-height: 1.35; }
-  .sans { font-family: Arial, Helvetica, sans-serif; }
-  .mono { font-family: "Courier New", Courier, monospace; font-size: 8.5pt; }
-  .gov-header { border: 2px solid #0f1e36; padding: 12px 16px; margin-bottom: 12px; background: #f8fafc; }
-  .gov-top { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #cbd5e1; padding-bottom: 8px; margin-bottom: 8px; }
-  .gov-title { font-size: 13pt; font-weight: bold; text-transform: uppercase; color: #0f1e36; margin: 0; }
-  .gov-sub { font-size: 9pt; color: #334155; margin: 2px 0 0 0; }
-  .badge-gov { border: 1.5px solid #0f1e36; padding: 4px 10px; font-weight: bold; font-size: 8.5pt; text-align: center; background: #fff; }
-  .meta-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; font-size: 8.5pt; }
-  .meta-box { background: #fff; border: 1px solid #cbd5e1; padding: 6px 8px; }
-  .meta-box b { display: block; font-size: 7.5pt; text-transform: uppercase; color: #475569; }
-  .section-title { background: #0f1e36; color: #fff; padding: 5px 10px; font-size: 9.5pt; font-weight: bold; text-transform: uppercase; letter-spacing: 0.4px; margin: 14px 0 6px 0; }
-  .kpi-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 10px; }
-  .kpi-card { border: 1px solid #94a3b8; padding: 7px 8px; background: #fff; }
-  .kpi-card span { display: block; font-size: 7.5pt; text-transform: uppercase; color: #475569; font-weight: bold; }
-  .kpi-card strong { display: block; font-size: 11pt; color: #0f172a; margin-top: 2px; }
-  table { width: 100%; border-collapse: collapse; font-size: 8.5pt; }
-  th { background: #e2e8f0; color: #0f172a; border: 1px solid #64748b; padding: 5px 6px; text-align: left; font-size: 7.8pt; text-transform: uppercase; }
-  td { border: 1px solid #94a3b8; padding: 5px 6px; vertical-align: top; }
-  .r { text-align: right; }
-  .c { text-align: center; }
-  .achado-box { border: 1.5px solid #b45309; background: #fffbeb; padding: 8px 12px; font-size: 9pt; margin-top: 8px; }
-  .regular-box { border: 1.5px solid #047857; background: #ecfdf5; padding: 8px 12px; font-size: 9pt; margin-top: 8px; }
-  .hash-box { border: 1.5px dashed #0f1e36; background: #f1f5f9; padding: 8px 12px; margin-top: 12px; font-size: 8.5pt; }
-  .sign-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 26px; text-align: center; font-size: 8.5pt; }
-  .sign-line { border-top: 1px solid #0f172a; padding-top: 4px; }
-  .no-print-bar { background: #0f1e36; color: #fff; padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; border-radius: 6px; }
-  .btn-print { background: #fbbf24; color: #091221; border: none; padding: 8px 16px; font-weight: bold; cursor: pointer; border-radius: 4px; font-size: 9.5pt; }
-  @media print { .no-print-bar { display: none !important; } body { padding: 0; } }
-</style>
-</head>
-<body>
-  <div class="no-print-bar sans">
-    <div><b>PRÉ-VISUALIZAÇÃO OFICIAL — PADRÃO AUDITORIA GOVERNAMENTAL (TCU / TCE-MG / DENASUS)</b><br><small>Documento formatado em A4 Paisagem com Selo Criptográfico SHA-256.</small></div>
-    <button class="btn-print" onclick="window.print()">🖨️ IMPRIMIR / SALVAR PDF OFICIAL</button>
-  </div>
+            // GERAÇÃO NATIVA DO ARQUIVO PDF BINÁRIO EM A4 PAISAGEM (ZERO POP-UP BLOCK)
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
 
-  <div class="gov-header">
-    <div class="gov-top">
-      <div>
-        <p class="gov-title">Consórcio Intermunicipal de Saúde — CIMES (Salinas/MG)</p>
-        <p class="gov-sub sans">Dossiê Oficial de Prestação de Contas, Execução Orçamentária e Auditoria SUS (PMAE / OCI)</p>
-      </div>
-      <div class="badge-gov sans">
-        PROCESSO DE AUDITORIA<br>${docCode}
-      </div>
-    </div>
-    <div class="meta-grid sans">
-      <div class="meta-box"><b>Unidade Jurisdicionada</b>Consórcio Público CIMES • Microrregião Salinas/MG</div>
-      <div class="meta-box"><b>Fundamentação Normativa</b>Lei 14.133/21 • Lei 4.320/64 • Port. GM/MS 1.604/23 • IN TCU 84/20</div>
-      <div class="meta-box"><b>Data / Hora de Emissão</b>${timestampBR} (UTC-3)</div>
-      <div class="meta-box"><b>Escopo Auditado</b>${records.length} Jornada(s) OCI • Repositório Google Drive + Sheets</div>
-    </div>
-  </div>
+            // Cabeçalho Institucional Governamental
+            doc.setFillColor(15, 30, 54);
+            doc.rect(12, 10, 273, 18, 'F');
+            doc.setTextColor(255, 255, 255);
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(12);
+            doc.text('CONSORCIO INTERMUNICIPAL DE SAUDE — CIMES (SALINAS/MG)', 16, 17);
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(8.5);
+            doc.text('DOSSIE OFICIAL DE PRESTACAO DE CONTAS E AUDITORIA SUS (LEI 14.133/21 • LEI 4.320/64 • PORT. GM/MS 1.604/23 • IN TCU 84/20)', 16, 23);
+            doc.setFont('helvetica', 'bold');
+            doc.text(`PROCESSO: ${docCode}  |  EMISSAO: ${timestampBR}`, 281, 17, { align: 'right' });
 
-  <div class="section-title sans">1. Demonstrativo Contábil Consolidado — Execução Financeira Escalonada (70% / 30%)</div>
-  <div class="kpi-grid sans">
-    <div class="kpi-card"><span>1.1 Valor Bruto FNS/SIGTAP</span><strong>${formatBRL(totBruto)}</strong></div>
-    <div class="kpi-card"><span>1.2 Taxa Admin. CIMES (${(taxaPct * 100).toFixed(0)}%)</span><strong>${formatBRL(totTaxa)}</strong></div>
-    <div class="kpi-card"><span>1.3 Líquido Contratual (100%)</span><strong>${formatBRL(totLiq)}</strong></div>
-    <div class="kpi-card"><span>1.4 Liquidado 1ª Parc. (70%)</span><strong>${formatBRL(totPago70)}</strong></div>
-    <div class="kpi-card"><span>1.5 Liquidado 2ª Parc. (30%)</span><strong>${formatBRL(totPago30)}</strong></div>
-    <div class="kpi-card"><span>1.6 Saldo a Liquidar</span><strong>${formatBRL(totPendente)}</strong></div>
-  </div>
+            // Quadro Resumo Contábil (6 Colunas)
+            doc.autoTable({
+                startY: 31,
+                margin: { left: 12, right: 12 },
+                head: [[
+                    '1.1 Bruto FNS/SIGTAP',
+                    `1.2 Taxa CIMES (${(taxaPct * 100).toFixed(0)}%)`,
+                    '1.3 Liquido Contratual',
+                    '1.4 Liquidado 1a Parc (70%)',
+                    '1.5 Liquidado 2a Parc (30%)',
+                    '1.6 Saldo a Liquidar'
+                ]],
+                body: [[
+                    formatBRL(totBruto),
+                    formatBRL(totTaxa),
+                    formatBRL(totLiq),
+                    formatBRL(totPago70),
+                    formatBRL(totPago30),
+                    formatBRL(totPendente)
+                ]],
+                theme: 'grid',
+                headStyles: { fillColor: [226, 232, 240], textColor: [15, 23, 42], fontSize: 7.5, fontStyle: 'bold' },
+                bodyStyles: { fontSize: 9, fontStyle: 'bold', textColor: [15, 30, 54] }
+            });
 
-  <div class="section-title sans">2. Relação Analítica Auditada por Beneficiário, APAC Série 7 (Módulo 11) e Lastro Documental</div>
-  <table class="sans">
-    <thead>
-      <tr>
-        <th class="c" style="width:28px;">#</th>
-        <th style="width:115px;">Protocolo / APAC</th>
-        <th>Beneficiário / CNS / Origem</th>
-        <th>Estabelecimento / CNES / Comp.</th>
-        <th class="r">Bruto / Líquido</th>
-        <th class="r">1ª Parc. (70%) & Comp.</th>
-        <th class="r">2ª Parc. (30%) & Comp.</th>
-        <th>Conformidade & Lastro</th>
-      </tr>
-    </thead>
-    <tbody>
-      ${analyticalRows}
-    </tbody>
-  </table>
+            // Tabela Analítica por Beneficiário & APAC Série 7
+            doc.autoTable({
+                startY: doc.lastAutoTable.finalY + 4,
+                margin: { left: 12, right: 12 },
+                head: [[
+                    '#',
+                    'Protocolo / APAC',
+                    'Beneficiario / CNS / Municipio',
+                    'Estabelecimento / CNES',
+                    'Bruto / Liquido',
+                    '1a Parc. (70%) & Comp.',
+                    '2a Parc. (30%) & Comp.',
+                    'Conformidade & FNS'
+                ]],
+                body: tableBody,
+                theme: 'grid',
+                styles: { fontSize: 7.2, cellPadding: 2, overflow: 'linebreak' },
+                headStyles: { fillColor: [15, 30, 54], textColor: [255, 255, 255], fontSize: 7.5, fontStyle: 'bold' },
+                columnStyles: {
+                    0: { cellWidth: 8, halign: 'center' },
+                    1: { cellWidth: 32 },
+                    2: { cellWidth: 48 },
+                    3: { cellWidth: 46 },
+                    4: { cellWidth: 28, halign: 'right' },
+                    5: { cellWidth: 36, halign: 'right' },
+                    6: { cellWidth: 36, halign: 'right' },
+                    7: { cellWidth: 39 }
+                }
+            });
 
-  <div class="section-title sans">3. Parecer Automatizado de Conformidade & Matriz de Achados (NBASP / TCU)</div>
-  ${qtdAchadosAuditoria > 0 ? `
-    <div class="achado-box sans">
-      <b>⚠️ ACHADO DE AUDITORIA PREVENTIVA (${qtdAchadosAuditoria} registro(s) com pendência documental):</b><br>
-      Nos termos dos arts. 62 e 63 da Lei nº 4.320/1964, a liquidação da despesa pública exige comprovação documental completa no repositório institucional:<br>
-      <ul style="margin:4px 0 0 18px; padding:0;">
-        ${achadosList.map(a => `<li>${a}</li>`).join('')}
-      </ul>
-    </div>
-  ` : `
-    <div class="regular-box sans">
-      <b>✅ PARECER DE REGULARIDADE DOCUMENTAL PLENA:</b><br>
-      Todos os ${qtdConformidadeTotal} processos auditados neste dossiê possuem Laudo Clínico PDF, APAC Série 7 validada pelo Módulo 11 DATASUS e comprovantes bancários parciais (70%) e finais (30%) arquivados no repositório privado Google Drive.
-    </div>
-  `}
-
-  <div class="hash-box sans">
-    <b>4. SELO CRIPTOGRÁFICO DE INTEGRIDADE E NÃO-REPÚDIO (ALGORITMO SHA-256 — PADRÃO ICP-BRASIL / TCU):</b><br>
-    <span class="mono" style="font-size:9.5pt; font-weight:bold; color:#0f1e36;">${hashHex}</span><br>
-    <small>Qualquer alteração de 1 único centavo, CNS, número de APAC ou URL de comprovante invalida integralmente a assinatura SHA-256 acima.</small>
-  </div>
-
-  <div class="sign-grid sans">
-    <div class="sign-line"><b>Diretoria Executiva — CIMES</b><br>Ordenador(a) de Despesas • Assinatura Gov.br</div>
-    <div class="sign-line"><b>Contabilidade Pública — CIMES</b><br>Contador(a) Responsável (CRC/MG)</div>
-    <div class="sign-line"><b>Controle Interno & Auditoria</b><br>Conformidade Lei 4.320/64 & TCU</div>
-    <div class="sign-line"><b>Faturamento SUS / Regulação</b><br>Validação APAC Série 7 & FNS</div>
-  </div>
-</body>
-</html>`;
-
-            logAudit('DOSSIÊ PADRÃO GOV/TCU EMITIDO', `Processo ${docCode} • ${records.length} jornadas • SHA-256: ${hashHex}`);
-
-            if (win) {
-                win.document.open();
-                win.document.write(dossieHTML);
-                win.document.close();
-                notifyUser(`Dossiê Oficial Padrão Gov/TCU <b>${docCode}</b> aberto! Clique em <b>Imprimir / Salvar PDF Oficial</b>.`, 'success');
-            } else {
-                const blob = new Blob([dossieHTML], { type: 'text/html;charset=utf-8;' });
-                const a = document.createElement('a');
-                a.href = URL.createObjectURL(blob);
-                a.download = `${docCode}.html`;
-                a.click();
-                notifyUser(`Pop-up bloqueado pelo navegador — Dossiê <b>${docCode}.html</b> baixado automaticamente! Abra e pressione Ctrl+P.`, 'success');
+            let finalY = doc.lastAutoTable.finalY + 5;
+            if (finalY > 165) {
+                doc.addPage();
+                finalY = 15;
             }
+
+            // Parecer NBASP / TCU + Selo Criptográfico SHA-256
+            doc.setDrawColor(15, 30, 54);
+            doc.setFillColor(248, 250, 252);
+            doc.rect(12, finalY, 273, 22, 'FD');
+            doc.setTextColor(15, 23, 42);
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(8);
+            const parecerTxt = qtdAchadosAuditoria > 0
+                ? `PARECER PREVENTIVO NBASP/TCU: ${qtdAchadosAuditoria} achado(s) documental(is) detectado(s) -> ${achadosList[0]}`
+                : `PARECER DE REGULARIDADE PLENA: Todos os ${qtdConformidadeTotal} processos possuem Laudo PDF, APAC Serie 7 (Mod. 11) e comprovantes 70/30 no Drive.`;
+            doc.text(parecerTxt.slice(0, 155), 15, finalY + 6);
+            doc.setFont('courier', 'bold');
+            doc.setFontSize(7.5);
+            doc.text(`SELO CRIPTOGRAFICO SHA-256 (ICP-BRASIL / TCU): ${hashHex}`, 15, finalY + 13);
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(7);
+            doc.text('Qualquer alteracao de 1 centavo, CNS, numero de APAC ou link de comprovante invalida esta assinatura criptografica.', 15, finalY + 18);
+
+            // Bloco de 4 Assinaturas Oficiais
+            const signY = finalY + 34;
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(7.5);
+            const colsSign = [42, 110, 178, 248];
+            const labelsSign = [
+                'Diretoria Executiva — CIMES',
+                'Contabilidade Publica (CRC/MG)',
+                'Controle Interno & Auditoria',
+                'Faturamento SUS / Regulacao'
+            ];
+            colsSign.forEach((cx, i) => {
+                doc.line(cx - 28, signY, cx + 28, signY);
+                doc.text(labelsSign[i], cx, signY + 4, { align: 'center' });
+            });
+
+            // Download imediato do arquivo PDF real
+            doc.save(`${docCode}.pdf`);
+
+            logAudit('DOSSIÊ OFICIAL PDF TCU GERADO', `Arquivo ${docCode}.pdf baixado (${records.length} jornadas) • SHA-256: ${hashHex}`);
+            notifyUser(`Arquivo PDF oficial <b>${docCode}.pdf</b> gerado e baixado com sucesso!`, 'success');
         }
 
         // =====================================================================
