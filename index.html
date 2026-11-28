@@ -205,6 +205,84 @@
             </section>
 
             <!-- =============================================================== -->
+            <!-- ABA 2: CAPTAÇÃO APS, FILA REGULADA & IA SCORE CLÍNICO           -->
+            <!-- =============================================================== -->
+            <section id="tab-1" class="tab-panel space-y-5">
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                        <h1 class="text-lg font-extrabold text-navy-900">Captação APS, Fila Regulada & Priorização por IA Score Clínico</h1>
+                        <p class="text-xs text-slate-500">Classificação automática por risco oncológico (30d), tempo de espera na APS, vulnerabilidade TFD e alocação inteligente na rede credenciada.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button id="btn-ai-gemini-triage" onclick="runGeminiAIRegulationTriage()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white text-xs font-extrabold shadow-sm flex items-center gap-1.5">
+                            <i class="fa-solid fa-brain"></i> Analisar & Direcionar Fila com IA Gemini
+                        </button>
+                        <button onclick="autoAllocateAllByIAScore()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm">
+                            <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Alocar Fila Automaticamente
+                        </button>
+                        <button onclick="switchPersona('municipio')" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold shadow-sm">
+                            <i class="fa-solid fa-plus mr-1"></i> Nova Solicitação APS
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Parecer Estratégico da IA Gemini -->
+                <div id="ai-regulation-insight-box" class="hidden bg-gradient-to-r from-indigo-950 to-navy-900 text-white p-4 rounded-2xl border border-indigo-500/40 shadow-md space-y-2 text-xs">
+                    <div class="flex items-center justify-between">
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-purple-500/30 text-purple-200 border border-purple-400/30"><i class="fa-solid fa-sparkles mr-1"></i> INTELIGÊNCIA REGULATÓRIA CIMES • PARECER IA</span>
+                        <button onclick="document.getElementById('ai-regulation-insight-box').classList.add('hidden')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <p id="ai-regulation-summary-text" class="text-slate-200 leading-relaxed"></p>
+                </div>
+
+                <!-- KPIs Captação & IA Score -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                        <div class="text-[11px] font-bold text-slate-400 uppercase">Aguardando Regulação</div>
+                        <div id="kpi-fila-total" class="text-2xl font-black text-navy-900 mt-1">0</div>
+                        <div class="text-[11px] text-slate-500 mt-1">Solicitações oriundas da APS municipal</div>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-rose-200 shadow-sm">
+                        <div class="text-[11px] font-bold text-rose-500 uppercase">Alta Prioridade IA (&ge; 80 pts)</div>
+                        <div id="kpi-fila-alta" class="text-2xl font-black text-rose-600 mt-1">0</div>
+                        <div class="text-[11px] text-slate-500 mt-1">Oncologia 30d / Espera prolongada</div>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-emerald-200 shadow-sm">
+                        <div class="text-[11px] font-bold text-emerald-600 uppercase">Vagas Livres na Rede</div>
+                        <div id="kpi-vagas-rede" class="text-2xl font-black text-emerald-600 mt-1">0</div>
+                        <div class="text-[11px] text-slate-500 mt-1">Estabelecimentos homologados aptos</div>
+                    </div>
+                </div>
+
+                <!-- Tabela Fila Regulada & IA Score -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                        <input id="fila-search" type="text" onkeyup="renderFilaTable()" placeholder="Buscar paciente, CNS, município ou código OCI..." class="px-3 py-1.5 border border-slate-200 rounded-xl text-xs w-full sm:w-80">
+                        <select id="fila-filter-prio" onchange="renderFilaTable()" class="px-3 py-1.5 border border-slate-200 rounded-xl text-xs font-bold text-slate-700">
+                            <option value="TODOS">Todas as Prioridades IA</option>
+                            <option value="ALTA">Alta Prioridade (&ge; 80 pts)</option>
+                            <option value="MEDIA">Prioridade Moderada (&lt; 80 pts)</option>
+                        </select>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-slate-50 text-slate-500 text-[10px] uppercase border-b border-slate-200">
+                                    <th class="py-3 px-4">IA Score & Risco</th>
+                                    <th class="py-3 px-4">Paciente & CNS</th>
+                                    <th class="py-3 px-4">Município & TFD</th>
+                                    <th class="py-3 px-4">Oferta OCI & Prazo</th>
+                                    <th class="py-3 px-4">Clínica Sugerida / Destino</th>
+                                    <th class="py-3 px-4 text-right">Regulação & Alocação</th>
+                                </tr>
+                            </thead>
+                            <tbody id="fila-tbody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =============================================================== -->
             <!-- ABA 3: CREDENCIAMENTO LEGAL & PARECER JURÍDICO (COM FILTROS & PRODUÇÃO) -->
             <!-- =============================================================== -->
             <section id="tab-2" class="tab-panel space-y-5">
@@ -1114,14 +1192,389 @@
         // =====================================================================
         // 1. TORRE DE CONTROLE PREVENTIVA SLA & COMUNICAÇÃO HUMANIZADA
         // =====================================================================
+        function calculateIAScoreForRequest(item) {
+            if (item.aiScoreOverride != null) return Number(item.aiScoreOverride);
+            const oci = state.ociCatalog.find(o => o.code === item.ociCode) || { prazo: 60, area: 'Especializada' };
+            let score = 40;
+            if (Number(oci.prazo) <= 30 || String(oci.area || '').toLowerCase().includes('onco')) score += 45;
+            if (item.enderecoTfd && item.enderecoTfd.length > 3) score += 8;
+            if (item.dataEntrada) {
+                const diasFila = Math.max(0, Math.floor((new Date() - new Date(item.dataEntrada + 'T00:00:00')) / 86400000));
+                score += Math.min(15, diasFila * 2);
+            }
+            return Math.min(100, score);
+        }
+
+        function recommendBestClinicForItem(item, aptos) {
+            if (!aptos || aptos.length === 0) return null;
+            if (item.aiRecommendedCnes) {
+                const aiMatch = aptos.find(p => p.cnes === item.aiRecommendedCnes);
+                if (aiMatch) return aiMatch;
+            }
+            const mesmaCidade = aptos.filter(p => String(p.municipio || '').toLowerCase() === String(item.municipio || '').toLowerCase());
+            if (mesmaCidade.length > 0) {
+                return mesmaCidade.sort((a, b) => Number(b.slotsLivres || 0) - Number(a.slotsLivres || 0))[0];
+            }
+            const polos = ['salinas', 'taiobeiras', 'rio pardo de minas'];
+            const poloApto = aptos.filter(p => polos.includes(String(p.municipio || '').toLowerCase()));
+            if (poloApto.length > 0) {
+                return poloApto.sort((a, b) => Number(b.slotsLivres || 0) - Number(a.slotsLivres || 0))[0];
+            }
+            return aptos.sort((a, b) => Number(b.slotsLivres || 0) - Number(a.slotsLivres || 0))[0];
+        }
+
+        async function runGeminiAIRegulationTriage() {
+            if (state.filaMunicipal.length === 0) {
+                notifyUser('Não há pacientes aguardando na fila de Captação APS para análise de IA.', 'error');
+                return;
+            }
+            const aptos = state.prestadores.filter(p => p.status === 'CREDENCIADO' && Number(p.slotsLivres || 0) > 0);
+            if (aptos.length === 0) {
+                notifyUser('Não há estabelecimentos credenciados homologados com saldo de vagas livres.', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('btn-ai-gemini-triage');
+            const origHtml = btn ? btn.innerHTML : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Processando IA Regulatória...`;
+            }
+
+            const filaResumo = state.filaMunicipal.map(f => {
+                const oci = state.ociCatalog.find(o => o.code === f.ociCode) || { name: f.ociCode, prazo: 60 };
+                return {
+                    id: f.id,
+                    municipio: f.municipio,
+                    tfd: f.enderecoTfd || 'Urbano',
+                    ociCode: f.ociCode,
+                    ociNome: oci.name,
+                    prazoFatalDias: oci.prazo,
+                    dataEntrada: f.dataEntrada
+                };
+            });
+
+            const redeResumo = aptos.map(p => ({
+                cnes: p.cnes,
+                nome: p.nome,
+                municipio: p.municipio,
+                vagasLivres: p.slotsLivres
+            }));
+
+            const systemPrompt = "Atue como Médico Regulador Chefe e Especialista em Inteligência Logística do SUS (Consórcio CIMES - Salinas/MG). Analise a fila de pacientes (sem dados identificáveis - LGPD) e a rede credenciada disponível. Para cada item da fila, calcule um score de prioridade clínica/logística de 0 a 100 (priorizando Oncologia 30d, tempo de espera e vulnerabilidade TFD), escolha o melhor CNES executor considerando proximidade geográfica e saldo de vagas, e escreva uma justificativa curta e objetiva.";
+            const userQuery = `Fila APS: ${JSON.stringify(filaResumo)}\nRede Credenciada Apta: ${JSON.stringify(redeResumo)}`;
+
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            try {
+                const payload = {
+                    contents: [{ parts: [{ text: userQuery }] }],
+                    systemInstruction: { parts: [{ text: systemPrompt }] },
+                    generationConfig: {
+                        responseMimeType: "application/json",
+                        responseSchema: {
+                            type: "OBJECT",
+                            properties: {
+                                parecerGeral: { type: "STRING" },
+                                direcionamentos: {
+                                    type: "ARRAY",
+                                    items: {
+                                        type: "OBJECT",
+                                        properties: {
+                                            id: { type: "STRING" },
+                                            score: { type: "NUMBER" },
+                                            cnesRecomendado: { type: "STRING" },
+                                            justificativaIA: { type: "STRING" }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                };
+
+                let result = null;
+                for (let attempt = 0; attempt < 3; attempt++) {
+                    const res = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (res.ok) {
+                        result = await res.json();
+                        break;
+                    }
+                    await new Promise(r => setTimeout(r, 1000 * Math.pow(2, attempt)));
+                }
+
+                const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!rawText) throw new Error('Resposta vazia da IA');
+                const parsed = JSON.parse(rawText);
+
+                (parsed.direcionamentos || []).forEach(dir => {
+                    const item = state.filaMunicipal.find(x => x.id === dir.id);
+                    if (item) {
+                        item.aiScoreOverride = Math.min(100, Math.max(1, Number(dir.score || 75)));
+                        if (aptos.some(p => p.cnes === dir.cnesRecomendado)) {
+                            item.aiRecommendedCnes = dir.cnesRecomendado;
+                        }
+                        item.aiJustification = dir.justificativaIA || 'Direcionado por otimização clínica e territorial.';
+                    }
+                });
+
+                const box = document.getElementById('ai-regulation-insight-box');
+                const txt = document.getElementById('ai-regulation-summary-text');
+                if (box && txt) {
+                    txt.textContent = parsed.parecerGeral || 'Fila analisada e ordenada por prioridade clínica (PMAE 30d/60d) e proximidade municipal.';
+                    box.classList.remove('hidden');
+                }
+                logAudit('IA_GEMINI_REGULACAO', `Triagem e direcionamento inteligente executado em ${state.filaMunicipal.length} solicitação(ões)`);
+                saveState();
+                refreshAllViews();
+                notifyUser('Direcionamento inteligente com <b>IA Gemini</b> concluído! Confira os scores e justificativas na tabela.', 'success');
+            } catch (e) {
+                // Fallback determinístico inteligente se offline
+                state.filaMunicipal.forEach(item => {
+                    const best = recommendBestClinicForItem(item, aptos);
+                    const sc = calculateIAScoreForRequest(item);
+                    item.aiScoreOverride = sc;
+                    if (best) {
+                        item.aiRecommendedCnes = best.cnes;
+                        item.aiJustification = best.municipio === item.municipio
+                            ? `Execução local em ${best.municipio} (Zero deslocamento TFD • ${best.slotsLivres} vagas).`
+                            : `Direcionado ao polo ${best.municipio} (${best.nome}) por disponibilidade imediata de agenda.`;
+                    }
+                });
+                const box = document.getElementById('ai-regulation-insight-box');
+                const txt = document.getElementById('ai-regulation-summary-text');
+                if (box && txt) {
+                    txt.textContent = 'Direcionamento regulatório aplicado pelo motor heurístico local (prioridade oncológica 30d + menor deslocamento TFD + saldo de vagas).';
+                    box.classList.remove('hidden');
+                }
+                saveState();
+                refreshAllViews();
+                notifyUser('Direcionamento inteligente aplicado com sucesso!', 'success');
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = origHtml;
+                }
+            }
+        }
+
         function renderFilaTable() {
-            const container = document.getElementById('fila-container') || document.getElementById('tab-1');
-            if (!container) return;
+            const tbody = document.getElementById('fila-tbody');
             const countEl = document.getElementById('badge-fila-count');
             if (countEl) countEl.textContent = state.filaMunicipal.length;
-            
-            const badge = document.getElementById('kpi-fila-total');
-            if (badge) badge.textContent = state.filaMunicipal.length;
+
+            const aptos = state.prestadores.filter(p => p.status === 'CREDENCIADO' && Number(p.slotsLivres || 0) > 0);
+            const vagasTotais = aptos.reduce((s, p) => s + Number(p.slotsLivres || 0), 0);
+
+            const scored = state.filaMunicipal.map(f => ({
+                item: f,
+                score: calculateIAScoreForRequest(f),
+                oci: state.ociCatalog.find(o => o.code === f.ociCode) || { code: f.ociCode, name: f.ociCode, prazo: 60 }
+            })).sort((a, b) => b.score - a.score);
+
+            if (document.getElementById('kpi-fila-total')) document.getElementById('kpi-fila-total').textContent = scored.length;
+            if (document.getElementById('kpi-fila-alta')) document.getElementById('kpi-fila-alta').textContent = scored.filter(x => x.score >= 80).length;
+            if (document.getElementById('kpi-vagas-rede')) document.getElementById('kpi-vagas-rede').textContent = vagasTotais;
+
+            if (!tbody) return;
+            const q = (document.getElementById('fila-search')?.value || '').toLowerCase();
+            const flt = document.getElementById('fila-filter-prio')?.value || 'TODOS';
+
+            const filtered = scored.filter(({ item, score, oci }) => {
+                if (flt === 'ALTA' && score < 80) return false;
+                if (flt === 'MEDIA' && score >= 80) return false;
+                if (q && !`${item.id} ${item.paciente} ${item.cns} ${item.municipio} ${oci.code} ${oci.name}`.toLowerCase().includes(q)) return false;
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">Nenhuma solicitação aguardando regulação na fila APS. Clique em <b>Nova Solicitação APS</b> ou use o portal <b>Município</b> no topo.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(({ item, score, oci }) => {
+                const badgeClass = score >= 80 ? 'bg-rose-100 text-rose-800 border-rose-200' : (score >= 60 ? 'bg-amber-100 text-amber-800 border-amber-200' : 'bg-sky-100 text-sky-800 border-sky-200');
+                const bestClinic = recommendBestClinicForItem(item, aptos);
+                const selectedCnes = bestClinic ? bestClinic.cnes : '';
+                const optClinicas = aptos.length > 0
+                    ? aptos.map(p => `<option value="${p.cnes}" ${p.cnes === selectedCnes ? 'selected' : ''}>${p.nome} (${p.municipio} • ${p.slotsLivres}v)</option>`).join('')
+                    : `<option value="">Sem clínica homologada com vagas</option>`;
+
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-3 px-4">
+                            <span class="px-2.5 py-1 rounded-full text-[11px] font-black border ${badgeClass}"><i class="fa-solid fa-bolt mr-1"></i>${score} pts</span>
+                            <div class="text-[10px] text-slate-400 font-mono mt-1">${item.id}</div>
+                        </td>
+                        <td class="py-3 px-4">
+                            <div class="font-extrabold text-navy-900">${item.paciente}</div>
+                            <div class="text-[10px] text-slate-500">CNS ${maskCNS(item.cns)} • Mãe: ${item.nomeMae || '-'}</div>
+                        </td>
+                        <td class="py-3 px-4">
+                            <div class="font-bold text-slate-800">${item.municipio}/MG</div>
+                            <div class="text-[10px] text-slate-500">${item.enderecoTfd || 'Sede Urbana'}</div>
+                        </td>
+                        <td class="py-3 px-4">
+                            <div class="font-bold text-navy-900">${oci.code}</div>
+                            <div class="text-[10px] text-slate-500">${oci.name} • <b>${oci.prazo}d</b></div>
+                        </td>
+                        <td class="py-3 px-4 space-y-1">
+                            <select id="fila-clinica-${item.id}" class="w-full max-w-[240px] px-2.5 py-1.5 border border-slate-300 rounded-xl text-xs font-bold bg-white">
+                                ${optClinicas}
+                            </select>
+                            ${item.aiJustification ? `<div class="text-[10px] text-indigo-800 bg-indigo-50 px-2 py-0.5 rounded max-w-[240px]"><i class="fa-solid fa-brain mr-1"></i>${item.aiJustification}</div>` : ''}
+                        </td>
+                        <td class="py-3 px-4 text-right space-x-1 whitespace-nowrap">
+                            <button onclick="allocatePatientFromQueue('${item.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold shadow-sm">
+                                <i class="fa-solid fa-calendar-check mr-1"></i> Regulação & Agendar
+                            </button>
+                            <button onclick="removeQueueItem('${item.id}')" title="Remover da fila" class="px-2 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-100 text-slate-500 hover:text-rose-700">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function removeQueueItem(filaId) {
+            state.filaMunicipal = state.filaMunicipal.filter(x => x.id !== filaId);
+            saveState();
+            refreshAllViews();
+            notifyUser('Solicitação removida da fila de captação.', 'success');
+        }
+
+        function allocatePatientFromQueue(filaId, overrideCnes = '') {
+            const idx = state.filaMunicipal.findIndex(x => x.id === filaId);
+            if (idx === -1) return;
+            const item = state.filaMunicipal[idx];
+            const chosenCnes = overrideCnes || document.getElementById(`fila-clinica-${filaId}`)?.value || '';
+            const clinica = state.prestadores.find(p => p.cnes === chosenCnes && p.status === 'CREDENCIADO' && Number(p.slotsLivres || 0) > 0);
+
+            if (!clinica) {
+                notifyUser('Selecione uma clínica credenciada homologada com saldo de vagas disponíveis.', 'error');
+                return;
+            }
+
+            const oci = state.ociCatalog.find(o => o.code === item.ociCode) || state.ociCatalog[0];
+            const hojeIso = new Date().toISOString().slice(0, 10);
+            const dtAgend = new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10);
+            const protocolo = 'OCI-' + Math.floor(100000 + Math.random() * 900000);
+
+            clinica.slotsLivres = Math.max(0, Number(clinica.slotsLivres || 0) - 1);
+
+            state.jornadas.unshift({
+                id: protocolo,
+                paciente: item.paciente,
+                nomeMae: item.nomeMae || '',
+                dataNascimento: '',
+                cns: item.cns,
+                cpf: item.cpf || '',
+                whatsapp: item.whatsapp,
+                telefoneRecado: item.telefoneRecado || '',
+                municipio: item.municipio,
+                enderecoTfd: item.enderecoTfd || '',
+                ociCode: oci.code,
+                valorBrutoSnapshot: getOCIPriceTotal(oci),
+                cnes: clinica.cnes,
+                dataInicio: hojeIso,
+                dataAgendada: dtAgend,
+                horaAgendada: '08:00',
+                prazoTotal: oci.prazo || 60,
+                diasRestantes: oci.prazo || 60,
+                statusClinica: 'PENDENTE',
+                statusConfirmacao: 'PENDENTE',
+                laudoEntregue: false,
+                pago70: false,
+                pago30: false,
+                apacNumero: '',
+                apacStage: 'A_FATURAR',
+                historicoReagendamentos: []
+            });
+
+            state.filaMunicipal.splice(idx, 1);
+            logAudit('REGULACAO_ALOCADA', `Solicitação ${item.id} (${item.paciente}) regulada sob protocolo ${protocolo} para ${clinica.nome}`);
+            saveState();
+            refreshAllViews();
+            notifyUser(`Paciente <b>${item.paciente}</b> regulado sob protocolo <b>${protocolo}</b> em <b>${clinica.nome}</b>!`, 'success');
+        }
+
+        function autoAllocateAllByIAScore() {
+            if (state.filaMunicipal.length === 0) {
+                notifyUser('Não há solicitações pendentes na fila de captação APS.', 'error');
+                return;
+            }
+            const sortedIds = [...state.filaMunicipal]
+                .sort((a, b) => calculateIAScoreForRequest(b) - calculateIAScoreForRequest(a))
+                .map(x => x.id);
+            let count = 0;
+            sortedIds.forEach(fid => {
+                const item = state.filaMunicipal.find(x => x.id === fid);
+                if (!item) return;
+                const aptos = state.prestadores.filter(p => p.status === 'CREDENCIADO' && Number(p.slotsLivres || 0) > 0);
+                const clinica = recommendBestClinicForItem(item, aptos);
+                if (clinica) {
+                    allocatePatientFromQueue(fid, clinica.cnes);
+                    count++;
+                }
+            });
+            notifyUser(`<b>${count}</b> paciente(s) alocados automaticamente por ordem de IA Score Clínico!`, 'success');
+        }
+
+        function populateMunicipioOCISelect() {
+            const sel = document.getElementById('mun-oci-select');
+            if (!sel) return;
+            sel.innerHTML = state.ociCatalog.map(o => `<option value="${o.code}">${o.code} — ${o.name} (${o.prazo} dias)</option>`).join('');
+        }
+
+        function submitMunicipalRequest() {
+            const municipio = document.getElementById('mun-cidade').value;
+            const ociCode = document.getElementById('mun-oci-select').value;
+            const paciente = document.getElementById('mun-paciente').value.trim().toUpperCase();
+            const nomeMae = document.getElementById('mun-mae').value.trim().toUpperCase();
+            const cns = document.getElementById('mun-cns').value.replace(/\D/g, '');
+            const cpf = document.getElementById('mun-cpf').value.trim();
+            const whatsapp = document.getElementById('mun-whats').value.replace(/\D/g, '');
+            const enderecoTfd = document.getElementById('mun-tfd').value.trim();
+            const apsOk = document.getElementById('mun-aps-check').checked;
+
+            if (!paciente || cns.length !== 15 || !whatsapp) {
+                notifyUser('Preencha o Nome do Paciente, um CNS válido (15 dígitos) e o WhatsApp.', 'error');
+                return;
+            }
+            if (!apsOk) {
+                notifyUser('O encaminhamento da Atenção Primária (APS) é obrigatório.', 'error');
+                return;
+            }
+
+            const filaId = 'FILA-' + Math.floor(10000 + Math.random() * 90000);
+            const hojeIso = new Date().toISOString().slice(0, 10);
+
+            state.filaMunicipal.unshift({
+                id: filaId,
+                paciente,
+                nomeMae,
+                cns,
+                cpf,
+                whatsapp,
+                telefoneRecado: '',
+                municipio,
+                enderecoTfd,
+                ociCode,
+                dataEntrada: hojeIso
+            });
+
+            logAudit('CAPTACAO_APS_RECEBIDA', `Solicitação ${filaId} (${paciente} - ${municipio}) ingressou na fila de Captação & IA Score`);
+            saveState();
+            refreshAllViews();
+            switchPersona('operador');
+            switchTab(1);
+            notifyUser(`Solicitação <b>${filaId}</b> enviada para a fila de <b>Captação & IA Score</b>!`, 'success');
         }
 
         function populateMunicipioOCISelect() {
