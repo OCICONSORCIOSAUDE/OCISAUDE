@@ -465,6 +465,7 @@
                     <select id="fin-cnes-filter" onchange="renderTesourariaBITab()" class="px-3 py-2 border border-slate-300 rounded-xl bg-white font-bold">
                         <option value="ALL">Todos os Estabelecimentos</option>
                     </select>
+                    <input id="fin-comp-filter" type="text" maxlength="6" oninput="renderTesourariaBITab()" placeholder="Comp. AAAAMM" class="w-28 px-2.5 py-2 border border-slate-300 rounded-xl font-mono font-bold">
                     <div class="flex items-center gap-1">
                         <span class="text-[10px] font-bold text-slate-500">Taxa %:</span>
                         <input id="fin-taxa-adm" type="number" value="8" min="0" max="30" oninput="renderTesourariaBITab()" class="w-14 px-2 py-1.5 border border-slate-300 rounded-lg font-bold">
@@ -876,6 +877,10 @@
         // =====================================================================
         function formatBRL(v) {
             return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+
+        function formatBRLPdf(v) {
+            return formatBRL(v).replace(/\u00A0/g, ' ');
         }
 
         function getTodayISO() {
@@ -2856,11 +2861,13 @@
             const q = (document.getElementById('fin-search')?.value || '').trim().toLowerCase();
             const fFlt = document.getElementById('fin-farol-filter')?.value || 'ALL';
             const cFlt = document.getElementById('fin-cnes-filter')?.value || 'ALL';
+            const compFlt = (document.getElementById('fin-comp-filter')?.value || '').replace(/\D/g, '');
 
             const filtered = appState.jornadas.filter(j => {
                 if (q && !`${j.paciente} ${j.id} ${j.cnes} ${j.ordemBancariaFns || ''}`.toLowerCase().includes(q)) return false;
                 if (fFlt !== 'ALL' && getJornadaFarolStatus(j) !== fFlt) return false;
                 if (cFlt !== 'ALL' && j.cnes !== cFlt) return false;
+                if (compFlt && String(j.apacCompetencia || '') !== compFlt) return false;
                 return true;
             });
 
@@ -2907,13 +2914,39 @@
                         </td>
                         <td class="py-3 px-3 text-right">
                             <div class="inline-flex flex-col gap-1 items-end">
-                                <button onclick="openRaioX('${j.id}')" class="px-2.5 py-1 rounded-lg bg-navy-900 text-white font-bold">Liquidar 70/30</button>
+                                <div class="inline-flex gap-1">
+                                    <button onclick="openRaioX('${j.id}')" class="px-2.5 py-1 rounded-lg bg-navy-900 text-white font-bold">70/30</button>
+                                    <button onclick="notifyProviderFinancialWhatsApp('${j.id}')" title="Enviar Extrato 70/30 via WhatsApp ao Prestador" class="px-2 py-1 rounded-lg bg-emerald-600 text-white font-bold"><i class="fa-brands fa-whatsapp"></i></button>
+                                </div>
                                 ${!j.caixaFaecRecebido ? `<button onclick="baixaRapidaOBFns('${j.id}')" class="px-2 py-0.5 rounded bg-indigo-100 hover:bg-indigo-200 text-indigo-900 font-bold text-[10px]">Baixar OB FNS</button>` : `<span class="text-[10px] font-bold text-emerald-700">OB: ${j.ordemBancariaFns || 'OK'}</span>`}
                             </div>
                         </td>
                     </tr>
                 `;
             }).join('');
+        }
+
+        function notifyProviderFinancialWhatsApp(jornadaId) {
+            const j = appState.jornadas.find(x => x.id === jornadaId);
+            if (!j) return;
+            const prest = appState.prestadores.find(p => p.cnes === j.cnes) || { nome: 'CNES ' + j.cnes, whatsapp: '' };
+            const phone = sanitizePhoneBR(prest.whatsapp);
+            if (!phone || phone.length < 12) {
+                notifyUser(`O estabelecimento <b>${prest.nome}</b> não possui WhatsApp cadastrado na Aba 3/4.`, 'error');
+                return;
+            }
+            const taxaPct = Number(document.getElementById('fin-taxa-adm')?.value || 8) / 100;
+            const s = compute7030Split(getJornadaEffectiveGrossValue(j), taxaPct);
+            const msg =
+                `Olá, setor financeiro *${prest.nome}* (CNES ${j.cnes})! Segue extrato de liquidação *CIMES Conecta 360*:\n\n` +
+                `• *Protocolo / APAC:* ${j.id} | ${j.apacNumero || 'Em emissão'}\n` +
+                `• *Beneficiário:* ${j.paciente} (${j.municipio}/MG)\n` +
+                `• *1ª Parcela (70%):* ${formatBRL(s.v70)} — ${j.pago70 ? 'PAGO ✅' : 'PENDENTE ⏳'}\n` +
+                `• *2ª Parcela (30%):* ${formatBRL(s.v30)} — ${j.pago30 ? 'PAGO ✅' : 'AGUARDANDO OB FNS ⏳'}\n` +
+                (j.comp70DriveUrl ? `• *Comp. 70% Drive:* ${j.comp70DriveUrl}\n` : '') +
+                (j.comp30DriveUrl ? `• *Comp. 30% Drive:* ${j.comp30DriveUrl}\n` : '');
+            window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
+            logAudit('EXTRATO 70/30 ENVIADO AO PRESTADOR', `Extrato financeiro de ${j.id} enviado via WhatsApp para ${prest.nome}.`);
         }
 
         function baixaRapidaOBFns(jornadaId) {
@@ -2955,10 +2988,12 @@
             const taxaPct = Number(document.getElementById('fin-taxa-adm')?.value || 8) / 100;
             const cnesFlt = document.getElementById('fin-cnes-filter')?.value || 'ALL';
             const fFlt = document.getElementById('fin-farol-filter')?.value || 'ALL';
+            const compFlt = (document.getElementById('fin-comp-filter')?.value || '').replace(/\D/g, '');
 
             const records = appState.jornadas.filter(j => {
                 if (fFlt !== 'ALL' && getJornadaFarolStatus(j) !== fFlt) return false;
                 if (cFlt !== 'ALL' && j.cnes !== cFlt) return false;
+                if (compFlt && String(j.apacCompetencia || '') !== compFlt) return false;
                 return true;
             });
 
@@ -2974,17 +3009,19 @@
 
             const timestampISO = new Date().toISOString();
             const timestampBR = new Date().toLocaleString('pt-BR');
-            const docCode = 'TCU-CIMES-' + getCurrentCompetenciaAAAAMM() + '-' + String(Date.now()).slice(-6);
+            const compLabel = compFlt || getCurrentCompetenciaAAAAMM();
+            const docCode = 'TCU-CIMES-' + compLabel + '-' + String(Date.now()).slice(-6);
 
             let totBruto = 0, totTaxa = 0, totLiq = 0, totPago70 = 0, totPago30 = 0, totPendente = 0;
             let qtdConformidadeTotal = 0, qtdAchadosAuditoria = 0;
             const achadosList = [];
+            const cnesSummaryMap = {};
 
             const tableBody = records.map((j, idx) => {
                 const gross = getJornadaEffectiveGrossValue(j);
                 const s = compute7030Split(gross, taxaPct);
                 const farol = getJornadaFarolStatus(j);
-                const prest = appState.prestadores.find(p => p.cnes === j.cnes) || { nome: 'CNES ' + j.cnes };
+                const prest = appState.prestadores.find(p => p.cnes === j.cnes) || { nome: 'CNES ' + j.cnes, municipio: 'Salinas' };
                 const comp70Url = j.comp70DriveUrl || j.comprovantePgtoDriveUrl || '';
                 const comp30Url = j.comp30DriveUrl || '';
 
@@ -2993,6 +3030,23 @@
                 totLiq += s.liq;
                 if (j.pago70) totPago70 += s.v70; else totPendente += s.v70;
                 if (j.pago30) totPago30 += s.v30; else totPendente += s.v30;
+
+                if (!cnesSummaryMap[j.cnes]) {
+                    cnesSummaryMap[j.cnes] = {
+                        cnes: j.cnes,
+                        nome: prest.nome,
+                        municipio: prest.municipio || 'Salinas',
+                        qtd: 0,
+                        liq: 0,
+                        pago70: 0,
+                        pago30: 0,
+                        saldo: 0
+                    };
+                }
+                cnesSummaryMap[j.cnes].qtd += 1;
+                cnesSummaryMap[j.cnes].liq += s.liq;
+                if (j.pago70) cnesSummaryMap[j.cnes].pago70 += s.v70; else cnesSummaryMap[j.cnes].saldo += s.v70;
+                if (j.pago30) cnesSummaryMap[j.cnes].pago30 += s.v30; else cnesSummaryMap[j.cnes].saldo += s.v30;
 
                 const hasLaudo = Boolean(j.laudoEntregue);
                 const hasComp70 = !j.pago70 || Boolean(comp70Url);
@@ -3016,16 +3070,27 @@
                     `${j.id}\nAPAC: ${j.apacNumero || 'Pendente'}`,
                     `${j.paciente}\nCNS: ${j.cns} (${j.municipio})`,
                     `${prest.nome}\nCNES: ${j.cnes} | Comp: ${j.apacCompetencia || '-'}`,
-                    `${formatBRL(s.bruto)}\nLiq: ${formatBRL(s.liq)}`,
-                    `${formatBRL(s.v70)}\n${j.pago70 ? 'PAGO ' + formatDateBR(j.comp70Data || j.dataPago70) : 'A PAGAR'}\n${comp70Url ? '[Drive OK]' : (j.pago70 ? '[SEM COMP]' : '-')}`,
-                    `${formatBRL(s.v30)}\n${j.pago30 ? 'PAGO ' + formatDateBR(j.comp30Data || j.dataPago30) : 'A PAGAR'}\n${comp30Url ? '[Drive OK]' : (j.pago30 ? '[SEM COMP]' : '-')}`,
+                    `${formatBRLPdf(s.bruto)}\nLiq: ${formatBRLPdf(s.liq)}`,
+                    `${formatBRLPdf(s.v70)}\n${j.pago70 ? 'PAGO ' + formatDateBR(j.comp70Data || j.dataPago70) : 'A PAGAR'}\n${comp70Url ? '[Drive OK]' : (j.pago70 ? '[SEM COMP]' : '-')}`,
+                    `${formatBRLPdf(s.v30)}\n${j.pago30 ? 'PAGO ' + formatDateBR(j.comp30Data || j.dataPago30) : 'A PAGAR'}\n${comp30Url ? '[Drive OK]' : (j.pago30 ? '[SEM COMP]' : '-')}`,
                     `${statusLabel}\nLaudo: ${hasLaudo ? 'Drive OK' : 'Pend.'}\nOB: ${j.ordemBancariaFns || '-'}`
                 ];
             });
 
+            const cnesSummaryRows = Object.values(cnesSummaryMap).map(c => [
+                c.cnes,
+                `${c.nome} (${c.municipio}/MG)`,
+                String(c.qtd),
+                formatBRLPdf(c.liq),
+                formatBRLPdf(c.pago70),
+                formatBRLPdf(c.pago30),
+                formatBRLPdf(c.saldo)
+            ]);
+
             const canonicalPayload = JSON.stringify({
                 docCode,
                 timestampISO,
+                competencia: compLabel,
                 orgao: 'CIMES - CONSORCIO INTERMUNICIPAL DE SAUDE (SALINAS/MG)',
                 totais: { totBruto, totTaxa, totLiq, totPago70, totPago30, totPendente },
                 registros: records.map(r => ({
@@ -3044,26 +3109,25 @@
                 hashHex = 'SHA256-' + btoa(unescape(encodeURIComponent(docCode + timestampISO))).slice(0, 56).toUpperCase();
             }
 
-            // GERAÇÃO NATIVA DO ARQUIVO PDF BINÁRIO EM A4 PAISAGEM (ZERO POP-UP BLOCK)
             const { jsPDF } = window.jspdf;
             const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
 
             // Cabeçalho Institucional Governamental
             doc.setFillColor(15, 30, 54);
-            doc.rect(12, 10, 273, 18, 'F');
+            doc.rect(12, 10, 273, 19, 'F');
             doc.setTextColor(255, 255, 255);
             doc.setFont('helvetica', 'bold');
-            doc.setFontSize(12);
+            doc.setFontSize(11.5);
             doc.text('CONSORCIO INTERMUNICIPAL DE SAUDE — CIMES (SALINAS/MG)', 16, 17);
             doc.setFont('helvetica', 'normal');
-            doc.setFontSize(8.5);
+            doc.setFontSize(8);
             doc.text('DOSSIE OFICIAL DE PRESTACAO DE CONTAS E AUDITORIA SUS (LEI 14.133/21 • LEI 4.320/64 • PORT. GM/MS 1.604/23 • IN TCU 84/20)', 16, 23);
             doc.setFont('helvetica', 'bold');
-            doc.text(`PROCESSO: ${docCode}  |  EMISSAO: ${timestampBR}`, 281, 17, { align: 'right' });
+            doc.text(`PROCESSO: ${docCode}  |  COMPETENCIA: ${compLabel}  |  EMISSAO: ${timestampBR}`, 281, 17, { align: 'right' });
 
-            // Quadro Resumo Contábil (6 Colunas)
+            // Quadro 1 — Resumo Contábil Consolidado (6 Colunas)
             doc.autoTable({
-                startY: 31,
+                startY: 32,
                 margin: { left: 12, right: 12 },
                 head: [[
                     '1.1 Bruto FNS/SIGTAP',
@@ -3074,21 +3138,48 @@
                     '1.6 Saldo a Liquidar'
                 ]],
                 body: [[
-                    formatBRL(totBruto),
-                    formatBRL(totTaxa),
-                    formatBRL(totLiq),
-                    formatBRL(totPago70),
-                    formatBRL(totPago30),
-                    formatBRL(totPendente)
+                    formatBRLPdf(totBruto),
+                    formatBRLPdf(totTaxa),
+                    formatBRLPdf(totLiq),
+                    formatBRLPdf(totPago70),
+                    formatBRLPdf(totPago30),
+                    formatBRLPdf(totPendente)
                 ]],
                 theme: 'grid',
                 headStyles: { fillColor: [226, 232, 240], textColor: [15, 23, 42], fontSize: 7.5, fontStyle: 'bold' },
                 bodyStyles: { fontSize: 9, fontStyle: 'bold', textColor: [15, 30, 54] }
             });
 
-            // Tabela Analítica por Beneficiário & APAC Série 7
+            // Quadro 2 — Consolidado por Estabelecimento Executor (CNES)
             doc.autoTable({
-                startY: doc.lastAutoTable.finalY + 4,
+                startY: doc.lastAutoTable.finalY + 3,
+                margin: { left: 12, right: 12 },
+                head: [[
+                    'CNES',
+                    'Quadro 2 — Estabelecimento Executor Credenciado',
+                    'Qtd. OCIs',
+                    'Liquido Contratual',
+                    'Total Pago (70%)',
+                    'Total Pago (30%)',
+                    'Saldo a Pagar'
+                ]],
+                body: cnesSummaryRows,
+                theme: 'grid',
+                styles: { fontSize: 7.5, cellPadding: 1.8 },
+                headStyles: { fillColor: [30, 58, 95], textColor: [255, 255, 255], fontSize: 7.5, fontStyle: 'bold' },
+                columnStyles: {
+                    0: { cellWidth: 22, halign: 'center' },
+                    2: { cellWidth: 20, halign: 'center' },
+                    3: { cellWidth: 34, halign: 'right' },
+                    4: { cellWidth: 34, halign: 'right' },
+                    5: { cellWidth: 34, halign: 'right' },
+                    6: { cellWidth: 34, halign: 'right' }
+                }
+            });
+
+            // Quadro 3 — Relação Analítica Auditada por Beneficiário & APAC Série 7
+            doc.autoTable({
+                startY: doc.lastAutoTable.finalY + 3,
                 margin: { left: 12, right: 12 },
                 head: [[
                     '#',
@@ -3117,15 +3208,15 @@
             });
 
             let finalY = doc.lastAutoTable.finalY + 5;
-            if (finalY > 165) {
+            if (finalY > 148) {
                 doc.addPage();
-                finalY = 15;
+                finalY = 16;
             }
 
             // Parecer NBASP / TCU + Selo Criptográfico SHA-256
             doc.setDrawColor(15, 30, 54);
             doc.setFillColor(248, 250, 252);
-            doc.rect(12, finalY, 273, 22, 'FD');
+            doc.rect(12, finalY, 273, 23, 'FD');
             doc.setTextColor(15, 23, 42);
             doc.setFont('helvetica', 'bold');
             doc.setFontSize(8);
@@ -3138,10 +3229,10 @@
             doc.text(`SELO CRIPTOGRAFICO SHA-256 (ICP-BRASIL / TCU): ${hashHex}`, 15, finalY + 13);
             doc.setFont('helvetica', 'normal');
             doc.setFontSize(7);
-            doc.text('Qualquer alteracao de 1 centavo, CNS, numero de APAC ou link de comprovante invalida esta assinatura criptografica.', 15, finalY + 18);
+            doc.text('Qualquer alteracao de 1 centavo, CNS, numero de APAC ou link de comprovante invalida esta assinatura criptografica.', 15, finalY + 19);
 
             // Bloco de 4 Assinaturas Oficiais
-            const signY = finalY + 34;
+            const signY = finalY + 35;
             doc.setFont('helvetica', 'bold');
             doc.setFontSize(7.5);
             const colsSign = [42, 110, 178, 248];
@@ -3156,7 +3247,17 @@
                 doc.text(labelsSign[i], cx, signY + 4, { align: 'center' });
             });
 
-            // Download imediato do arquivo PDF real
+            // Rodapé Institucional com Paginação Oficial (Página X de Y)
+            const totalPages = doc.internal.getNumberOfPages();
+            for (let p = 1; p <= totalPages; p++) {
+                doc.setPage(p);
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(7);
+                doc.setTextColor(100, 116, 139);
+                doc.text(`CIMES Conecta 360 • Documento Auditavel Padrao IN TCU 84/2020 • Hash: ${hashHex.slice(0, 24)}...`, 12, 204);
+                doc.text(`Pagina ${p} de ${totalPages}`, 285, 204, { align: 'right' });
+            }
+
             doc.save(`${docCode}.pdf`);
 
             logAudit('DOSSIÊ OFICIAL PDF TCU GERADO', `Arquivo ${docCode}.pdf baixado (${records.length} jornadas) • SHA-256: ${hashHex}`);
