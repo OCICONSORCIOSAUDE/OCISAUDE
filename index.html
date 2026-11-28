@@ -220,6 +220,9 @@
                         <button onclick="autoAllocateAllByIAScore()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm">
                             <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Alocar Fila Automaticamente
                         </button>
+                        <button onclick="seedSampleAPSBatch()" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-extrabold shadow-sm">
+                            <i class="fa-solid fa-flask mr-1"></i> Simular Lote APS (5 Pac.)
+                        </button>
                         <button onclick="switchPersona('municipio')" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold shadow-sm">
                             <i class="fa-solid fa-plus mr-1"></i> Nova Solicitação APS
                         </button>
@@ -1577,78 +1580,29 @@
             notifyUser(`Solicitação <b>${filaId}</b> enviada para a fila de <b>Captação & IA Score</b>!`, 'success');
         }
 
-        function populateMunicipioOCISelect() {
-            const sel = document.getElementById('mun-oci-select');
-            if (!sel) return;
-            sel.innerHTML = state.ociCatalog.map(o => `<option value="${o.code}">${o.code} — ${o.name} (${o.prazo} dias)</option>`).join('');
-        }
-
-        function submitMunicipalRequest() {
-            const municipio = document.getElementById('mun-cidade').value;
-            const ociCode = document.getElementById('mun-oci-select').value;
-            const paciente = document.getElementById('mun-paciente').value.trim().toUpperCase();
-            const nomeMae = document.getElementById('mun-mae').value.trim().toUpperCase();
-            const cns = document.getElementById('mun-cns').value.replace(/\D/g, '');
-            const cpf = document.getElementById('mun-cpf').value.trim();
-            const whatsapp = document.getElementById('mun-whats').value.replace(/\D/g, '');
-            const enderecoTfd = document.getElementById('mun-tfd').value.trim();
-            const apsOk = document.getElementById('mun-aps-check').checked;
-
-            if (!paciente || cns.length !== 15 || !whatsapp) {
-                notifyUser('Preencha o Nome do Paciente, um CNS válido (15 dígitos) e o WhatsApp.', 'error');
-                return;
-            }
-            if (!apsOk) {
-                notifyUser('O encaminhamento da Atenção Primária (APS) é obrigatório.', 'error');
-                return;
-            }
-
-            const oci = state.ociCatalog.find(o => o.code === ociCode) || state.ociCatalog[0];
-            const id = 'OCI-' + Math.floor(100000 + Math.random() * 900000);
-            const hojeIso = new Date().toISOString().slice(0, 10);
-
-            // Aloca automaticamente na primeira clínica credenciada com vagas
-            const clinicaApta = state.prestadores.find(p => p.status === 'CREDENCIADO' && Number(p.slotsLivres || 0) > 0) || state.prestadores[0];
-            if (clinicaApta && clinicaApta.slotsLivres > 0) {
-                clinicaApta.slotsLivres--;
-            }
-
-            const novaJornada = {
-                id,
-                paciente,
-                nomeMae,
-                dataNascimento: '',
-                cns,
-                cpf,
-                whatsapp,
-                telefoneRecado: '',
-                municipio,
-                enderecoTfd,
-                ociCode: oci.code,
-                valorBrutoSnapshot: getOCIPriceTotal(oci),
-                cnes: clinicaApta ? clinicaApta.cnes : '1234567',
-                dataInicio: hojeIso,
-                dataAgendada: hojeIso,
-                horaAgendada: '08:00',
-                prazoTotal: oci.prazo || 60,
-                diasRestantes: oci.prazo || 60,
-                statusClinica: 'PENDENTE',
-                statusConfirmacao: 'PENDENTE',
-                laudoEntregue: false,
-                pago70: false,
-                pago30: false,
-                apacNumero: '',
-                apacStage: 'A_FATURAR',
-                historicoReagendamentos: []
-            };
-
-            state.jornadas.unshift(novaJornada);
-            logAudit('SOLICITACAO_MUNICIPAL', `Nova solicitação ${id} (${paciente} - ${municipio}) alocada para ${clinicaApta ? clinicaApta.nome : 'Rede'}`);
+        function seedSampleAPSBatch() {
+            const hoje = new Date().toISOString().slice(0, 10);
+            const exemplos = [
+                { paciente: 'MARIA HELENA SOUZA', nomeMae: 'ANA SOUZA', cns: '700123456789001', cpf: '111.222.333-44', whatsapp: '38999110001', municipio: 'Rubelita', enderecoTfd: 'Comunidade Rural Barreiro (TFD)', ociCode: '09.01.01.001-8' },
+                { paciente: 'JOSE CARLOS FERREIRA', nomeMae: 'TEREZA FERREIRA', cns: '700123456789002', cpf: '222.333.444-55', whatsapp: '38999110002', municipio: 'Salinas', enderecoTfd: 'Sede Urbana', ociCode: '09.02.01.001-2' },
+                { paciente: 'LUCIA DE FATIMA OLIVEIRA', nomeMae: 'RITA OLIVEIRA', cns: '700123456789003', cpf: '333.444.555-66', whatsapp: '38999110003', municipio: 'Taiobeiras', enderecoTfd: 'Sede Urbana', ociCode: '09.01.01.002-6' },
+                { paciente: 'ANTONIO PEREIRA SANTOS', nomeMae: 'JOANA SANTOS', cns: '700123456789004', cpf: '444.555.666-77', whatsapp: '38999110004', municipio: 'Novorizonte', enderecoTfd: 'Zona Rural (TFD Municipal)', ociCode: '09.03.01.001-7' },
+                { paciente: 'CRISTIANO ALVES MENDES', nomeMae: 'MARLENE MENDES', cns: '700123456789005', cpf: '555.666.777-88', whatsapp: '38999110005', municipio: 'Rio Pardo de Minas', enderecoTfd: 'Distrito Serra Nova (TFD)', ociCode: '09.04.01.001-1' }
+            ];
+            exemplos.forEach((ex, i) => {
+                state.filaMunicipal.unshift({
+                    id: 'FILA-' + (81000 + i + Math.floor(Math.random() * 900)),
+                    ...ex,
+                    telefoneRecado: '',
+                    dataEntrada: hoje
+                });
+            });
+            const searchInp = document.getElementById('fila-search');
+            if (searchInp) searchInp.value = '';
+            logAudit('LOTE_APS_CARREGADO', '5 solicitações reguladas da APS carregadas na fila de Captação & IA Score');
             saveState();
             refreshAllViews();
-            switchPersona('operador');
-            switchTab(0);
-            notifyUser(`Solicitação regulada <b>${id}</b> gerada com sucesso para <b>${paciente}</b>!`, 'success');
+            notifyUser('<b>5 solicitações APS</b> carregadas na fila! Agora clique em <b>Analisar & Direcionar Fila com IA Gemini</b>.', 'success');
         }
 
         function recalculateDynamicSLADays() {
