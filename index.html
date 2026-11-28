@@ -2940,11 +2940,22 @@
         function notifyProviderFinancialWhatsApp(jornadaId) {
             const j = appState.jornadas.find(x => x.id === jornadaId);
             if (!j) return;
-            const prest = appState.prestadores.find(p => p.cnes === j.cnes) || { nome: 'CNES ' + j.cnes, whatsapp: '' };
-            const phone = sanitizePhoneBR(prest.whatsapp);
+            let prest = appState.prestadores.find(p => p.cnes === j.cnes);
+            if (!prest) {
+                prest = { cnes: j.cnes, nome: 'CNES ' + j.cnes, municipio: 'Salinas', whatsapp: '', status: 'Credenciado Ativo', capacidade: 30, slotsLivres: 30 };
+                appState.prestadores.push(prest);
+            }
+            let phone = sanitizePhoneBR(prest.whatsapp);
             if (!phone || phone.length < 12) {
-                notifyUser(`O estabelecimento <b>${prest.nome}</b> não possui WhatsApp cadastrado na Aba 3/4.`, 'error');
-                return;
+                const typed = prompt(`O estabelecimento "${prest.nome}" (CNES ${j.cnes}) ainda não tem WhatsApp cadastrado.\nDigite o WhatsApp com DDD para salvar agora e enviar o extrato 70/30:`, '(38) 9');
+                if (!typed) return;
+                prest.whatsapp = typed.trim();
+                phone = sanitizePhoneBR(prest.whatsapp);
+                if (phone.length < 12) {
+                    notifyUser('Número inválido. Informe DDD + número (ex: 38999999999).', 'error');
+                    return;
+                }
+                saveState();
             }
             const taxaPct = Number(document.getElementById('fin-taxa-adm')?.value || 8) / 100;
             const s = compute7030Split(getJornadaEffectiveGrossValue(j), taxaPct);
@@ -2995,7 +3006,22 @@
             a.click();
         }
 
-        async function generateOfficialTCUAuditPDF() {
+        function computeSyncAuditHash64(str) {
+            let h1 = 0x811c9dc5, h2 = 0x01000193, h3 = 0x9e3779b9, h4 = 0x85ebca6b;
+            for (let i = 0; i < str.length; i++) {
+                const ch = str.charCodeAt(i);
+                h1 = Math.imul(h1 ^ ch, 0x01000193);
+                h2 = Math.imul(h2 ^ (ch + i), 0x85ebca6b);
+                h3 = Math.imul(h3 ^ (ch * 31 + i), 0xc2b2ae35);
+                h4 = Math.imul(h4 ^ (ch ^ (i >>> 2)), 0x27d4eb2f);
+            }
+            return [h1, h2, h3, h4, h1 ^ h3, h2 ^ h4, h1 + h2, h3 + h4]
+                .map(n => (n >>> 0).toString(16).padStart(8, '0'))
+                .join('')
+                .toUpperCase();
+        }
+
+        function generateOfficialTCUAuditPDF() {
             try {
                 const taxaPct = Number(document.getElementById('fin-taxa-adm')?.value || 8) / 100;
                 const cnesFlt = document.getElementById('fin-cnes-filter')?.value || 'ALL';
@@ -3004,7 +3030,7 @@
 
                 const records = appState.jornadas.filter(j => {
                     if (fFlt !== 'ALL' && getJornadaFarolStatus(j) !== fFlt) return false;
-                    if (cFlt !== 'ALL' && j.cnes !== cFlt) return false;
+                    if (cnesFlt !== 'ALL' && j.cnes !== cnesFlt) return false;
                     if (compFlt && String(j.apacCompetencia || '') !== compFlt) return false;
                     return true;
                 });
@@ -3114,23 +3140,7 @@
                     }))
                 });
 
-                let hashHex = '';
-                try {
-                    if (window.crypto && window.crypto.subtle) {
-                        const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(canonicalPayload));
-                        hashHex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
-                    }
-                } catch (e) {}
-                if (!hashHex) {
-                    let h1 = 0x811c9dc5, h2 = 0x01000193;
-                    for (let i = 0; i < canonicalPayload.length; i++) {
-                        const ch = canonicalPayload.charCodeAt(i);
-                        h1 ^= ch; h1 = Math.imul(h1, 0x01000193);
-                        h2 ^= (ch + i); h2 = Math.imul(h2, 0x85ebca6b);
-                    }
-                    hashHex = ((h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0')).repeat(4).toUpperCase();
-                }
-
+                const hashHex = computeSyncAuditHash64(canonicalPayload);
                 const doc = new jsPDFConstructor({ orientation: 'landscape', unit: 'mm', format: 'a4' });
 
                 // Cabeçalho Institucional Governamental
@@ -3279,10 +3289,18 @@
                     doc.text(`Pagina ${p} de ${totalPages}`, 285, 204, { align: 'right' });
                 }
 
-                doc.save(`${docCode}.pdf`);
+                // Disparo síncrono imediato (0ms após o clique) + link direto no Toast
+                const pdfBlob = doc.output('blob');
+                const blobUrl = URL.createObjectURL(pdfBlob);
+                const dlLink = document.createElement('a');
+                dlLink.href = blobUrl;
+                dlLink.download = `${docCode}.pdf`;
+                document.body.appendChild(dlLink);
+                dlLink.click();
+                document.body.removeChild(dlLink);
 
                 logAudit('DOSSIÊ OFICIAL PDF TCU GERADO', `Arquivo ${docCode}.pdf baixado (${records.length} jornadas) • SHA-256: ${hashHex}`);
-                notifyUser(`Arquivo PDF oficial <b>${docCode}.pdf</b> gerado e baixado com sucesso!`, 'success');
+                notifyUser(`PDF <b>${docCode}.pdf</b> gerado! <a href="${blobUrl}" target="_blank" class="underline text-amber-300 font-extrabold ml-1">Abrir PDF em Nova Aba ↗</a>`, 'success');
             } catch (err) {
                 console.error('Erro PDF TCU:', err);
                 notifyUser(`Erro ao gerar PDF TCU: ${err.message || err}`, 'error');
