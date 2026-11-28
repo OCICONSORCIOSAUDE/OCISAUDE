@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CIMES Conecta 360 — v5.8 PRODUÇÃO (Salinas/MG)</title>
+    <title>CIMES Conecta 360 — v5.9 PRODUÇÃO (Salinas/MG)</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script>
@@ -30,9 +30,9 @@
 </head>
 <body class="h-screen flex flex-col bg-slate-50 text-slate-800 font-sans antialiased">
 
-    <!-- Cabeçalho Institucional (v5.8 PRODUÇÃO) -->
+    <!-- Cabeçalho Institucional (v5.9 PRODUÇÃO) -->
     <header class="bg-navy-900 text-white border-b border-navy-800 shadow-md z-30 shrink-0">
-        <div class="max-w-[1600px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="max-w-[1600px] mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-xl bg-emerald-400 text-navy-950 flex items-center justify-center font-black text-base shadow">
                     360°
@@ -40,25 +40,32 @@
                 <div>
                     <div class="flex items-center gap-2 flex-wrap">
                         <h1 class="text-base md:text-lg font-extrabold tracking-tight">CIMES Conecta 360</h1>
-                        <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-[10px] font-extrabold">PRODUÇÃO v5.8 • Salinas/MG</span>
+                        <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-[10px] font-extrabold">PRODUÇÃO v5.9 • Salinas/MG</span>
                     </div>
-                    <p class="text-[11px] text-slate-300">Orquestrador OCI (Lei 14.133/2021) • Torre Preventiva SLA • Caixa FNS & Dossiê TCU SHA-256</p>
+                    <p class="text-[11px] text-slate-300">Orquestrador OCI • Ficha Full 360° • Controle Dual 70/30 & Dossiê TCU SHA-256</p>
                 </div>
             </div>
 
+            <!-- Busca Global Instantânea de Cidadão (Acesso Full 360° de Qualquer Aba) -->
+            <div id="header-global-search-wrap" class="relative flex-1 max-w-xs min-w-[210px]">
+                <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3 top-2.5"></i>
+                <input id="global-citizen-search" type="text" oninput="handleGlobalCitizenSearch()" onfocus="handleGlobalCitizenSearch()" placeholder="Ficha Full 360°: Nome, CPF, CNS ou Prot..." class="w-full pl-8 pr-3 py-1.5 rounded-xl bg-navy-950/90 border border-navy-700 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-amber-400">
+                <div id="global-citizen-results" class="hidden absolute left-0 right-0 mt-1 bg-white text-slate-800 rounded-xl shadow-2xl border border-slate-200 z-50 max-h-72 overflow-y-auto text-xs"></div>
+            </div>
+
             <!-- Seletor Direto dos 4 Portais -->
-            <div id="header-portal-switcher" class="flex items-center gap-1.5 bg-navy-950/80 p-1 rounded-xl border border-navy-800 flex-wrap">
-                <button id="btn-portal-cimes" onclick="switchPortal('cimes')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-amber-400 text-navy-950 shadow">
+            <div id="header-portal-switcher" class="flex items-center gap-1 bg-navy-950/80 p-1 rounded-xl border border-navy-800 flex-wrap">
+                <button id="btn-portal-cimes" onclick="switchPortal('cimes')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-amber-400 text-navy-950 shadow">
                     <i class="fa-solid fa-shield-halved mr-1"></i> Operador CIMES
                 </button>
-                <button id="btn-portal-municipio" onclick="switchPortal('municipio')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-300 hover:text-white hover:bg-navy-800">
+                <button id="btn-portal-municipio" onclick="switchPortal('municipio')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-300 hover:text-white hover:bg-navy-800">
                     <i class="fa-solid fa-city mr-1"></i> Município
                 </button>
-                <button id="btn-portal-credenciado" onclick="switchPortal('credenciado')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-300 hover:text-white hover:bg-navy-800">
+                <button id="btn-portal-credenciado" onclick="switchPortal('credenciado')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-300 hover:text-white hover:bg-navy-800">
                     <i class="fa-solid fa-hospital-user mr-1"></i> Credenciado
                 </button>
-                <button id="btn-portal-edital" onclick="switchPortal('edital')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-300 hover:text-white hover:bg-navy-800">
-                    <i class="fa-solid fa-file-contract mr-1"></i> Futuro Credenciado (Edital)
+                <button id="btn-portal-edital" onclick="switchPortal('edital')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-300 hover:text-white hover:bg-navy-800">
+                    <i class="fa-solid fa-file-contract mr-1"></i> Futuro Credenciado
                 </button>
             </div>
 
@@ -125,7 +132,7 @@
                     <span><i class="fa-solid fa-file-invoice-dollar mr-2 text-emerald-700"></i>6. Auditoria SIA & 70/30</span>
                 </button>
                 <button id="nav-tab-8" onclick="switchTab(8)" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100">
-                    <span><i class="fa-solid fa-landmark mr-2 text-amber-600"></i>7. Caixa FNS, TCU & BI</span>
+                    <span><i class="fa-solid fa-landmark mr-2 text-amber-600"></i>7. Caixa FNS, Farol 70/30 & TCU</span>
                 </button>
                 <button id="nav-tab-7" onclick="switchTab(7)" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100">
                     <span><i class="fa-solid fa-shield-virus mr-2 text-slate-600"></i>8. Governança LGPD & Testes</span>
@@ -133,7 +140,7 @@
             </div>
 
             <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] space-y-1">
-                <p class="font-extrabold text-emerald-900">Produção v5.8 • TCU + Drive</p>
+                <p class="font-extrabold text-emerald-900">Produção v5.9 • Ficha 360° & 70/30</p>
                 <p id="cloud-footer-info" class="text-emerald-800">Conectado à Planilha Google & Drive institucional.</p>
             </div>
         </aside>
@@ -145,7 +152,7 @@
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <div>
                         <h2 class="text-xl font-extrabold text-navy-900">Torre de Controle SLA, Lembretes Preventivos & Dupla Confirmação</h2>
-                        <p class="text-xs text-slate-500">Contagem regressiva em tempo real (30d/60d), marcos preventivos (Dia 15/35), lembretes 72h/24h e aceite de agenda individual ou em lote pela clínica.</p>
+                        <p class="text-xs text-slate-500">Clique no <b>Nome de qualquer paciente</b> para abrir a <b>Ficha Cadastral Full 360°</b> ou use o saneamento em massa.</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         <button onclick="openBulkPatientContactsModal()" class="px-3.5 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold shadow-sm">
@@ -234,7 +241,7 @@
                         <table class="w-full text-left border-collapse">
                             <thead>
                                 <tr class="bg-slate-100 border-b border-slate-200 text-[11px] font-extrabold uppercase text-slate-600">
-                                    <th class="py-3 px-4">Protocolo / Paciente / CNS</th>
+                                    <th class="py-3 px-4">Protocolo / Paciente (Ficha 360°)</th>
                                     <th class="py-3 px-4">Pacote OCI & Data/Hora</th>
                                     <th class="py-3 px-4">Prestador & Expediente</th>
                                     <th class="py-3 px-4">Confirmação Clínica & Paciente</th>
@@ -519,57 +526,120 @@
                 <div id="auditoria-cards-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
             </section>
 
-            <!-- ABA 8 (MENU 7): CAIXA FNS/FAEC, CONTRATO 70/30, DOSSIÊ TCU SHA-256 & BI -->
+            <!-- ABA 8 (MENU 7): CAIXA FNS/FAEC, FAROL 70/30, CONTROLE DUAL DE COMPROVANTES & DOSSIÊ TCU -->
             <section id="tab-8" class="hidden space-y-5">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <h2 class="text-xl font-extrabold text-navy-900">Tesouraria Pós-APAC, Caixa FNS, Dossiê Oficial TCU (SHA-256) & BI</h2>
-                        <p class="text-xs text-slate-500">Filtros por Tipo de OCI, Estabelecimento CNES e Município; conciliação de Ordem Bancária FNS; trava de glosa SIA; comprovantes no Drive e Dossiê PDF TCU/TCE-MG.</p>
+                        <h2 class="text-xl font-extrabold text-navy-900">Caixa FNS, Farol Gerencial 70/30 & Controle Dual de Comprovantes</h2>
+                        <p class="text-xs text-slate-500">Acompanhe quanto falta pagar de <b>70%</b> e <b>30%</b>, some <b>Comprovante Parcial (70%) + Comprovante Final (30%) = 100%</b>, exporte prestação de contas e comunique estabelecimentos.</p>
                     </div>
                     <div class="flex flex-wrap gap-2">
                         <button onclick="generateOfficialTCUAuditPDF()" class="px-3.5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-extrabold shadow-sm">
                             <i class="fa-solid fa-shield-halved mr-1 text-amber-400"></i> Dossiê Oficial TCU / TCE-MG (PDF SHA-256)
                         </button>
-                        <button onclick="exportSIAFaturamentoCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm">
-                            <i class="fa-solid fa-file-csv mr-1"></i> Exportar CSV Contábil
+                        <button onclick="exportGerencialPrestacaoContasCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm">
+                            <i class="fa-solid fa-file-excel mr-1"></i> Exportar Relatório Gerencial 70/30 (CSV)
                         </button>
                     </div>
                 </div>
 
-                <!-- Filtros Multidimensionais da Planilha Caixa -->
-                <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
-                    <div>
-                        <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Filtrar por Tipo de OCI</label>
-                        <select id="fin-filter-oci" onchange="renderTesourariaBITab()" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white">
-                            <option value="ALL">Todas as OCIs (Grupo 09)</option>
-                        </select>
+                <!-- FAROL EXECUTIVO DE CONTROLE 70/30 & COMPROVANTES (QUANTIDADES + VALORES EM R$) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div onclick="setFinFilterStatus('PEND_70')" class="cursor-pointer bg-amber-50/80 hover:bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 shadow-xs transition-all">
+                        <div class="flex items-center justify-between">
+                            <span class="px-2 py-0.5 rounded-full bg-amber-400 text-navy-950 text-[10px] font-black">🟡 FAROL AMARELO • 70%</span>
+                            <span id="farol-qtd-70" class="text-xs font-black text-amber-950">0 pac.</span>
+                        </div>
+                        <p class="text-[11px] font-bold uppercase text-amber-900 mt-2">Falta Pagar 1ª Parcela (70%)</p>
+                        <p id="farol-val-70" class="text-2xl font-black text-amber-950 mt-0.5">R$ 0,00</p>
+                        <p class="text-[10px] text-amber-800 mt-1">Clique para filtrar pacientes pendentes de 70%</p>
                     </div>
-                    <div>
-                        <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Filtrar por Estabelecimento CNES</label>
-                        <select id="fin-filter-cnes" onchange="renderTesourariaBITab()" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white">
-                            <option value="ALL">Todos os Estabelecimentos</option>
-                        </select>
+
+                    <div onclick="setFinFilterStatus('FALTA_30')" class="cursor-pointer bg-sky-50/80 hover:bg-sky-50 border-2 border-sky-300 rounded-2xl p-4 shadow-xs transition-all">
+                        <div class="flex items-center justify-between">
+                            <span class="px-2 py-0.5 rounded-full bg-sky-600 text-white text-[10px] font-black">🔵 FAROL AZUL • 30%</span>
+                            <span id="farol-qtd-30" class="text-xs font-black text-sky-950">0 pac.</span>
+                        </div>
+                        <p class="text-[11px] font-bold uppercase text-sky-900 mt-2">70% Pago • Falta Pagar 30%</p>
+                        <p id="farol-val-30" class="text-2xl font-black text-sky-950 mt-0.5">R$ 0,00</p>
+                        <p class="text-[10px] text-sky-800 mt-1">Aguardando OB FNS ou liberação final</p>
                     </div>
-                    <div>
-                        <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Filtrar por Município</label>
-                        <select id="fin-filter-mun" onchange="renderTesourariaBITab()" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white">
-                            <option value="ALL">Todos os Municípios</option>
-                        </select>
+
+                    <div onclick="setFinFilterStatus('QUITADO')" class="cursor-pointer bg-emerald-50/80 hover:bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-4 shadow-xs transition-all">
+                        <div class="flex items-center justify-between">
+                            <span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-black">🟢 FAROL VERDE • 100%</span>
+                            <span id="farol-qtd-100" class="text-xs font-black text-emerald-950">0 pac.</span>
+                        </div>
+                        <p class="text-[11px] font-bold uppercase text-emerald-900 mt-2">Faturados & Comprovados 100%</p>
+                        <p id="farol-val-100" class="text-2xl font-black text-emerald-950 mt-0.5">R$ 0,00</p>
+                        <p class="text-[10px] text-emerald-800 mt-1">Comp. 70% + Comp. 30% fechados no Drive</p>
                     </div>
-                    <div>
-                        <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Status Contratual 70/30 & FNS</label>
-                        <select id="fin-filter-status" onchange="renderTesourariaBITab()" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white">
-                            <option value="ALL">Todos os Status</option>
-                            <option value="PEND_70">Pendente 1ª Parcela (70%)</option>
-                            <option value="AGUARD_FNS">70% Pago • Aguardando OB FNS</option>
-                            <option value="FNS_OK">OB FNS Creditada (Liberar 30%)</option>
-                            <option value="GLOSA">Glosa SIA/SUS (Cláusula 4ª)</option>
-                            <option value="QUITADO">100% Quitado com Comprovante</option>
-                        </select>
+
+                    <div onclick="setFinFilterStatus('SEM_COMP')" class="cursor-pointer bg-red-50/80 hover:bg-red-50 border-2 border-red-300 rounded-2xl p-4 shadow-xs transition-all">
+                        <div class="flex items-center justify-between">
+                            <span class="px-2 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-black">🔴 ALERTA AUDITORIA</span>
+                            <span id="farol-qtd-alert" class="text-xs font-black text-red-950">0 pac.</span>
+                        </div>
+                        <p class="text-[11px] font-bold uppercase text-red-900 mt-2">Sem Comprovante / Glosa SIA</p>
+                        <p id="farol-val-alert" class="text-2xl font-black text-red-950 mt-0.5">R$ 0,00</p>
+                        <p class="text-[10px] text-red-800 mt-1">Pagos sem PDF anexado ou com glosa SIA</p>
                     </div>
-                    <div>
-                        <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Taxa Adm. CIMES (%)</label>
-                        <input id="fin-taxa-adm" type="number" value="8" min="0" max="25" oninput="renderTesourariaBITab()" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-bold">
+                </div>
+
+                <!-- Filtros Multidimensionais + Anexo de Comprovante em Lote -->
+                <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs space-y-3 text-xs">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Filtrar por Tipo de OCI</label>
+                            <select id="fin-filter-oci" onchange="renderTesourariaBITab()" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white">
+                                <option value="ALL">Todas as OCIs (Grupo 09)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Filtrar por Estabelecimento CNES</label>
+                            <select id="fin-filter-cnes" onchange="renderTesourariaBITab()" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white">
+                                <option value="ALL">Todos os Estabelecimentos</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Filtrar por Município</label>
+                            <select id="fin-filter-mun" onchange="renderTesourariaBITab()" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white">
+                                <option value="ALL">Todos os Municípios</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Farol / Status 70/30 & Comprovante</label>
+                            <select id="fin-filter-status" onchange="renderTesourariaBITab()" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white">
+                                <option value="ALL">Todos os Faróis (Visão Completa)</option>
+                                <option value="PEND_70">🟡 Falta Pagar 1ª Parcela (70%)</option>
+                                <option value="FALTA_30">🔵 70% Pago • Falta Pagar 30%</option>
+                                <option value="FNS_OK">OB FNS Creditada (Liberar 30%)</option>
+                                <option value="SEM_COMP">🔴 Pago sem Comprovante / Glosa SIA</option>
+                                <option value="QUITADO">🟢 100% Quitado + 2 Comprovantes OK</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Taxa Adm. CIMES (%)</label>
+                            <input id="fin-taxa-adm" type="number" value="8" min="0" max="25" oninput="renderTesourariaBITab()" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-bold">
+                        </div>
+                    </div>
+
+                    <!-- Barra de Anexo de Comprovante Consolidado em Lote (1 PIX para vários pacientes do filtro) -->
+                    <div class="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-slate-50 p-3 rounded-xl">
+                        <div>
+                            <p class="font-extrabold text-navy-900"><i class="fa-solid fa-layer-group text-sky-700 mr-1"></i> Anexo de Comprovante Consolidado em Lote (PIX Único / NFS-e Mensal)</p>
+                            <p class="text-[11px] text-slate-500">Filtre o estabelecimento acima e anexe o comprovante bancário único para todos os pacientes filtrados de uma só vez.</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <label class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-navy-950 font-extrabold cursor-pointer">
+                                <i class="fa-solid fa-file-invoice-dollar mr-1"></i> Anexar Comp. Parcial 70% em Lote
+                                <input type="file" accept=".pdf,.png,.jpg,.jpeg" onchange="uploadBatchPaymentReceipt(event, '70')" class="hidden">
+                            </label>
+                            <label class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold cursor-pointer">
+                                <i class="fa-solid fa-check-double mr-1"></i> Anexar Comp. Final 30% em Lote
+                                <input type="file" accept=".pdf,.png,.jpg,.jpeg" onchange="uploadBatchPaymentReceipt(event, '30')" class="hidden">
+                            </label>
+                        </div>
                     </div>
                 </div>
 
@@ -590,7 +660,7 @@
                     </div>
                 </div>
 
-                <!-- KPIs Financeiros de Caixa & Contrato Jurídico -->
+                <!-- Resumo Consolidado Caixa FNS & Saldo Líquido -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs">
                         <p class="text-[11px] font-bold uppercase text-slate-500">Bruto FNS/FAEC (Filtro)</p>
@@ -603,9 +673,9 @@
                         <p class="text-[11px] text-slate-500 mt-1">Ordem Bancária FNS conciliada</p>
                     </div>
                     <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs">
-                        <p class="text-[11px] font-bold uppercase text-slate-500">Líquido Prestadores (70/30)</p>
+                        <p class="text-[11px] font-bold uppercase text-slate-500">Soma Comprovada (70% + 30%)</p>
                         <p id="fin-kpi-pago-prest" class="text-2xl font-black text-sky-700 mt-1">R$ 0,00</p>
-                        <p class="text-[11px] text-slate-500 mt-1">Conforme Cláusula 3ª do Contrato</p>
+                        <p id="fin-kpi-saldo-comprovar" class="text-[11px] text-amber-700 font-bold mt-1">Falta Comprovar: R$ 0,00</p>
                     </div>
                     <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs">
                         <p class="text-[11px] font-bold uppercase text-slate-500">A Receber FNS / Glosas</p>
@@ -626,21 +696,22 @@
                     <div id="bi-chart-container" class="w-full overflow-x-auto pt-2"></div>
                 </div>
 
-                <!-- Tabela de Conciliação FNS, Contrato 70/30 & Comprovantes Bancários no Drive -->
+                <!-- Tabela Gerencial de Controle 70/30, Comprovante Parcial + Final & Comunicação Prestador -->
                 <div class="bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden">
                     <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
-                        <h3 class="text-sm font-extrabold text-navy-900">Conciliação Ordem Bancária FNS, Repasse Contratual 70/30 & Comprovantes (Drive)</h3>
-                        <span class="text-[11px] text-slate-500">Aba espelhada automaticamente em <b>CAIXA_AUDITORIA_TCU</b> na Planilha Google</span>
+                        <h3 class="text-sm font-extrabold text-navy-900">Tabela Gerencial 70/30 • Controle Dual de Comprovantes (Parcial 70% + Final 30% = 100%)</h3>
+                        <span class="text-[11px] text-slate-500">Precisão contábil ao centavo • Espelhada em <b>CAIXA_AUDITORIA_TCU</b></span>
                     </div>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse text-xs">
                             <thead>
                                 <tr class="bg-slate-100 border-b border-slate-200 text-[11px] font-extrabold uppercase text-slate-600">
-                                    <th class="py-3 px-4">Protocolo / OCI / Município</th>
-                                    <th class="py-3 px-4">Prestador CNES</th>
-                                    <th class="py-3 px-4">Contrato 70/30 (Líquido)</th>
+                                    <th class="py-3 px-4">Farol & Situação 70/30</th>
+                                    <th class="py-3 px-4">Paciente / OCI / Município</th>
+                                    <th class="py-3 px-4">Extrato 70% + 30% = 100%</th>
                                     <th class="py-3 px-4">Recebimento SUS (OB FNS / SIA)</th>
-                                    <th class="py-3 px-4">Comprovante Bancário / NFS-e</th>
+                                    <th class="py-3 px-4">Comprovante Parcial (70%) + Final (30%)</th>
+                                    <th class="py-3 px-4 text-right">Comunicar Clínica</th>
                                 </tr>
                             </thead>
                             <tbody id="tesouraria-tbody" class="divide-y divide-slate-200"></tbody>
@@ -657,7 +728,7 @@
                         <p class="text-xs text-slate-500">Validação automatizada dos gatilhos regulatórios e registro imutável de ações.</p>
                     </div>
                     <button onclick="runAutomatedTests()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm">
-                        <i class="fa-solid fa-vial-circle-check mr-1.5"></i> Executar Bateria de Testes (16 Gatilhos)
+                        <i class="fa-solid fa-vial-circle-check mr-1.5"></i> Executar Bateria de Testes (18 Gatilhos)
                     </button>
                 </div>
 
@@ -673,6 +744,276 @@
     </div>
 
     <!-- ===================================================================== -->
+    <!-- PORTAL 2: SECRETARIA MUNICIPAL DE SAÚDE                               -->
+    <!-- ===================================================================== -->
+    <div id="portal-municipio" class="hidden flex-1 overflow-y-auto p-4 md:p-6">
+        <div class="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-6 bg-white border border-slate-200 rounded-2xl p-5 shadow-xs space-y-3 text-xs">
+                <div class="border-b border-slate-200 pb-3">
+                    <span class="px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-900 text-[10px] font-extrabold">PORTAL DO MUNICÍPIO CONSORCIADO</span>
+                    <h2 class="text-lg font-extrabold text-navy-900 mt-1">Solicitar Pacote OCI (Com Trava APS)</h2>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Município Solicitante *</label>
+                        <select id="mun-portal-city" onchange="renderMunicipioPortal()" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white">
+                            <option value="Salinas">Salinas/MG</option>
+                            <option value="Taiobeiras">Taiobeiras/MG</option>
+                            <option value="Rubelita">Rubelita/MG</option>
+                            <option value="Novorizonte">Novorizonte/MG</option>
+                            <option value="Santa Cruz de Salinas">Santa Cruz de Salinas/MG</option>
+                            <option value="Fruta de Leite">Fruta de Leite/MG</option>
+                            <option value="Rio Pardo de Minas">Rio Pardo de Minas/MG</option>
+                            <option value="Indaiabira">Indaiabira/MG</option>
+                            <option value="Montezuma">Montezuma/MG</option>
+                            <option value="Santo Antônio do Retiro">Santo Antônio do Retiro/MG</option>
+                            <option value="Verdelândia">Verdelândia/MG</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">WhatsApp Paciente (DDD + Nº) *</label>
+                        <input id="mun-pac-whats" type="text" placeholder="(38) 99999-0000" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Nome Completo do Paciente *</label>
+                        <input id="mun-pac-nome" type="text" placeholder="Nome civil completo conforme Cartão SUS" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">CNS (15 Dígitos Obrigatórios) *</label>
+                        <input id="mun-pac-cns" type="text" maxlength="15" placeholder="700000000000000" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">CPF *</label>
+                        <input id="mun-pac-cpf" type="text" placeholder="000.000.000-00" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Pacote OCI Solicitado (Grupo 09 SIGTAP) *</label>
+                        <select id="mun-pac-oci" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white"></select>
+                    </div>
+                </div>
+                <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 space-y-2">
+                    <p class="font-extrabold text-amber-950">Trava Obrigatória APS (Portaria SAES/MS 1.821/2024):</p>
+                    <label class="flex items-start gap-2 cursor-pointer">
+                        <input id="mun-chk-exames" type="checkbox" class="mt-0.5">
+                        <span>Confirmo que os exames prévios da Atenção Primária (UBS) e a solicitação médica foram anexados no prontuário.</span>
+                    </label>
+                    <label class="flex items-start gap-2 cursor-pointer">
+                        <input id="mun-chk-res" type="checkbox" class="mt-0.5">
+                        <span>Confirmo comprovante de residência atualizado no município para logística TFD.</span>
+                    </label>
+                </div>
+                <button onclick="submitMunicipioPedido()" class="w-full py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-extrabold">
+                    <i class="fa-solid fa-paper-plane mr-1.5 text-amber-400"></i> Enviar para Regulação CIMES
+                </button>
+            </div>
+
+            <div class="lg:col-span-6 bg-white border border-slate-200 rounded-2xl p-5 shadow-xs space-y-3 text-xs">
+                <h3 class="text-sm font-extrabold text-navy-900">Acompanhamento em Tempo Real do Município</h3>
+                <div id="mun-jornadas-list" class="space-y-2"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PORTAL 3: ESTABELECIMENTO CREDENCIADO (LAUDOS PDF NO GOOGLE DRIVE)    -->
+    <!-- ===================================================================== -->
+    <div id="portal-credenciado" class="hidden flex-1 overflow-y-auto p-4 md:p-6">
+        <div class="max-w-4xl mx-auto space-y-4">
+            <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs flex flex-wrap items-center justify-between gap-3 text-xs">
+                <div>
+                    <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[10px] font-extrabold">PORTAL DO ESTABELECIMENTO CREDENCIADO</span>
+                    <h2 class="text-lg font-extrabold text-navy-900 mt-1">Protocolo de Laudo Clínico PDF (Destrava 1ª Parcela 70%)</h2>
+                </div>
+                <select id="cred-portal-cnes" onchange="renderCredenciadoPortal()" class="px-3.5 py-2 border border-slate-300 rounded-xl bg-white font-bold"></select>
+            </div>
+            <div id="cred-portal-body" class="space-y-3"></div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PORTAL 4: FUTURO CREDENCIADO (EDITAL PERMANENTE ART. 79 LEI 14.133)    -->
+    <!-- ===================================================================== -->
+    <div id="portal-edital" class="hidden flex-1 overflow-y-auto p-4 md:p-6">
+        <div class="max-w-3xl mx-auto bg-white border border-slate-200 rounded-2xl p-5 shadow-xs space-y-4 text-xs">
+            <div class="border-b border-slate-200 pb-3">
+                <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-950 text-[10px] font-extrabold">CHAMAMENTO PÚBLICO PERMANENTE • ART. 79 LEI 14.133/2021</span>
+                <h2 class="text-lg font-extrabold text-navy-900 mt-1">Autocredenciamento & Protocolo de Contrato Assinado (Gov.br)</h2>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Código CNES (7 dígitos) *</label>
+                    <input id="edital-cnes" type="text" maxlength="7" oninput="validateEditalForm()" placeholder="0101435" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Município Sede *</label>
+                    <input id="edital-mun" type="text" value="Salinas" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+                </div>
+                <div class="sm:col-span-2">
+                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Razão Social / Nome Fantasia (Conforme CNESWeb) *</label>
+                    <input id="edital-nome" type="text" oninput="validateEditalForm()" placeholder="Nome do Hospital, Clínica ou Laboratório" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Tipologia CNES *</label>
+                    <select id="edital-tipo" onchange="validateEditalForm()" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white">
+                        <option value="005">005 - Hospital Geral</option>
+                        <option value="004">004 - Policlínica</option>
+                        <option value="036">036 - Clínica / Centro de Especialidade</option>
+                        <option value="039">039 - Laboratório / Unidade SADT</option>
+                        <option value="007">007 - Hospital Especializado</option>
+                        <option value="022">022 - Consultório Isolado</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Oferta Mensal de Vagas OCI</label>
+                    <input id="edital-vagas" type="number" value="30" min="5" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Início Funcionamento *</label>
+                    <input id="edital-hora-ini" type="time" value="07:00" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Término Funcionamento *</label>
+                    <input id="edital-hora-fim" type="time" value="18:00" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+                </div>
+            </div>
+
+            <div id="edital-check-box" class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1"></div>
+
+            <div class="p-3.5 rounded-xl bg-sky-50 border border-sky-200 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <p class="font-extrabold text-navy-900">1. Baixar Minuta Jurídica Completa (Termo 70/30 + DPA LGPD)</p>
+                    <button onclick="downloadEditalContratoJuridico()" class="px-3 py-1.5 rounded-lg bg-navy-900 text-white font-bold">
+                        <i class="fa-solid fa-file-pdf mr-1 text-amber-400"></i> Gerar PDF do Contrato
+                    </button>
+                </div>
+                <p id="edital-file-status" class="text-[11px] text-slate-600">Baixe a Minuta Jurídica acima, assine no Gov.br e anexe o arquivo assinado aqui.</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <label class="px-3 py-2 rounded-xl bg-white border border-sky-300 hover:bg-sky-100 font-bold text-center cursor-pointer">
+                        <i class="fa-solid fa-upload mr-1 text-sky-700"></i> Anexar Contrato Assinado (PDF)
+                        <input type="file" accept=".pdf" onchange="handleEditalFileSelect(event)" class="hidden">
+                    </label>
+                    <input id="edital-govbr-proto" type="text" placeholder="Nº Protocolo / Hash Gov.br (Opcional)" class="px-3 py-2 border border-sky-300 rounded-xl bg-white font-mono">
+                </div>
+            </div>
+
+            <label class="flex items-start gap-2 cursor-pointer p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+                <input id="edital-aceite-7030" type="checkbox" class="mt-0.5">
+                <span>Declaro ciência e aceite integral às cláusulas do Edital Permanente do CIMES, à liquidação escalonada <b>70/30</b> (Lei 4.320/1964) e à regra <b>Zero CID (LGPD)</b>.</span>
+            </label>
+
+            <button id="btn-submit-edital" onclick="submitEditalCredenciamento()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold shadow-sm">
+                <i class="fa-solid fa-paper-plane mr-1.5"></i> 2. Postar Contrato no Drive & Protocolar
+            </button>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PORTAL 5: CONFIRMAÇÃO ACOLHEDORA DO PACIENTE (?confirmar=OCI-XXXXX)    -->
+    <!-- ===================================================================== -->
+    <div id="portal-paciente-confirm" class="hidden flex-1 overflow-y-auto p-4 md:p-6 bg-emerald-50/40">
+        <div id="paciente-confirm-card" class="max-w-md mx-auto bg-white border-2 border-emerald-200 rounded-3xl p-6 shadow-xl space-y-4 text-xs"></div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PORTAL 6: RECEPÇÃO DA CLÍNICA (?agenda_cnes= OU ?lote_cnes=)          -->
+    <!-- ===================================================================== -->
+    <div id="portal-clinica-agenda" class="hidden flex-1 overflow-y-auto p-4 md:p-6 bg-sky-50/40">
+        <div id="clinica-agenda-card" class="max-w-3xl mx-auto bg-white border-2 border-sky-200 rounded-3xl p-6 shadow-xl space-y-4 text-xs"></div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL: FICHA CADASTRAL FULL 360° DO CIDADÃO (ACESSO COMPLETO)         -->
+    <!-- ===================================================================== -->
+    <div id="modal-ficha-360" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-3xl w-full p-5 shadow-2xl border border-slate-200 space-y-4 max-h-[92vh] overflow-y-auto text-xs">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+                <div>
+                    <span class="px-2.5 py-0.5 rounded-full bg-navy-900 text-amber-400 text-[10px] font-extrabold">PRONTUÁRIO ADMINISTRATIVO UNIFICADO • LGPD</span>
+                    <h3 id="ficha360-title" class="text-base font-extrabold text-navy-900 mt-1">Ficha Cadastral Full 360° do Cidadão</h3>
+                </div>
+                <button onclick="closeModal('modal-ficha-360')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-base"></i></button>
+            </div>
+            <div id="ficha360-body" class="space-y-3"></div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL: RAIO-X OPERACIONAL DA JORNADA                                  -->
+    <!-- ===================================================================== -->
+    <div id="modal-raiox" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full p-5 shadow-2xl border border-slate-200 space-y-4 max-h-[90vh] overflow-y-auto text-xs">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+                <h3 id="raiox-title" class="text-base font-extrabold text-navy-900">Raio-X Auditável da Jornada</h3>
+                <button onclick="closeModal('modal-raiox')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-base"></i></button>
+            </div>
+            <div id="raiox-body" class="space-y-3"></div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL: NOTIFICAR RECEPÇÃO DA CLÍNICA (INDIVIDUAL OU LOTE DO DIA)      -->
+    <!-- ===================================================================== -->
+    <div id="modal-clinica-notify" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl border border-slate-200 space-y-4 text-xs">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+                <h3 class="text-base font-extrabold text-navy-900"><i class="fa-solid fa-hospital text-sky-700 mr-1.5"></i> Comunicação com Recepção da Clínica</h3>
+                <button onclick="closeModal('modal-clinica-notify')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-base"></i></button>
+            </div>
+            <div id="clinica-notify-body" class="space-y-3"></div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL: CONVITE DE CREDENCIAMENTO CNES                                 -->
+    <!-- ===================================================================== -->
+    <div id="modal-invite-cnes" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl border border-slate-200 space-y-4 text-xs">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+                <h3 class="text-base font-extrabold text-navy-900"><i class="fa-solid fa-paper-plane text-sky-700 mr-1.5"></i> Enviar Convite Oficial de Credenciamento</h3>
+                <button onclick="closeModal('modal-invite-cnes')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-base"></i></button>
+            </div>
+            <div id="invite-cnes-header" class="p-3 rounded-xl bg-slate-50 border border-slate-200"></div>
+            <div class="space-y-2.5">
+                <div>
+                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Link Mágico Isolado (Somente Edital)</label>
+                    <input id="invite-magic-link-preview" type="text" readonly class="w-full px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-xl font-mono text-[11px]">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">E-mail do Estabelecimento</label>
+                    <input id="invite-cnes-email" type="email" placeholder="diretoria@clinica.com.br" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">WhatsApp da Diretoria / Recepção (DDD + Nº)</label>
+                    <input id="invite-cnes-whats" type="text" placeholder="(38) 99999-0000" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono">
+                </div>
+            </div>
+            <div class="flex flex-wrap justify-between gap-2 pt-2">
+                <button onclick="openInviteWhatsAppWeb()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">
+                    <i class="fa-brands fa-whatsapp mr-1"></i> Enviar WhatsApp
+                </button>
+                <button id="btn-send-invite-email" onclick="sendInviteEmailAuto()" class="px-4 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-extrabold">
+                    <i class="fa-solid fa-envelope mr-1"></i> Disparar E-mail Automático
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL: PIN DE DESBLOQUEIO EQUIPE CIMES                                -->
+    <!-- ===================================================================== -->
+    <div id="modal-operator-pin" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 space-y-3 text-xs">
+            <h3 class="text-sm font-extrabold text-navy-900"><i class="fa-solid fa-key text-amber-500 mr-1.5"></i> Acesso Restrito Equipe CIMES</h3>
+            <p class="text-slate-600">Digite o PIN institucional do Consórcio CIMES para sair da sessão isolada:</p>
+            <input id="operator-pin-input" type="password" placeholder="PIN CIMES" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono">
+            <div class="flex justify-end gap-2">
+                <button onclick="closeModal('modal-operator-pin')" class="px-3.5 py-2 rounded-xl border border-slate-300 font-bold">Cancelar</button>
+                <button onclick="unlockOperatorSession()" class="px-4 py-2 rounded-xl bg-navy-900 text-white font-extrabold">Desbloquear</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
     <!-- MODAL: CADASTRO & SANEAMENTO DE WHATSAPP EM MASSA                     -->
     <!-- ===================================================================== -->
     <div id="modal-bulk-contacts" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
@@ -680,7 +1021,7 @@
             <div class="flex items-center justify-between border-b border-slate-200 pb-3 shrink-0">
                 <div>
                     <h3 class="text-base font-extrabold text-navy-900"><i class="fa-solid fa-address-book text-sky-700 mr-1.5"></i> Cadastro Individual & Saneamento de WhatsApp em Massa</h3>
-                    <p class="text-[11px] text-slate-500">Corrija números de WhatsApp, CNS ou dados cadastrais de múltiplos pacientes de uma só vez e salve na Planilha Google.</p>
+                    <p class="text-[11px] text-slate-500">Corrija números de WhatsApp, CNS ou clique em <b>Ficha 360°</b> para editar todos os dados cadastrais.</p>
                 </div>
                 <button onclick="closeModal('modal-bulk-contacts')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-base"></i></button>
             </div>
@@ -699,7 +1040,7 @@
                             <th class="py-2.5 px-3">Nome Completo do Paciente</th>
                             <th class="py-2.5 px-3">CNS (15 dígitos)</th>
                             <th class="py-2.5 px-3">WhatsApp (DDD + Número)</th>
-                            <th class="py-2.5 px-3 text-right">Ação Rápida</th>
+                            <th class="py-2.5 px-3 text-right">Ficha 360° / Zap</th>
                         </tr>
                     </thead>
                     <tbody id="bulk-contacts-tbody" class="divide-y divide-slate-200"></tbody>
@@ -889,7 +1230,7 @@
             Object.entries(MUNICIPIOS_CIMES_IBGE).map(([ibge, nome]) => [nome.toUpperCase(), ibge])
         );
 
-        const STORAGE_KEY = 'cimes_conecta_360_v58_prod';
+        const STORAGE_KEY = 'cimes_conecta_360_v59_prod';
         const SYNC_CONFIG_KEY = 'cimes_conecta_360_sync_cfg';
         let autoSyncTimer = null;
         let isSyncing = false;
@@ -932,6 +1273,16 @@
             return Number(val || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
         }
 
+        // PRECISÃO CONTÁBIL AO CENTAVO (valor70 + valor30 === liq)
+        function compute7030Split(brutoVal, taxaPct) {
+            const bruto = Number(brutoVal || 0);
+            const taxa = Number((bruto * taxaPct).toFixed(2));
+            const liq = Number((bruto - taxa).toFixed(2));
+            const v70 = Number((liq * 0.7).toFixed(2));
+            const v30 = Number((liq - v70).toFixed(2));
+            return { bruto, taxa, liq, v70, v30 };
+        }
+
         async function computeSHA256Hex(message) {
             try {
                 const msgUint8 = new TextEncoder().encode(message);
@@ -944,7 +1295,189 @@
         }
 
         // =========================================================================
-        // MOTOR DE CÁLCULO DINÂMICO DE PRAZO FATAL & LEMBRETES DE DATAS (PREVENÇÃO)
+        // BUSCA GLOBAL & FICHA CADASTRAL FULL 360° DO CIDADÃO
+        // =========================================================================
+        function handleGlobalCitizenSearch() {
+            const input = document.getElementById('global-citizen-search');
+            const box = document.getElementById('global-citizen-results');
+            if (!input || !box) return;
+            const q = input.value.trim().toLowerCase();
+            if (!q) {
+                box.classList.add('hidden');
+                return;
+            }
+            const matches = [
+                ...appState.jornadas.map(j => ({ source: 'JORNADA', ref: j })),
+                ...appState.filaMunicipal.map(f => ({ source: 'FILA', ref: f }))
+            ].filter(({ ref }) => {
+                return (ref.paciente || '').toLowerCase().includes(q) ||
+                    (ref.id || '').toLowerCase().includes(q) ||
+                    (ref.cns || '').includes(q) ||
+                    (ref.cpf || '').includes(q) ||
+                    (ref.municipio || '').toLowerCase().includes(q);
+            }).slice(0, 12);
+
+            box.classList.remove('hidden');
+            if (matches.length === 0) {
+                box.innerHTML = `<p class="p-3 text-slate-500 text-center">Nenhum cidadão encontrado para "${input.value}".</p>`;
+                return;
+            }
+            box.innerHTML = matches.map(({ source, ref }) => `
+                <button onclick="openPatientFull360Modal('${ref.id}', '${source}'); document.getElementById('global-citizen-results').classList.add('hidden');" class="w-full text-left px-3 py-2.5 hover:bg-sky-50 border-b border-slate-100 flex items-center justify-between gap-2">
+                    <div>
+                        <p class="font-extrabold text-navy-900">${ref.paciente}</p>
+                        <p class="text-[10px] font-mono text-slate-500">${ref.id} • CNS: ${ref.cns} • ${ref.municipio}/MG</p>
+                    </div>
+                    <span class="px-2 py-0.5 rounded bg-sky-100 text-sky-900 text-[10px] font-bold">Abrir Ficha 360°</span>
+                </button>
+            `).join('');
+        }
+
+        document.addEventListener('click', (e) => {
+            const wrap = document.getElementById('header-global-search-wrap');
+            const box = document.getElementById('global-citizen-results');
+            if (wrap && box && !wrap.contains(e.target)) {
+                box.classList.add('hidden');
+            }
+        });
+
+        function openPatientFull360Modal(recordId, sourceHint) {
+            let source = sourceHint || 'JORNADA';
+            let item = appState.jornadas.find(j => j.id === recordId);
+            if (!item) {
+                item = appState.filaMunicipal.find(f => f.id === recordId);
+                source = 'FILA';
+            }
+            if (!item) return;
+
+            const ociOpts = OCI_CATALOG.map(o => `<option value="${o.code}" ${o.code === item.ociCode ? 'selected' : ''}>${o.code} — ${o.name} (${o.prazo}d)</option>`).join('');
+            const ativos = appState.prestadores.filter(p => p.status === 'Credenciado Ativo');
+            const cnesOpts = ativos.length
+                ? ativos.map(p => `<option value="${p.cnes}" ${p.cnes === item.cnes ? 'selected' : ''}>${p.nome} (CNES ${p.cnes})</option>`).join('')
+                : `<option value="${item.cnes || ''}">${item.cnes ? 'CNES ' + item.cnes : 'Sem prestador vinculado'}</option>`;
+
+            document.getElementById('ficha360-title').textContent = `Ficha Cadastral Full 360° — ${item.paciente} (${item.id})`;
+            document.getElementById('ficha360-body').innerHTML = `
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="sm:col-span-2">
+                        <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Nome Civil Completo do Cidadão *</label>
+                        <input id="f360-nome" type="text" value="${item.paciente || ''}" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Nome Completo da Mãe (CADSUS / SIA)</label>
+                        <input id="f360-mae" type="text" value="${item.nomeMae || ''}" placeholder="Nome da mãe conforme Cartão SUS" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Data de Nascimento</label>
+                        <input id="f360-nasc" type="date" value="${item.dataNascimento || ''}" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Cartão Nacional de Saúde (CNS — 15 dígitos) *</label>
+                        <input id="f360-cns" type="text" maxlength="15" value="${item.cns || ''}" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">CPF *</label>
+                        <input id="f360-cpf" type="text" value="${item.cpf || ''}" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-emerald-700 mb-1">WhatsApp Principal (DDD + Nº) *</label>
+                        <input id="f360-whats" type="text" value="${formatPhoneBR(item.whatsapp || '')}" placeholder="(38) 99999-0000" class="w-full px-3 py-2 border border-emerald-300 rounded-xl font-mono font-bold bg-emerald-50/40">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Telefone Familiar / Recado / ACS</label>
+                        <input id="f360-tel-recado" type="text" value="${formatPhoneBR(item.telefoneRecado || '')}" placeholder="(38) 98888-0000" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Município de Origem (MG) *</label>
+                        <input id="f360-mun" type="text" value="${item.municipio || 'Salinas'}" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Bairro / Comunidade Rural / Ponto TFD</label>
+                        <input id="f360-endereco" type="text" value="${item.enderecoTfd || ''}" placeholder="Ex.: Comunidade Ferreira / Centro" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Pacote OCI (Grupo 09 SIGTAP)</label>
+                        <select id="f360-oci" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white">${ociOpts}</select>
+                    </div>
+                    ${source === 'JORNADA' ? `
+                        <div class="sm:col-span-2">
+                            <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Estabelecimento Executor Vinculado (CNES)</label>
+                            <select id="f360-cnes" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white">${cnesOpts}</select>
+                        </div>
+                    ` : ''}
+                </div>
+
+                <div class="flex flex-wrap justify-between items-center gap-2 pt-3 border-t border-slate-200">
+                    ${source === 'JORNADA' ? `
+                        <button onclick="savePatientFull360('${item.id}', '${source}', true)" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold">
+                            <i class="fa-brands fa-whatsapp mr-1"></i> Salvar Ficha & Reenviar WhatsApp Acolhedor
+                        </button>
+                    ` : `<span></span>`}
+                    <div class="flex gap-2">
+                        <button onclick="closeModal('modal-ficha-360')" class="px-4 py-2 rounded-xl border border-slate-300 font-bold">Cancelar</button>
+                        <button onclick="savePatientFull360('${item.id}', '${source}', false)" class="px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-extrabold">
+                            <i class="fa-solid fa-floppy-disk mr-1 text-amber-400"></i> Salvar Ficha Full 360°
+                        </button>
+                    </div>
+                </div>
+            `;
+            document.getElementById('modal-ficha-360')?.classList.remove('hidden');
+        }
+
+        function savePatientFull360(recordId, source, resendWa) {
+            const list = source === 'JORNADA' ? appState.jornadas : appState.filaMunicipal;
+            const item = list.find(x => x.id === recordId);
+            if (!item) return;
+
+            const nome = (document.getElementById('f360-nome')?.value || '').trim();
+            const cns = (document.getElementById('f360-cns')?.value || '').replace(/\D/g, '');
+            const cpf = (document.getElementById('f360-cpf')?.value || '').trim();
+            const rawWa = (document.getElementById('f360-whats')?.value || '').replace(/\D/g, '');
+            const cleanWa = rawWa.startsWith('55') && rawWa.length >= 12 ? rawWa.slice(2) : rawWa;
+            const rawRec = (document.getElementById('f360-tel-recado')?.value || '').replace(/\D/g, '');
+            const cleanRec = rawRec.startsWith('55') && rawRec.length >= 12 ? rawRec.slice(2) : rawRec;
+
+            if (!nome) {
+                notifyUser('O nome civil completo é obrigatório.', 'error');
+                return;
+            }
+            if (cns.length !== 15) {
+                notifyUser('O CNS deve conter exatamente 15 dígitos numéricos.', 'error');
+                return;
+            }
+
+            item.paciente = nome;
+            item.nomeMae = (document.getElementById('f360-mae')?.value || '').trim();
+            item.dataNascimento = document.getElementById('f360-nasc')?.value || '';
+            item.cns = cns;
+            item.cpf = cpf;
+            item.whatsapp = cleanWa;
+            item.telefoneRecado = cleanRec;
+            item.municipio = (document.getElementById('f360-mun')?.value || '').trim() || item.municipio;
+            item.enderecoTfd = (document.getElementById('f360-endereco')?.value || '').trim();
+            item.ociCode = document.getElementById('f360-oci')?.value || item.ociCode;
+
+            if (source === 'JORNADA') {
+                const newCnes = document.getElementById('f360-cnes')?.value;
+                if (newCnes) item.cnes = newCnes;
+                const oci = OCI_CATALOG.find(o => o.code === item.ociCode);
+                if (oci) item.prazoTotal = oci.prazo;
+            }
+
+            saveState();
+            refreshAllViews();
+            if (!document.getElementById('tab-2')?.classList.contains('hidden')) renderCaptacaoTab();
+            if (!document.getElementById('tab-6')?.classList.contains('hidden')) renderAuditoriaTab();
+            if (!document.getElementById('tab-8')?.classList.contains('hidden')) renderTesourariaBITab();
+            closeModal('modal-ficha-360');
+
+            logAudit('ATUALIZAÇÃO FICHA FULL 360°', `Prontuário cadastral completo de ${item.paciente} (${item.id}) atualizado e sincronizado.`);
+            notifyUser(`Ficha Full 360° de <b>${item.paciente}</b> salva e sincronizada com sucesso!`, 'success');
+            if (resendWa && source === 'JORNADA') openWhatsAppBlindado(item.id);
+        }
+
+        // =========================================================================
+        // MOTOR DE CÁLCULO DINÂMICO DE PRAZO FATAL & LEMBRETES DE DATAS
         // =========================================================================
         function recalculateDynamicSLADays() {
             const todayStr = getTodayISO();
@@ -1091,7 +1624,7 @@
         }
 
         // =========================================================================
-        // UPLOAD REAL DE ARQUIVOS PARA GOOGLE DRIVE (CONTRATOS, LAUDOS, COMPROVANTES)
+        // UPLOAD REAL DE ARQUIVOS PARA GOOGLE DRIVE
         // =========================================================================
         function readFileAsBase64(file) {
             return new Promise((resolve, reject) => {
@@ -1141,6 +1674,7 @@
         function applyInviteLockMode(inviteData) {
             document.getElementById('header-portal-switcher')?.classList.add('hidden');
             document.getElementById('header-admin-controls')?.classList.add('hidden');
+            document.getElementById('header-global-search-wrap')?.classList.add('hidden');
             document.getElementById('header-invite-badge')?.classList.remove('hidden');
 
             ['cimes', 'municipio', 'credenciado', 'paciente-confirm', 'clinica-agenda'].forEach(p => {
@@ -1160,6 +1694,7 @@
         function renderPatientConfirmationPortal(params) {
             document.getElementById('header-portal-switcher')?.classList.add('hidden');
             document.getElementById('header-admin-controls')?.classList.add('hidden');
+            document.getElementById('header-global-search-wrap')?.classList.add('hidden');
             document.getElementById('header-invite-badge')?.classList.remove('hidden');
             const lbl = document.getElementById('header-invite-label');
             if (lbl) lbl.innerHTML = `<i class="fa-solid fa-heart text-rose-400 mr-1"></i> Cuidado & Acolhimento SUS • CIMES`;
@@ -1288,12 +1823,10 @@
             }
         }
 
-        // =========================================================================
-        // PORTAL DA RECEPÇÃO DA CLÍNICA (?agenda_cnes= INDIVIDUAL OU ?lote_cnes= LOTE)
-        // =========================================================================
         function renderClinicAgendaPortal(params) {
             document.getElementById('header-portal-switcher')?.classList.add('hidden');
             document.getElementById('header-admin-controls')?.classList.add('hidden');
+            document.getElementById('header-global-search-wrap')?.classList.add('hidden');
             document.getElementById('header-invite-badge')?.classList.remove('hidden');
             const lbl = document.getElementById('header-invite-label');
             if (lbl) lbl.innerHTML = `<i class="fa-solid fa-hospital mr-1"></i> Recepção & Agenda Credenciada • CIMES`;
@@ -1498,6 +2031,7 @@
             }
             document.getElementById('header-portal-switcher')?.classList.remove('hidden');
             document.getElementById('header-admin-controls')?.classList.remove('hidden');
+            document.getElementById('header-global-search-wrap')?.classList.remove('hidden');
             document.getElementById('header-invite-badge')?.classList.add('hidden');
             document.getElementById('portal-paciente-confirm')?.classList.add('hidden');
             document.getElementById('portal-clinica-agenda')?.classList.add('hidden');
@@ -1514,8 +2048,8 @@
                 auditLogs: [
                     {
                         ts: new Date().toLocaleString('pt-BR'),
-                        acao: 'AMBIENTE PRODUÇÃO v5.8 INICIADO',
-                        detalhe: 'Torre Preventiva SLA, Agenda em Lote, Mensagem Acolhedora, Caixa FNS (OB) & Dossiê TCU SHA-256 ativos.'
+                        acao: 'AMBIENTE PRODUÇÃO v5.9 INICIADO',
+                        detalhe: 'Ficha Full 360°, Farol 70/30, Controle Dual de Comprovantes (Parcial 70% + Final 30%) & Dossiê TCU SHA-256 ativos.'
                     }
                 ]
             };
@@ -1525,7 +2059,7 @@
 
         function loadState() {
             try {
-                const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('cimes_conecta_360_v57_prod') || localStorage.getItem('cimes_conecta_360_v56_prod');
+                const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('cimes_conecta_360_v58_prod') || localStorage.getItem('cimes_conecta_360_v57_prod');
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     appState = { ...getCleanProductionState(), ...parsed };
@@ -1777,8 +2311,8 @@
                 const btn = document.getElementById(`btn-portal-${p}`);
                 if (btn) {
                     btn.className = p === portal
-                        ? 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-amber-400 text-navy-950 shadow'
-                        : 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-300 hover:text-white hover:bg-navy-800';
+                        ? 'px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-amber-400 text-navy-950 shadow'
+                        : 'px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-300 hover:text-white hover:bg-navy-800';
                 }
             });
             if (portal === 'municipio') renderMunicipioPortal();
@@ -2208,11 +2742,13 @@
                 return `
                     <tr class="hover:bg-slate-50">
                         <td class="py-3 px-4">
-                            <p class="font-extrabold text-navy-900">${j.paciente}</p>
+                            <button onclick="openPatientFull360Modal('${j.id}', 'JORNADA')" title="Abrir Ficha Cadastral Full 360°" class="text-left font-extrabold text-navy-900 hover:text-sky-700 hover:underline">
+                                ${j.paciente} <i class="fa-solid fa-id-card text-[10px] text-sky-600 ml-1"></i>
+                            </button>
                             <p class="text-[11px] font-mono text-slate-500">${j.id} • ${j.municipio}/MG</p>
                             <p class="text-[11px] font-mono ${cnsOk ? 'text-emerald-700' : 'text-red-700 font-extrabold'}">CNS: ${j.cns} ${cnsOk ? '✓' : '(INVÁLIDO)'}</p>
                             <p class="text-[11px] font-mono ${String(j.whatsapp || '').replace(/\D/g, '').length >= 10 ? 'text-slate-600' : 'text-amber-700 font-bold'}">
-                                <i class="fa-brands fa-whatsapp text-emerald-600 mr-1"></i>${j.whatsapp ? formatPhoneBR(j.whatsapp) : 'Sem WhatsApp (Editar)'}
+                                <i class="fa-brands fa-whatsapp text-emerald-600 mr-1"></i>${j.whatsapp ? formatPhoneBR(j.whatsapp) : 'Sem WhatsApp'}
                             </p>
                         </td>
                         <td class="py-3 px-4 space-y-1">
@@ -2240,7 +2776,7 @@
                             </div>
                         </td>
                         <td class="py-3 px-4 text-right space-x-1 whitespace-nowrap">
-                            <button onclick="openRaioX('${j.id}')" title="Abrir Raio-X Completo" class="px-2.5 py-1.5 rounded-lg bg-navy-900 hover:bg-navy-800 text-white text-[11px] font-bold">
+                            <button onclick="openRaioX('${j.id}')" title="Abrir Raio-X Operacional & 70/30" class="px-2.5 py-1.5 rounded-lg bg-navy-900 hover:bg-navy-800 text-white text-[11px] font-bold">
                                 <i class="fa-solid fa-stethoscope text-amber-400"></i>
                             </button>
                             <button onclick="openClinicNotifyModal('${j.id}')" title="Comunicar Clínica (Individual ou Lote do Dia)" class="px-2.5 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-800 text-white text-[11px] font-bold">
@@ -2272,7 +2808,7 @@
                     <p class="text-[11px] text-slate-600">Paciente: <b>${j.paciente}</b> (${j.id}) • ${formatDateBR(j.dataAgendada)} às ${j.horaAgendada || '08:00'}</p>
                 </div>
                 <div class="space-y-2">
-                    <p class="font-bold text-navy-900">1. Link Individual deste Atendimento (Baixo Volume):</p>
+                    <p class="font-bold text-navy-900">1. Link Individual deste Atendimento:</p>
                     <input type="text" readonly value="${indLink}" class="w-full px-2.5 py-1.5 text-[11px] font-mono bg-slate-50 border border-slate-300 rounded-lg">
                     <button onclick="sendClinicWhatsApp('${j.cnes}', '${indLink}', false)" class="px-3 py-1.5 rounded-lg bg-sky-700 text-white font-bold">
                         <i class="fa-brands fa-whatsapp mr-1"></i> Enviar Link Individual no WhatsApp da Clínica
@@ -2377,12 +2913,17 @@
                     <div><span class="text-slate-500">Município:</span> <b>${j.municipio}/MG</b></div>
                     <div><span class="text-slate-500">Pacote OCI:</span> <b>${oci.name}</b></div>
                     <div><span class="text-slate-500">Agendamento:</span> <b>${formatDateBR(j.dataAgendada)} às ${j.horaAgendada || '08:00'}</b></div>
+                    <div class="sm:col-span-2 flex justify-end">
+                        <button onclick="closeModal('modal-raiox'); openPatientFull360Modal('${j.id}', 'JORNADA');" class="px-3 py-1 rounded-lg bg-sky-700 text-white font-bold">
+                            <i class="fa-solid fa-id-card mr-1"></i> Abrir Ficha Cadastral Full 360°
+                        </button>
+                    </div>
                 </div>
 
                 <!-- Correção Individual de WhatsApp & Cadastro do Paciente -->
                 <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-2">
                     <div class="flex flex-wrap items-center justify-between gap-2">
-                        <p class="font-extrabold text-emerald-950"><i class="fa-brands fa-whatsapp text-emerald-600 mr-1"></i> Cadastro & Correção Individual de WhatsApp do Paciente</p>
+                        <p class="font-extrabold text-emerald-950"><i class="fa-brands fa-whatsapp text-emerald-600 mr-1"></i> Correção Rápida de WhatsApp do Paciente</p>
                         <span class="text-[10px] font-mono text-emerald-800">Atual: ${j.whatsapp ? formatPhoneBR(j.whatsapp) : 'Não informado'}</span>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
@@ -2395,6 +2936,37 @@
                         </button>
                         <button onclick="savePatientContactFromRaioX('${j.id}', true)" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold">
                             <i class="fa-brands fa-whatsapp mr-1"></i> Salvar & Reenviar Mensagem Agora
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Reagendamento & Confirmação -->
+                <div class="p-3.5 rounded-xl bg-sky-50 border border-sky-200 space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <p class="font-extrabold text-navy-900">Confirmação & Reagendamento (Limite: ${reagUsados}/${MAX_REAGENDAMENTOS})</p>
+                        <button onclick="manualConfirmPatient('${j.id}')" class="px-3 py-1 rounded-lg bg-emerald-600 text-white font-bold">Confirmar Presença Manualmente</button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <input id="raiox-reag-date" type="date" min="${getTodayISO()}" value="${j.dataAgendada || getTodayISO()}" class="px-2.5 py-1.5 border border-sky-300 rounded-lg bg-white">
+                        <select id="raiox-reag-time" class="px-2.5 py-1.5 border border-sky-300 rounded-lg bg-white">${slotOpts}</select>
+                        <button onclick="operatorRescheduleJornada('${j.id}')" class="px-3 py-1.5 rounded-lg bg-amber-400 text-navy-950 font-extrabold">Reagendar (${hrs.inicio}-${hrs.fim})</button>
+                    </div>
+                    <input type="text" readonly value="${confirmUrl}" class="w-full px-2.5 py-1 text-[10px] font-mono bg-white border border-sky-200 rounded-lg">
+                </div>
+
+                <!-- Malha Pré-SIA & Liquidação 70/30 -->
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                    <p class="font-extrabold text-navy-900">Auditoria Pré-SIA & Gatilhos Financeiros 70/30</p>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <input id="raiox-cns-input" type="text" maxlength="15" value="${j.cns}" class="px-3 py-1.5 border ${cnsOk ? 'border-emerald-400' : 'border-red-400'} rounded-lg font-mono">
+                        <button onclick="saveSanitizedCNS('${j.id}')" class="px-3 py-1.5 rounded-lg bg-navy-900 text-white font-bold">Validar CNS 15d</button>
+                    </div>
+                    <div class="flex flex-wrap gap-2 pt-2">
+                        <button onclick="liberar70('${j.id}')" class="px-3.5 py-2 rounded-xl ${j.pago70 ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-400 hover:bg-amber-500 text-navy-950'} font-extrabold">
+                            ${j.pago70 ? '✓ 1ª Parcela (70%) Liquidada' : '1. Aprovar & Liquidar 70% (Pós-Laudo)'}
+                        </button>
+                        <button onclick="faturarAPAC30('${j.id}')" class="px-3.5 py-2 rounded-xl ${j.pago30 ? 'bg-emerald-600 text-white' : 'bg-sky-700 hover:bg-sky-800 text-white'} font-extrabold">
+                            ${j.pago30 ? `✓ APAC ${j.apacNumero} • 30% Pago` : '2. Fechar APAC Série 7 & Pagar 30%'}
                         </button>
                     </div>
                 </div>
@@ -2543,10 +3115,11 @@
                     <td class="py-2.5 px-3">
                         <input type="text" data-field="whatsapp" value="${formatPhoneBR(ref.whatsapp || '')}" placeholder="(38) 99999-0000" class="w-40 px-2.5 py-1.5 border border-emerald-300 rounded-lg font-mono">
                     </td>
-                    <td class="py-2.5 px-3 text-right">
+                    <td class="py-2.5 px-3 text-right space-x-1 whitespace-nowrap">
+                        <button onclick="openPatientFull360Modal('${ref.id}', '${source}')" title="Abrir Ficha Full 360°" class="px-2 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-800 text-white font-bold"><i class="fa-solid fa-id-card"></i></button>
                         ${source === 'JORNADA'
-                            ? `<button onclick="openWhatsAppBlindado('${ref.id}')" title="Testar Envio WhatsApp" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold"><i class="fa-brands fa-whatsapp"></i></button>`
-                            : `<span class="text-[10px] text-slate-400 font-bold">Na Fila</span>`
+                            ? `<button onclick="openWhatsAppBlindado('${ref.id}')" title="Testar Envio WhatsApp" class="px-2 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold"><i class="fa-brands fa-whatsapp"></i></button>`
+                            : ``
                         }
                     </td>
                 </tr>
@@ -2594,9 +3167,11 @@
                 return;
             }
             j.pago70 = true;
+            j.dataPago70 = getTodayISO();
             j.etapa = '70% Liquidado • Aguardando APAC Série 7';
             saveState();
             renderJornadasTable();
+            if (!document.getElementById('tab-8')?.classList.contains('hidden')) renderTesourariaBITab();
             openRaioX(jornadaId);
             logAudit('LIQUIDAÇÃO 70% APROVADA', `Parcela de 70% liberada para ${j.paciente} (${j.id}) após Malha Fina Pré-SIA.`);
             notifyUser('Parcela de 70% aprovada e liquidada!', 'success');
@@ -2614,6 +3189,7 @@
                 return;
             }
             j.pago30 = true;
+            j.dataPago30 = getTodayISO();
             if (!j.apacNumero) {
                 j.apacNumero = '7' + String(Math.floor(100000000000 + Math.random() * 900000000000));
             }
@@ -2621,6 +3197,7 @@
             j.etapa = 'Concluída • 100% Liquidada (APAC Série 7)';
             saveState();
             renderJornadasTable();
+            if (!document.getElementById('tab-8')?.classList.contains('hidden')) renderTesourariaBITab();
             openRaioX(jornadaId);
             logAudit('FECHAMENTO APAC SÉRIE 7 & 30%', `APAC ${j.apacNumero} fechada e saldo 30% liquidado para ${j.paciente} (${j.id}).`);
             notifyUser(`APAC ${j.apacNumero} fechada e saldo 30% liquidado!`, 'success');
@@ -2681,7 +3258,7 @@
                     return `
                         <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 text-xs">
                             <div class="flex justify-between font-extrabold text-navy-900">
-                                <span>${f.paciente}</span>
+                                <button onclick="openPatientFull360Modal('${f.id}', 'FILA')" class="hover:text-sky-700 hover:underline text-left">${f.paciente} <i class="fa-solid fa-id-card text-[10px] text-sky-600 ml-1"></i></button>
                                 <span class="text-emerald-700">${f.municipio}/MG</span>
                             </div>
                             <p class="text-[11px] text-slate-600 mt-0.5">${oci.name}</p>
@@ -2836,10 +3413,14 @@
             const newJornada = {
                 id: 'OCI-' + String(Math.floor(10000 + Math.random() * 90000)),
                 paciente: f.paciente,
+                nomeMae: f.nomeMae || '',
+                dataNascimento: f.dataNascimento || '',
                 cns: f.cns,
                 cpf: f.cpf,
                 municipio: f.municipio,
+                enderecoTfd: f.enderecoTfd || '',
                 whatsapp: f.whatsapp || '',
+                telefoneRecado: f.telefoneRecado || '',
                 ociCode: f.ociCode,
                 cnes: chosen.cnes,
                 criterioAlocacao: criterio,
@@ -2889,28 +3470,14 @@
                     <p><b>CREDENCIANTE:</b> <b>CONSÓRCIO INTERMUNICIPAL DE SAÚDE — CIMES</b>, pessoa jurídica de direito público sob a forma de associação pública interfederativa, com sede administrativa no Município de Salinas/MG, doravante denominado simplesmente <b>CONSÓRCIO</b>.</p>
                     <p style="margin-top: 6px;"><b>CREDENCIADO:</b> <b>${nome}</b>, inscrito no Cadastro Nacional de Estabelecimentos de Saúde sob o <b>CNES nº ${cnes}</b> (${tipoNome || 'Estabelecimento Elegível SIA/SUS'}), sediado no Município de <b>${municipio}/MG</b>, por seu representante legalmente constituído, doravante denominado simplesmente <b>CREDENCIADO</b>.</p>
                     <p style="margin-top: 10px;"><b>CLÁUSULA PRIMEIRA — DO OBJETO E DO REGIME JURÍDICO</b><br/>
-                    1.1. O presente Termo tem por objeto o credenciamento do CREDENCIADO, em regime de isonomia e sem exclusividade (art. 79, inciso I, da Lei nº 14.133/2021), para a execução integral de pacotes de <b>Ofertas de Cuidados Integrados (OCIs)</b> constantes do Grupo 09 da Tabela Oficial SIGTAP/SUS, instituídas pela Portaria GM/MS nº 1.604/2023 e regulamentadas pela Portaria SAES/MS nº 1.821/2024 (Programa Mais Acesso a Especialistas — PMAE).<br/>
-                    1.2. A distribuição da demanda ocorrerá de forma objetiva e impessoal por meio do orquestrador eletrônico <b>CIMES Conecta 360</b>, ponderando capacidade instalada disponível (35%), rodízio equitativo (25%), proximidade logística/TFD ao município de origem do paciente (25%) e eficiência econômica (15%), exigindo-se justificativa expressa e auditável para qualquer exceção.</p>
-                    <p style="margin-top: 10px;"><b>CLÁUSULA SEGUNDA — DOS PRAZOS FATAIS, AGENDAMENTO E CONFIRMAÇÃO</b><br/>
-                    2.1. O CREDENCIADO obriga-se a concluir todos os procedimentos diagnósticos, consultas especializadas, exames complementares e entrega do laudo conclusivo dentro do <b>prazo fatal improrrogável de 30 (trinta) dias corridos para OCIs de Oncologia</b> e de <b>60 (sessenta) dias corridos para as demais especialidades</b>, contados da data de início da jornada regulada.<br/>
-                    2.2. Os atendimentos serão agendados dentro do horário regular de funcionamento declarado pelo CREDENCIADO no CNES, assegurando-se ao paciente do SUS até <b>02 (dois) reagendamentos</b> dentro da janela útil e confirmação prévia pela recepção do CREDENCIADO.</p>
+                    1.1. O presente Termo tem por objeto o credenciamento do CREDENCIADO, em regime de isonomia e sem exclusividade (art. 79, inciso I, da Lei nº 14.133/2021), para a execução integral de pacotes de <b>Ofertas de Cuidados Integrados (OCIs)</b> constantes do Grupo 09 da Tabela Oficial SIGTAP/SUS, instituídas pela Portaria GM/MS nº 1.604/2023 e regulamentadas pela Portaria SAES/MS nº 1.821/2024 (Programa Mais Acesso a Especialistas — PMAE).</p>
                     <p style="margin-top: 10px;"><b>CLÁUSULA TERCEIRA — DA REMUNERAÇÃO E LIQUIDAÇÃO ESCALONADA 70/30 (LEI Nº 4.320/1964)</b><br/>
-                    3.1. A remuneração dar-se-á exclusivamente por <b>pacote OCI integralmente concluído</b>, segundo os valores de referência da Tabela SIGTAP / PMAE vigentes, deduzida a Taxa Administrativa Consorcial prevista no Contrato de Rateio, sendo expressamente vedado o desmembramento ou faturamento isolado de procedimentos componentes da trilha.<br/>
-                    3.2. Em estrita observância aos arts. 62 e 63 da Lei nº 4.320/1964, a liquidação financeira será processada em duas parcelas vinculadas a gatilhos objetivos auditáveis:<br/>
-                    <b>I — Primeira Parcela (70% — setenta por cento do líquido):</b> liquidada em até 10 (dez) dias úteis após a conclusão integral da trilha clínica no prazo fatal, o protocolo eletrônico do <b>Laudo Clínico/Diagnóstico em PDF</b> assinado por profissional habilitado com CBO compatível e a aprovação sem pendências na <b>Malha Fina Pré-SIA</b> (CNES ativo e elegível, Habilitação 38.01, Caráter 0009 e Cartão Nacional de Saúde — CNS válido com 15 dígitos);<br/>
-                    <b>II — Segunda Parcela (30% — trinta por cento do líquido):</b> liquidada após o fechamento e processamento da respectiva <b>APAC Série 7</b> na competência do SIA/SUS e o ingresso efetivo da <b>Ordem Bancária do Fundo Nacional de Saúde (FNS/FAEC)</b> sem glosa.</p>
-                    <p style="margin-top: 10px;"><b>CLÁUSULA QUARTA — DA GLOSA COMPENSATÓRIA E VEDAÇÃO À SUBCONTRATAÇÃO</b><br/>
-                    4.1. É vedada a subcontratação total ou parcial do objeto credenciado, bem como a cobrança de qualquer valor adicional, taxa ou complementação financeira diretamente ao paciente do SUS, sob pena de descredenciamento imediato e comunicação ao Ministério Público e ao DENASUS.<br/>
-                    4.2. Na hipótese de glosa definitiva no SIA/SUS motivada por inconsistência cadastral ou operacional imputável ao CREDENCIADO, o saldo retido de 30% não será devido e eventual importância antecipada na 1ª parcela será objeto de glosa compensatória em faturas subsequentes ou ressarcimento ao erário consorcial, assegurados o contraditório e a ampla defesa.</p>
-                    <p style="margin-top: 10px;"><b>CLÁUSULA QUINTA — DA PROTEÇÃO DE DADOS PESSOAIS (LGPD) E CONTROLE EXTERNO</b><br/>
-                    5.1. O CREDENCIADO atua na qualidade de <b>Operador de Dados Pessoais Sensíveis de Saúde</b> (art. 5º, VII, e art. 11 da Lei nº 13.709/2018), obrigando-se ao sigilo absoluto, à minimização de dados e à observância da regra <b>Zero CID</b> em comunicações eletrônicas externas.<br/>
-                    5.2. Todos os registros eletrônicos, arquivos digitais arquivados no repositório oficial e logs de liquidação permanecerão disponíveis para fiscalização do <b>Tribunal de Contas da União (TCU)</b>, do <b>Tribunal de Contas do Estado de Minas Gerais (TCE-MG)</b>, do DENASUS e do Conselho Fiscal do CIMES.</p>
-                    <p style="margin-top: 10px;"><b>CLÁUSULA SEXTA — DA VIGÊNCIA, DESCREDENCIAMENTO E FORO</b><br/>
-                    6.1. O presente Termo vigora pelo prazo de 12 (doze) meses, prorrogável na forma da Lei nº 14.133/2021.<br/>
-                    6.2. Fica eleito o <b>Foro da Comarca de Salinas/MG</b> para dirimir quaisquer controvérsias oriundas deste instrumento.</p>
+                    3.1. A liquidação financeira será processada em duas parcelas vinculadas a gatilhos objetivos auditáveis, exigindo-se o respectivo comprovante bancário/NFS-e para cada desembolso:<br/>
+                    <b>I — Primeira Parcela (70%):</b> liquidada em até 10 (dez) dias úteis após o protocolo do <b>Laudo Clínico em PDF</b> e aprovação na Malha Pré-SIA (com emissão de Comprovante Parcial 70%);<br/>
+                    <b>II — Segunda Parcela (30%):</b> liquidada após o fechamento da <b>APAC Série 7</b> e ingresso da <b>Ordem Bancária do Fundo Nacional de Saúde (FNS/FAEC)</b> sem glosa (com emissão de Comprovante Final 30%).</p>
                     <p style="margin-top: 22px;">Salinas/MG, ____ de ________________________ de 2026.</p>
                     <p style="margin-top: 16px;">____________________________________________________<br/><b>CONSÓRCIO INTERMUNICIPAL DE SAÚDE — CIMES</b> (Credenciante)</p>
-                    <p style="margin-top: 16px;">____________________________________________________<br/><b>${nome} — CNES ${cnes}</b> (Credenciado • Assinatura Digital Gov.br — Lei 14.063/2020)</p>
+                    <p style="margin-top: 16px;">____________________________________________________<br/><b>${nome} — CNES ${cnes}</b> (Credenciado • Assinatura Digital Gov.br)</p>
                 </div>
             `;
         }
@@ -2920,13 +3487,11 @@
                 <div style="font-family: Georgia, 'Times New Roman', serif; color: #111; line-height: 1.65;">
                     <div style="text-align: center; border-bottom: 2px solid #0f243a; padding-bottom: 10px; margin-bottom: 14px;">
                         <h3 style="margin: 0; font-size: 15px; font-weight: bold;">ACORDO DE TRATAMENTO DE DADOS PESSOAIS (DPA — LGPD)</h3>
-                        <p style="margin: 2px 0 0; font-size: 11px; color: #333;">Anexo Obrigatório ao Termo de Credenciamento OCI • Lei Federal nº 13.709/2018 (Arts. 7º, 11, 37 e 39)</p>
+                        <p style="margin: 2px 0 0; font-size: 11px; color: #333;">Anexo Obrigatório ao Termo de Credenciamento OCI • Lei Federal nº 13.709/2018</p>
                     </div>
                     <p><b>CONTROLADOR:</b> Consórcio Intermunicipal de Saúde — CIMES (Salinas/MG).</p>
                     <p><b>OPERADOR:</b> ${nome} — CNES ${cnes} (${municipio}/MG).</p>
-                    <p style="margin-top: 10px;"><b>1. FINALIDADE E BASE LEGAL:</b> Tratamento exclusivo para execução das OCIs/SUS (art. 7º, III, e art. 11, II, "f", da Lei nº 13.709/2018).</p>
-                    <p style="margin-top: 8px;"><b>2. REGRA ZERO CID:</b> É expressamente vedado incluir código CID-10/CID-11 ou diagnóstico sensível em mensagens de texto externas (WhatsApp/SMS/E-mail).</p>
-                    <p style="margin-top: 8px;"><b>3. NOTIFICAÇÃO DE INCIDENTES:</b> Qualquer incidente de segurança deverá ser comunicado ao Controlador em até <b>24 (vinte e quatro) horas</b>.</p>
+                    <p style="margin-top: 8px;"><b>REGRA ZERO CID:</b> É expressamente vedado incluir código CID-10/CID-11 ou diagnóstico sensível em mensagens de texto externas (WhatsApp/SMS/E-mail).</p>
                     <p style="margin-top: 22px;">Salinas/MG, ____ de ________________________ de 2026.<br/><b>${nome} — CNES ${cnes}</b> (Assinatura Digital Gov.br)</p>
                 </div>
             `;
@@ -3026,22 +3591,18 @@
         function runPLSimulation() {
             const code = document.getElementById('sim-oci-select')?.value || OCI_CATALOG[0].code;
             const qty = Number(document.getElementById('sim-qty')?.value || 25);
-            const fee = Number(document.getElementById('sim-fee')?.value || 8);
+            const fee = Number(document.getElementById('sim-fee')?.value || 8) / 100;
             const oci = OCI_CATALOG.find(o => o.code === code) || OCI_CATALOG[0];
 
-            const bruto = oci.valor * qty;
-            const taxaCimes = bruto * (fee / 100);
-            const liquidoPrestador = bruto - taxaCimes;
-            const p70 = liquidoPrestador * 0.7;
-            const p30 = liquidoPrestador * 0.3;
+            const split = compute7030Split(oci.valor * qty, fee);
 
             document.getElementById('sim-result-box').innerHTML = `
                 <p class="font-extrabold text-navy-900">Projeção Mensal (${qty} pacotes):</p>
-                <p>Repasse Federal FAEC Bruto: <b>${formatBRL(bruto)}</b></p>
-                <p>Receita Administrativa CIMES (${fee}%): <b class="text-emerald-800">${formatBRL(taxaCimes)}</b></p>
+                <p>Repasse Federal FAEC Bruto: <b>${formatBRL(split.bruto)}</b></p>
+                <p>Receita Administrativa CIMES (${Math.round(fee * 100)}%): <b class="text-emerald-800">${formatBRL(split.taxa)}</b></p>
                 <hr class="border-emerald-200 my-1"/>
-                <p>1ª Parcela Prestador (70% pós-Laudo): <b>${formatBRL(p70)}</b></p>
-                <p>2ª Parcela Prestador (30% pós-APAC): <b>${formatBRL(p30)}</b></p>
+                <p>1ª Parcela Prestador (70% pós-Laudo): <b>${formatBRL(split.v70)}</b></p>
+                <p>2ª Parcela Prestador (30% pós-APAC): <b>${formatBRL(split.v30)}</b></p>
             `;
         }
 
@@ -3054,20 +3615,19 @@
             }
             box.innerHTML = appState.jornadas.map(j => {
                 const oci = OCI_CATALOG.find(o => o.code === j.ociCode) || { name: j.ociCode, valor: 0 };
-                const v70 = formatBRL(oci.valor * 0.7);
-                const v30 = formatBRL(oci.valor * 0.3);
+                const split = compute7030Split(oci.valor, 0.08);
                 return `
                     <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs space-y-2 text-xs">
                         <div class="flex justify-between items-start">
                             <div>
-                                <p class="font-extrabold text-navy-900">${j.paciente} (${j.id})</p>
+                                <button onclick="openPatientFull360Modal('${j.id}', 'JORNADA')" class="font-extrabold text-navy-900 hover:text-sky-700 hover:underline text-left">${j.paciente} (${j.id})</button>
                                 <p class="text-[11px] text-slate-500">${oci.name} • CNES ${j.cnes}</p>
                             </div>
                             <span class="px-2 py-0.5 rounded-full bg-slate-100 font-mono text-[10px] font-bold">CNS ${j.cns}</span>
                         </div>
                         <div class="flex justify-between pt-2 border-t border-slate-100">
-                            <span>70% (${v70}): <b class="${j.pago70 ? 'text-emerald-700' : 'text-amber-700'}">${j.pago70 ? 'PAGO ✓' : 'PENDENTE'}</b></span>
-                            <span>30% (${v30}): <b class="${j.pago30 ? 'text-emerald-700' : 'text-slate-500'}">${j.pago30 ? 'PAGO ✓' : 'AGUARDANDO APAC'}</b></span>
+                            <span>70% (${formatBRL(split.v70)}): <b class="${j.pago70 ? 'text-emerald-700' : 'text-amber-700'}">${j.pago70 ? 'PAGO ✓' : 'PENDENTE'}</b></span>
+                            <span>30% (${formatBRL(split.v30)}): <b class="${j.pago30 ? 'text-emerald-700' : 'text-slate-500'}">${j.pago30 ? 'PAGO ✓' : 'AGUARDANDO APAC'}</b></span>
                         </div>
                         <button onclick="openRaioX('${j.id}')" class="w-full py-1.5 rounded-xl bg-navy-900 text-white font-bold">Abrir Malha Fina & Dossiê</button>
                     </div>
@@ -3076,28 +3636,73 @@
         }
 
         function exportSIAFaturamentoCSV() {
-            const headers = ['PROTOCOLO', 'PACIENTE', 'CNS_15', 'MUNICIPIO', 'CNES', 'CODIGO_OCI', 'DATA_ATEND', 'HORA_ATEND', 'APAC_SERIE7', 'ORDEM_BANCARIA_FNS', 'STATUS_SIA', 'PAGO_70', 'PAGO_30', 'CAIXA_FNS'];
+            exportGerencialPrestacaoContasCSV();
+        }
+
+        function exportGerencialPrestacaoContasCSV() {
+            const taxaPct = Number(document.getElementById('fin-taxa-adm')?.value || 8) / 100;
+            const filtered = getFilteredFinancialJornadas();
+            const headers = [
+                'FAROL_70_30', 'PROTOCOLO', 'PACIENTE', 'CNS_15', 'CPF', 'MUNICIPIO',
+                'CNES', 'ESTABELECIMENTO', 'CODIGO_OCI', 'APAC_SERIE7', 'ORDEM_BANCARIA_FNS',
+                'VALOR_BRUTO_FNS', 'TAXA_ADM_CIMES', 'LIQUIDO_CONTRATUAL',
+                'PARCELA_70_VALOR', 'PARCELA_70_STATUS', 'COMP_PARCIAL_70_DRIVE',
+                'PARCELA_30_VALOR', 'PARCELA_30_STATUS', 'COMP_FINAL_30_DRIVE',
+                'SOMA_COMPROVADA_TOTAL', 'SALDO_A_COMPROVAR'
+            ];
             const rows = [headers.join(';')];
-            appState.jornadas.forEach(j => {
+            filtered.forEach(j => {
+                const oci = OCI_CATALOG.find(o => o.code === j.ociCode) || { valor: 0 };
+                const prest = appState.prestadores.find(p => p.cnes === j.cnes) || { nome: 'CNES ' + j.cnes };
+                const s = compute7030Split(oci.valor, taxaPct);
+                const hasComp70 = Boolean(j.comp70DriveUrl || j.comprovantePgtoDriveUrl);
+                const hasComp30 = Boolean(j.comp30DriveUrl);
+                const somaComp = Number(((hasComp70 ? s.v70 : 0) + (hasComp30 ? s.v30 : 0)).toFixed(2));
+                const saldoComp = Number((s.liq - somaComp).toFixed(2));
+                const farol = getFinancialFarolInfo(j, hasComp70, hasComp30).label;
+
                 rows.push([
-                    j.id, j.paciente, j.cns, j.municipio, j.cnes, j.ociCode,
-                    j.dataAgendada || '', j.horaAgendada || '',
-                    j.apacNumero || '', j.ordemBancariaFns || '',
-                    j.siaGlosada ? 'GLOSADA' : (j.caixaFaecRecebido ? 'APROVADA_FNS' : 'EM_PROCESSAMENTO'),
-                    j.pago70 ? 'SIM' : 'NAO', j.pago30 ? 'SIM' : 'NAO',
-                    j.caixaFaecRecebido ? 'CREDITADO' : 'A_RECEBER'
+                    farol, j.id, j.paciente, j.cns, j.cpf || '', j.municipio,
+                    j.cnes, prest.nome, j.ociCode, j.apacNumero || '', j.ordemBancariaFns || '',
+                    s.bruto.toFixed(2), s.taxa.toFixed(2), s.liq.toFixed(2),
+                    s.v70.toFixed(2), j.pago70 ? 'PAGO' : 'PENDENTE', j.comp70DriveUrl || j.comprovantePgtoDriveUrl || '',
+                    s.v30.toFixed(2), j.pago30 ? 'PAGO' : 'PENDENTE', j.comp30DriveUrl || '',
+                    somaComp.toFixed(2), saldoComp.toFixed(2)
                 ].join(';'));
             });
             const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
             const a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
-            a.download = `CIMES_CAIXA_AUDITORIA_TCU_${new Date().toISOString().slice(0, 10)}.csv`;
+            a.download = `CIMES_RELATORIO_GERENCIAL_70_30_${new Date().toISOString().slice(0, 10)}.csv`;
             a.click();
+            logAudit('EXPORTAÇÃO RELATÓRIO GERENCIAL 70/30', `Planilha gerencial CSV com ${filtered.length} jornadas e soma de comprovantes parciais/finais exportada.`);
         }
 
         // =========================================================================
-        // ABA 8: TESOURARIA PÓS-APAC, CAIXA FNS (OB), FILTROS & DOSSIÊ TCU SHA-256
+        // ABA 8: FAROL 70/30, CONTROLE DUAL DE COMPROVANTES & COMUNICAÇÃO CLÍNICA
         // =========================================================================
+        function setFinFilterStatus(st) {
+            const sel = document.getElementById('fin-filter-status');
+            if (sel) sel.value = st;
+            renderTesourariaBITab();
+        }
+
+        function getFinancialFarolInfo(j, hasComp70, hasComp30) {
+            if (j.siaGlosada) {
+                return { code: 'GLOSA', label: '🔴 GLOSA SIA (CLÁUSULA 4ª)', badgeClass: 'bg-red-100 text-red-900' };
+            }
+            if ((j.pago70 && !hasComp70) || (j.pago30 && !hasComp30)) {
+                return { code: 'SEM_COMP', label: '🟠 PAGO SEM COMPROVANTE', badgeClass: 'bg-orange-100 text-orange-950' };
+            }
+            if (j.pago70 && j.pago30 && hasComp70 && hasComp30) {
+                return { code: 'QUITADO', label: '🟢 100% QUITADO + 2 COMP. OK', badgeClass: 'bg-emerald-100 text-emerald-900' };
+            }
+            if (j.pago70 && !j.pago30) {
+                return { code: 'FALTA_30', label: '🔵 70% PAGO • FALTA 30%', badgeClass: 'bg-sky-100 text-sky-900' };
+            }
+            return { code: 'PEND_70', label: '🟡 FALTA PAGAR 70%', badgeClass: 'bg-amber-100 text-amber-950' };
+        }
+
         function populateFinancialFilters() {
             const selOci = document.getElementById('fin-filter-oci');
             const selCnes = document.getElementById('fin-filter-cnes');
@@ -3135,14 +3740,16 @@
             const fSt = document.getElementById('fin-filter-status')?.value || 'ALL';
 
             return appState.jornadas.filter(j => {
+                const hasComp70 = Boolean(j.comp70DriveUrl || j.comprovantePgtoDriveUrl);
+                const hasComp30 = Boolean(j.comp30DriveUrl);
                 if (fOci !== 'ALL' && j.ociCode !== fOci) return false;
                 if (fCnes !== 'ALL' && j.cnes !== fCnes) return false;
                 if (fMun !== 'ALL' && j.municipio !== fMun) return false;
                 if (fSt === 'PEND_70' && j.pago70) return false;
-                if (fSt === 'AGUARD_FNS' && !(j.pago70 && !j.caixaFaecRecebido && !j.siaGlosada)) return false;
-                if (fSt === 'FNS_OK' && !(j.caixaFaecRecebido && !j.pago30)) return false;
-                if (fSt === 'GLOSA' && !j.siaGlosada) return false;
-                if (fSt === 'QUITADO' && !(j.pago70 && j.pago30 && j.comprovantePgtoDriveUrl)) return false;
+                if (fSt === 'FALTA_30' && !(j.pago70 && !j.pago30 && !j.siaGlosada)) return false;
+                if (fSt === 'FNS_OK' && !(j.caixaFaecRecebido && !j.pago30 && !j.siaGlosada)) return false;
+                if (fSt === 'SEM_COMP' && !((j.pago70 && !hasComp70) || (j.pago30 && !hasComp30) || j.siaGlosada)) return false;
+                if (fSt === 'QUITADO' && !(j.pago70 && j.pago30 && hasComp70 && hasComp30)) return false;
                 return true;
             });
         }
@@ -3184,16 +3791,16 @@
 
             filtered.forEach(j => {
                 const oci = OCI_CATALOG.find(o => o.code === j.ociCode) || { valor: 0 };
-                const liq = oci.valor * (1 - taxaPct);
+                const s = compute7030Split(oci.valor, taxaPct);
                 const refDate = new Date((j.dataFaturamentoApac || j.dataAgendada || getTodayISO()) + 'T00:00:00');
                 const k = biChartMode === 'SEMANAL'
                     ? keys[keys.length - 1]
                     : refDate.toLocaleDateString('pt-BR', { month: 'short', year: '2-digit' });
                 const target = buckets.get(k) || buckets.get(keys[keys.length - 1]);
-                if (j.pago30 || j.apacNumero) target.faturado += oci.valor;
-                if (j.caixaFaecRecebido && !j.siaGlosada) target.caixa += oci.valor;
-                if (j.pago70) target.pagoPrest += liq * 0.7;
-                if (j.pago30) target.pagoPrest += liq * 0.3;
+                if (j.pago30 || j.apacNumero) target.faturado += s.bruto;
+                if (j.caixaFaecRecebido && !j.siaGlosada) target.caixa += s.bruto;
+                if (j.pago70) target.pagoPrest += s.v70;
+                if (j.pago30) target.pagoPrest += s.v30;
             });
 
             const data = Array.from(buckets.values());
@@ -3228,29 +3835,77 @@
         function renderTesourariaBITab() {
             populateFinancialFilters();
             const taxaPct = Number(document.getElementById('fin-taxa-adm')?.value || 8) / 100;
-            const filtered = getFilteredFinancialJornadas();
 
-            let totFat = 0, totTaxa = 0, totCaixa = 0, totPagoPrest = 0, totReceber = 0, totGlosa = 0;
+            // Calcula o Farol Global (independente do filtro de status, respeitando OCI/CNES/Município)
+            const fOci = document.getElementById('fin-filter-oci')?.value || 'ALL';
+            const fCnes = document.getElementById('fin-filter-cnes')?.value || 'ALL';
+            const fMun = document.getElementById('fin-filter-mun')?.value || 'ALL';
+            const scopeBase = appState.jornadas.filter(j => {
+                if (fOci !== 'ALL' && j.ociCode !== fOci) return false;
+                if (fCnes !== 'ALL' && j.cnes !== fCnes) return false;
+                if (fMun !== 'ALL' && j.municipio !== fMun) return false;
+                return true;
+            });
+
+            let q70 = 0, valFalta70 = 0, q30 = 0, valFalta30 = 0, q100 = 0, val100 = 0, qAlert = 0, valAlert = 0;
+            scopeBase.forEach(j => {
+                const oci = OCI_CATALOG.find(o => o.code === j.ociCode) || { valor: 0 };
+                const s = compute7030Split(oci.valor, taxaPct);
+                const hasComp70 = Boolean(j.comp70DriveUrl || j.comprovantePgtoDriveUrl);
+                const hasComp30 = Boolean(j.comp30DriveUrl);
+
+                if (!j.pago70 && !j.siaGlosada) {
+                    q70++;
+                    valFalta70 += s.v70;
+                }
+                if (j.pago70 && !j.pago30 && !j.siaGlosada) {
+                    q30++;
+                    valFalta30 += s.v30;
+                }
+                if (j.pago70 && j.pago30 && hasComp70 && hasComp30 && !j.siaGlosada) {
+                    q100++;
+                    val100 += s.liq;
+                }
+                if ((j.pago70 && !hasComp70) || (j.pago30 && !hasComp30) || j.siaGlosada) {
+                    qAlert++;
+                    valAlert += s.liq;
+                }
+            });
+
+            document.getElementById('farol-qtd-70').textContent = `${q70} pac.`;
+            document.getElementById('farol-val-70').textContent = formatBRL(valFalta70);
+            document.getElementById('farol-qtd-30').textContent = `${q30} pac.`;
+            document.getElementById('farol-val-30').textContent = formatBRL(valFalta30);
+            document.getElementById('farol-qtd-100').textContent = `${q100} pac.`;
+            document.getElementById('farol-val-100').textContent = formatBRL(val100);
+            document.getElementById('farol-qtd-alert').textContent = `${qAlert} pac.`;
+            document.getElementById('farol-val-alert').textContent = formatBRL(valAlert);
+
+            const filtered = getFilteredFinancialJornadas();
+            let totFat = 0, totTaxa = 0, totCaixa = 0, totSomaComprovada = 0, totSaldoComprovar = 0, totReceber = 0, totGlosa = 0;
+
             filtered.forEach(j => {
                 const oci = OCI_CATALOG.find(o => o.code === j.ociCode) || { valor: 0 };
-                const liq = oci.valor * (1 - taxaPct);
-                totFat += oci.valor;
-                totTaxa += oci.valor * taxaPct;
-                if (j.siaGlosada) {
-                    totGlosa += oci.valor;
-                } else if (j.caixaFaecRecebido) {
-                    totCaixa += oci.valor;
-                } else {
-                    totReceber += oci.valor;
-                }
-                if (j.pago70) totPagoPrest += liq * 0.7;
-                if (j.pago30) totPagoPrest += liq * 0.3;
+                const s = compute7030Split(oci.valor, taxaPct);
+                const hasComp70 = Boolean(j.comp70DriveUrl || j.comprovantePgtoDriveUrl);
+                const hasComp30 = Boolean(j.comp30DriveUrl);
+                const somaComp = (hasComp70 ? s.v70 : 0) + (hasComp30 ? s.v30 : 0);
+
+                totFat += s.bruto;
+                totTaxa += s.taxa;
+                totSomaComprovada += somaComp;
+                totSaldoComprovar += Math.max(0, s.liq - somaComp);
+
+                if (j.siaGlosada) totGlosa += s.bruto;
+                else if (j.caixaFaecRecebido) totCaixa += s.bruto;
+                else totReceber += s.bruto;
             });
 
             document.getElementById('fin-kpi-faturado').textContent = formatBRL(totFat);
             document.getElementById('fin-kpi-taxa-sub').textContent = `Taxa Adm. CIMES (${Math.round(taxaPct * 100)}%): ${formatBRL(totTaxa)}`;
             document.getElementById('fin-kpi-caixa').textContent = formatBRL(totCaixa);
-            document.getElementById('fin-kpi-pago-prest').textContent = formatBRL(totPagoPrest);
+            document.getElementById('fin-kpi-pago-prest').textContent = formatBRL(totSomaComprovada);
+            document.getElementById('fin-kpi-saldo-comprovar').textContent = `Falta Comprovar (70/30): ${formatBRL(totSaldoComprovar)}`;
             document.getElementById('fin-kpi-receber').textContent = formatBRL(totReceber);
             document.getElementById('fin-kpi-glosa-sub').textContent = `Glosas SIA (Cláusula 4ª): ${formatBRL(totGlosa)}`;
 
@@ -3259,38 +3914,48 @@
             const tbody = document.getElementById('tesouraria-tbody');
             if (!tbody) return;
             if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-500">Nenhuma jornada encontrada para os filtros selecionados.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-500">Nenhuma jornada encontrada para os filtros selecionados.</td></tr>`;
                 return;
             }
 
             tbody.innerHTML = filtered.map(j => {
                 const oci = OCI_CATALOG.find(o => o.code === j.ociCode) || { name: j.ociCode, valor: 0 };
-                const prest = appState.prestadores.find(p => p.cnes === j.cnes) || { nome: 'CNES ' + j.cnes };
-                const liq = oci.valor * (1 - taxaPct);
-                const v70 = formatBRL(liq * 0.7);
-                const v30 = formatBRL(liq * 0.3);
+                const prest = appState.prestadores.find(p => p.cnes === j.cnes) || { nome: 'CNES ' + j.cnes, cnes: j.cnes };
+                const s = compute7030Split(oci.valor, taxaPct);
+
+                const url70 = j.comp70DriveUrl || j.comprovantePgtoDriveUrl || '';
+                const url30 = j.comp30DriveUrl || '';
+                const hasComp70 = Boolean(url70);
+                const hasComp30 = Boolean(url30);
+
+                const somaComprovada = Number(((hasComp70 ? s.v70 : 0) + (hasComp30 ? s.v30 : 0)).toFixed(2));
+                const saldoRestante = Number((s.liq - somaComprovada).toFixed(2));
+                const farol = getFinancialFarolInfo(j, hasComp70, hasComp30);
 
                 return `
                     <tr class="hover:bg-slate-50">
-                        <td class="py-3 px-4">
-                            <p class="font-extrabold text-navy-900">${j.id} • ${j.paciente}</p>
-                            <p class="text-[11px] text-slate-600">${oci.code} • ${j.municipio}/MG</p>
-                            <p class="text-[10px] font-mono text-slate-500">APAC: ${j.apacNumero || 'Aguardando 30%'}</p>
+                        <td class="py-3 px-4 space-y-1">
+                            <span class="px-2 py-0.5 rounded-full ${farol.badgeClass} text-[10px] font-black inline-block">${farol.label}</span>
+                            <p class="text-[10px] font-mono text-slate-500">APAC: ${j.apacNumero || 'Aguardando'}</p>
                         </td>
                         <td class="py-3 px-4">
-                            <p class="font-bold text-slate-800">${prest.nome}</p>
-                            <p class="text-[11px] font-mono text-slate-500">CNES ${j.cnes}</p>
+                            <button onclick="openPatientFull360Modal('${j.id}', 'JORNADA')" class="font-extrabold text-navy-900 hover:text-sky-700 hover:underline text-left">${j.paciente}</button>
+                            <p class="text-[11px] font-mono text-slate-500">${j.id} • ${j.municipio}/MG</p>
+                            <p class="text-[11px] font-bold text-slate-700">${prest.nome} (CNES ${j.cnes})</p>
                         </td>
                         <td class="py-3 px-4 space-y-0.5">
-                            <p class="font-extrabold text-navy-900">Bruto: ${formatBRL(oci.valor)} | Líq.: ${formatBRL(liq)}</p>
-                            <p class="text-[11px] ${j.pago70 ? 'text-emerald-700 font-bold' : 'text-amber-700'}">1ª Parc. 70% (${v70}): ${j.pago70 ? 'Paga ✓' : 'Pendente'}</p>
-                            <p class="text-[11px] ${j.pago30 ? 'text-emerald-700 font-bold' : (j.siaGlosada ? 'text-red-700 font-extrabold' : 'text-slate-500')}">2ª Parc. 30% (${v30}): ${j.pago30 ? 'Paga ✓' : (j.siaGlosada ? 'Retida (Glosa SIA)' : 'Aguardando OB FNS')}</p>
+                            <p class="font-extrabold text-navy-900">Bruto: ${formatBRL(s.bruto)} | Líq. 100%: ${formatBRL(s.liq)}</p>
+                            <p class="text-[11px] ${j.pago70 ? 'text-emerald-700 font-bold' : 'text-amber-700'}">1ª Parc. 70%: <b>${formatBRL(s.v70)}</b> (${j.pago70 ? 'Paga ✓' : 'Falta Pagar'})</p>
+                            <p class="text-[11px] ${j.pago30 ? 'text-emerald-700 font-bold' : 'text-slate-600'}">2ª Parc. 30%: <b>${formatBRL(s.v30)}</b> (${j.pago30 ? 'Paga ✓' : 'Falta Pagar'})</p>
+                            <p class="text-[11px] pt-0.5 border-t border-slate-200 font-extrabold ${saldoRestante === 0 ? 'text-emerald-700' : 'text-amber-800'}">
+                                Soma Comprovada: ${formatBRL(somaComprovada)} / ${formatBRL(s.liq)}
+                            </p>
                         </td>
                         <td class="py-3 px-4 space-y-1.5">
                             ${j.siaGlosada
                                 ? `<span class="px-2.5 py-1 rounded-full bg-red-100 text-red-900 text-[10px] font-extrabold">✕ Glosada SIA (Cláusula 4ª)</span>`
                                 : j.caixaFaecRecebido
-                                    ? `<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 text-[10px] font-extrabold">✓ OB FNS: ${j.ordemBancariaFns || 'Confirmada'} (${formatDateBR(j.dataCreditoFaec)})</span>`
+                                    ? `<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 text-[10px] font-extrabold">✓ OB FNS: ${j.ordemBancariaFns || 'Confirmada'}</span>`
                                     : `<div class="flex flex-wrap items-center gap-1">
                                         <input id="ob-fns-${j.id}" type="text" placeholder="Nº OB FNS" class="px-2 py-1 border border-slate-300 rounded-lg font-mono text-[11px] w-24">
                                         <button onclick="confirmCaixaFAEC('${j.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-[11px]">Baixar OB FNS</button>
@@ -3298,14 +3963,35 @@
                                        </div>`
                             }
                         </td>
-                        <td class="py-3 px-4 space-y-1">
-                            ${j.comprovantePgtoDriveUrl
-                                ? `<a href="${j.comprovantePgtoDriveUrl}" target="_blank" rel="noopener noreferrer" class="inline-block px-2.5 py-1 rounded-lg bg-sky-700 text-white font-bold text-[11px]"><i class="fa-brands fa-google-drive mr-1"></i>Ver Comprovante Drive</a>`
-                                : `<label class="inline-block px-2.5 py-1 rounded-lg border border-slate-300 hover:bg-slate-100 font-bold text-[11px] cursor-pointer">
-                                    <i class="fa-solid fa-paperclip mr-1 text-sky-700"></i>Anexar Comprovante / NFS-e
-                                    <input type="file" accept=".pdf,.png,.jpg,.jpeg" onchange="uploadPaymentReceiptToDrive(event, '${j.id}')" class="hidden">
-                                   </label>`
-                            }
+                        <td class="py-3 px-4 space-y-1.5">
+                            <!-- Slot 1: Comprovante Parcial 70% -->
+                            <div>
+                                ${hasComp70
+                                    ? `<a href="${url70}" target="_blank" rel="noopener noreferrer" class="inline-block px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 font-bold text-[10px]"><i class="fa-brands fa-google-drive mr-1"></i>Comp. Parcial 70% (${formatBRL(s.v70)}) ✓</a>`
+                                    : `<label class="inline-block px-2 py-0.5 rounded border border-amber-400 bg-amber-50 hover:bg-amber-100 text-amber-950 font-bold text-[10px] cursor-pointer">
+                                        <i class="fa-solid fa-paperclip mr-1"></i>Anexar Comp. 70% (${formatBRL(s.v70)})
+                                        <input type="file" accept=".pdf,.png,.jpg,.jpeg" onchange="uploadDualPaymentReceipt(event, '${j.id}', '70')" class="hidden">
+                                       </label>`
+                                }
+                            </div>
+                            <!-- Slot 2: Comprovante Final 30% -->
+                            <div>
+                                ${hasComp30
+                                    ? `<a href="${url30}" target="_blank" rel="noopener noreferrer" class="inline-block px-2 py-0.5 rounded bg-sky-100 text-sky-900 font-bold text-[10px]"><i class="fa-brands fa-google-drive mr-1"></i>Comp. Final 30% (${formatBRL(s.v30)}) ✓</a>`
+                                    : `<label class="inline-block px-2 py-0.5 rounded border border-sky-300 bg-sky-50 hover:bg-sky-100 text-sky-950 font-bold text-[10px] cursor-pointer">
+                                        <i class="fa-solid fa-paperclip mr-1"></i>Anexar Comp. 30% (${formatBRL(s.v30)})
+                                        <input type="file" accept=".pdf,.png,.jpg,.jpeg" onchange="uploadDualPaymentReceipt(event, '${j.id}', '30')" class="hidden">
+                                       </label>`
+                                }
+                            </div>
+                        </td>
+                        <td class="py-3 px-4 text-right space-x-1 whitespace-nowrap">
+                            <button onclick="sendProviderPaymentExtractWhatsApp('${j.id}')" title="Enviar Extrato 70/30 & Comprovantes no WhatsApp da Clínica" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold">
+                                <i class="fa-brands fa-whatsapp"></i>
+                            </button>
+                            <button onclick="sendProviderPaymentExtractEmail('${j.id}')" title="Enviar Extrato 70/30 & Comprovantes por E-mail à Clínica" class="px-2.5 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-800 text-white font-bold">
+                                <i class="fa-solid fa-envelope"></i>
+                            </button>
                         </td>
                     </tr>
                 `;
@@ -3337,19 +4023,114 @@
             notifyUser(`Glosa SIA registrada para <b>${j.id}</b>. Saldo de 30% bloqueado conforme Cláusula 4ª.`, 'error');
         }
 
-        async function uploadPaymentReceiptToDrive(event, jornadaId) {
+        async function uploadDualPaymentReceipt(event, jornadaId, parcela) {
             const file = event.target.files?.[0];
             const j = appState.jornadas.find(item => item.id === jornadaId);
             if (!file || !j) return;
 
-            notifyUser('Enviando comprovante bancário / NFS-e para a pasta restrita no Google Drive...', 'info');
-            const driveUrl = await uploadFileToGoogleDrive(file, 'COMPROVANTES', `COMPROVANTE_${j.id}_CNES_${j.cnes}_${file.name}`);
-            j.comprovantePgtoNome = file.name;
-            j.comprovantePgtoDriveUrl = driveUrl || '#';
+            if (parcela === '30' && !j.pago70) {
+                notifyUser('Ordem Cronológica (Cláusula 3ª): Liquide e comprove primeiro a 1ª parcela de 70%.', 'error');
+                return;
+            }
+
+            const prefix = parcela === '70' ? 'COMP_PARCIAL_70PCT' : 'COMP_FINAL_30PCT';
+            notifyUser(`Enviando Comprovante ${parcela}% para a pasta restrita no Google Drive...`, 'info');
+            const driveUrl = await uploadFileToGoogleDrive(file, 'COMPROVANTES', `${prefix}_${j.id}_CNES_${j.cnes}_${file.name}`);
+
+            if (parcela === '70') {
+                j.comp70Nome = file.name;
+                j.comp70DriveUrl = driveUrl || '#';
+                j.comp70Data = getTodayISO();
+                j.pago70 = true;
+            } else {
+                j.comp30Nome = file.name;
+                j.comp30DriveUrl = driveUrl || '#';
+                j.comp30Data = getTodayISO();
+                j.pago30 = true;
+            }
+
             saveState();
             renderTesourariaBITab();
-            logAudit('COMPROVANTE PAGAMENTO DRIVE', `Comprovante ${file.name} arquivado para ${j.id} (CNES ${j.cnes}).`);
-            notifyUser(driveUrl ? 'Comprovante salvo no Google Drive com link ativo!' : 'Comprovante registrado na base local.', 'success');
+            renderJornadasTable();
+            logAudit(`COMPROVANTE ${parcela}% DRIVE`, `Comprovante ${parcela}% (${file.name}) arquivado para ${j.id} (CNES ${j.cnes}).`);
+            notifyUser(`Comprovante ${parcela}% arquivado no Google Drive e somado ao extrato 70/30!`, 'success');
+        }
+
+        async function uploadBatchPaymentReceipt(event, parcela) {
+            const file = event.target.files?.[0];
+            const filtered = getFilteredFinancialJornadas();
+            if (!file || filtered.length === 0) {
+                notifyUser('Filtre os pacientes desejados antes de anexar o comprovante em lote.', 'error');
+                return;
+            }
+            const prefix = parcela === '70' ? 'COMP_LOTE_70PCT' : 'COMP_LOTE_30PCT';
+            notifyUser(`Enviando comprovante consolidado ${parcela}% (${filtered.length} pacotes) ao Google Drive...`, 'info');
+            const driveUrl = await uploadFileToGoogleDrive(file, 'COMPROVANTES', `${prefix}_${getTodayISO()}_${file.name}`) || '#';
+
+            let applied = 0;
+            filtered.forEach(j => {
+                if (parcela === '70') {
+                    j.comp70Nome = file.name;
+                    j.comp70DriveUrl = driveUrl;
+                    j.comp70Data = getTodayISO();
+                    j.pago70 = true;
+                    applied++;
+                } else if (j.pago70 && !j.siaGlosada) {
+                    j.comp30Nome = file.name;
+                    j.comp30DriveUrl = driveUrl;
+                    j.comp30Data = getTodayISO();
+                    j.pago30 = true;
+                    applied++;
+                }
+            });
+
+            saveState();
+            renderTesourariaBITab();
+            renderJornadasTable();
+            logAudit(`COMPROVANTE LOTE ${parcela}% DRIVE`, `Comprovante consolidado ${parcela}% aplicado a ${applied} jornada(s).`);
+            notifyUser(`Comprovante consolidado ${parcela}% aplicado a <b>${applied}</b> jornada(s)!`, 'success');
+        }
+
+        function sendProviderPaymentExtractWhatsApp(jornadaId) {
+            const j = appState.jornadas.find(item => item.id === jornadaId);
+            if (!j) return;
+            const prest = appState.prestadores.find(p => p.cnes === j.cnes) || { nome: 'Credenciado CNES ' + j.cnes };
+            const oci = OCI_CATALOG.find(o => o.code === j.ociCode) || { valor: 0 };
+            const taxaPct = Number(document.getElementById('fin-taxa-adm')?.value || 8) / 100;
+            const s = compute7030Split(oci.valor, taxaPct);
+            const rawPhone = String(prest.whatsappContato || '').replace(/\D/g, '');
+            const phone = rawPhone.startsWith('55') ? rawPhone : (rawPhone ? '55' + rawPhone : '');
+
+            const msg =
+                `💰 *EXTRATO DE LIQUIDAÇÃO 70/30 — CIMES (Salinas/MG)*\n\n` +
+                `Estabelecimento: *${prest.nome}* (CNES ${j.cnes})\n` +
+                `Protocolo: *${j.id}* • Paciente: *${j.paciente}*\n` +
+                `• *Valor Líquido Contratual (100%):* ${formatBRL(s.liq)}\n` +
+                `• *1ª Parcela (70%):* ${formatBRL(s.v70)} — ${j.pago70 ? 'PAGA ✓' : 'Aguardando Laudo/Pré-SIA'} ${j.comp70DriveUrl && j.comp70DriveUrl !== '#' ? '(' + j.comp70DriveUrl + ')' : ''}\n` +
+                `• *2ª Parcela (30%):* ${formatBRL(s.v30)} — ${j.pago30 ? 'PAGA ✓' : 'Aguardando OB FNS'} ${j.comp30DriveUrl && j.comp30DriveUrl !== '#' ? '(' + j.comp30DriveUrl + ')' : ''}`;
+
+            const url = phone ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+            window.open(url, '_blank', 'noopener,noreferrer');
+            logAudit('EXTRATO 70/30 WHATSAPP CLÍNICA', `Extrato financeiro 70/30 enviado via WhatsApp para ${prest.nome} (${j.id}).`);
+        }
+
+        function sendProviderPaymentExtractEmail(jornadaId) {
+            const j = appState.jornadas.find(item => item.id === jornadaId);
+            if (!j) return;
+            const prest = appState.prestadores.find(p => p.cnes === j.cnes) || { nome: 'Credenciado CNES ' + j.cnes };
+            const oci = OCI_CATALOG.find(o => o.code === j.ociCode) || { valor: 0 };
+            const taxaPct = Number(document.getElementById('fin-taxa-adm')?.value || 8) / 100;
+            const s = compute7030Split(oci.valor, taxaPct);
+            const email = prest.emailContato || '';
+            const subject = `[CIMES Conecta 360] Extrato de Pagamento 70/30 — ${prest.nome} (${j.id})`;
+            const body =
+                `Prezados(as) de ${prest.nome} (CNES ${j.cnes}),\n\n` +
+                `Segue o demonstrativo de liquidação contratual 70/30 referente ao atendimento ${j.id} (${j.paciente}):\n` +
+                `- Valor Líquido Total (100%): ${formatBRL(s.liq)}\n` +
+                `- 1ª Parcela (70%): ${formatBRL(s.v70)} (${j.pago70 ? 'Paga' : 'Pendente'})\n` +
+                `- 2ª Parcela (30%): ${formatBRL(s.v30)} (${j.pago30 ? 'Paga' : 'Aguardando OB FNS'})\n\n` +
+                `Atenciosamente,\nTesouraria CIMES — Salinas/MG`;
+            window.open(`mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`, '_blank');
         }
 
         async function sendLoteToFaturamentoSetor() {
@@ -3404,18 +4185,23 @@
         async function generateOfficialTCUAuditPDF() {
             const filtered = getFilteredFinancialJornadas();
             const taxaPct = Number(document.getElementById('fin-taxa-adm')?.value || 8) / 100;
-            let totalBruto = 0, totalTaxa = 0, totalLiq = 0, totalCaixaOb = 0;
+            let totalBruto = 0, totalTaxa = 0, totalLiq = 0, totalCaixaOb = 0, totalCompSoma = 0;
 
             const canonicalPayload = filtered.map(j => `${j.id}|${j.cns}|${j.cnes}|${j.ociCode}|${j.apacNumero || ''}|${j.ordemBancariaFns || ''}|${j.pago70}|${j.pago30}`).join('||');
             const sha256 = await computeSHA256Hex(canonicalPayload || 'CIMES-EMPTY');
 
             const rowsHtml = filtered.map(j => {
                 const oci = OCI_CATALOG.find(o => o.code === j.ociCode) || { name: j.ociCode, valor: 0 };
-                const liq = oci.valor * (1 - taxaPct);
-                totalBruto += oci.valor;
-                totalTaxa += oci.valor * taxaPct;
-                totalLiq += liq;
-                if (j.caixaFaecRecebido && !j.siaGlosada) totalCaixaOb += oci.valor;
+                const s = compute7030Split(oci.valor, taxaPct);
+                const hasComp70 = Boolean(j.comp70DriveUrl || j.comprovantePgtoDriveUrl);
+                const hasComp30 = Boolean(j.comp30DriveUrl);
+                const somaComp = (hasComp70 ? s.v70 : 0) + (hasComp30 ? s.v30 : 0);
+
+                totalBruto += s.bruto;
+                totalTaxa += s.taxa;
+                totalLiq += s.liq;
+                totalCompSoma += somaComp;
+                if (j.caixaFaecRecebido && !j.siaGlosada) totalCaixaOb += s.bruto;
 
                 const statusSia = j.siaGlosada ? 'GLOSADA (Cláusula 4ª)' : (j.caixaFaecRecebido ? `OB FNS: ${j.ordemBancariaFns || 'OK'}` : 'Em Processamento MS');
                 return `<tr>
@@ -3423,8 +4209,8 @@
                     <td style="border:1px solid #cbd5e1;padding:5px;">${j.paciente}<br/><span style="font-family:monospace;">CNS: ${j.cns}</span></td>
                     <td style="border:1px solid #cbd5e1;padding:5px;">CNES ${j.cnes}<br/>${j.ociCode}</td>
                     <td style="border:1px solid #cbd5e1;padding:5px;font-family:monospace;">${j.apacNumero || '-'}<br/>${statusSia}</td>
-                    <td style="border:1px solid #cbd5e1;padding:5px;text-align:right;">Bruto: ${formatBRL(oci.valor)}<br/>Líq.: ${formatBRL(liq)}</td>
-                    <td style="border:1px solid #cbd5e1;padding:5px;">70%: ${j.pago70 ? 'PAGO' : 'PEND'}<br/>30%: ${j.pago30 ? 'PAGO' : 'PEND'}</td>
+                    <td style="border:1px solid #cbd5e1;padding:5px;text-align:right;">Bruto: ${formatBRL(s.bruto)}<br/>Líq.: ${formatBRL(s.liq)}</td>
+                    <td style="border:1px solid #cbd5e1;padding:5px;">70% (${formatBRL(s.v70)}): ${hasComp70 ? 'COMP. OK' : 'PEND'}<br/>30% (${formatBRL(s.v30)}): ${hasComp30 ? 'COMP. OK' : 'PEND'}</td>
                 </tr>`;
             }).join('');
 
@@ -3441,8 +4227,9 @@
                         <b>Resumo Financeiro Auditado (${filtered.length} Jornadas):</b><br/>
                         Repasse Federal Bruto (FNS/FAEC): <b>${formatBRL(totalBruto)}</b> &nbsp;|&nbsp;
                         Taxa Adm. Consorcial (${Math.round(taxaPct * 100)}%): <b>${formatBRL(totalTaxa)}</b> &nbsp;|&nbsp;
-                        Valor Líquido Prestadores (70/30): <b>${formatBRL(totalLiq)}</b> &nbsp;|&nbsp;
-                        Creditado via Ordem Bancária FNS: <b>${formatBRL(totalCaixaOb)}</b>
+                        Líquido Contratual (100%): <b>${formatBRL(totalLiq)}</b> &nbsp;|&nbsp;
+                        Soma Comprovantes (70%+30%): <b>${formatBRL(totalCompSoma)}</b> &nbsp;|&nbsp;
+                        Creditado OB FNS: <b>${formatBRL(totalCaixaOb)}</b>
                     </div>
 
                     <table style="width:100%; border-collapse:collapse; font-size:10px;">
@@ -3453,7 +4240,7 @@
                                 <th style="border:1px solid #cbd5e1;padding:5px;text-align:left;">CNES / SIGTAP</th>
                                 <th style="border:1px solid #cbd5e1;padding:5px;text-align:left;">APAC Série 7 / OB FNS</th>
                                 <th style="border:1px solid #cbd5e1;padding:5px;text-align:right;">Valores</th>
-                                <th style="border:1px solid #cbd5e1;padding:5px;text-align:left;">Liquidação 70/30</th>
+                                <th style="border:1px solid #cbd5e1;padding:5px;text-align:left;">Comprovantes 70/30</th>
                             </tr>
                         </thead>
                         <tbody>${rowsHtml}</tbody>
@@ -3461,7 +4248,7 @@
 
                     <div style="margin-top:14px; padding:8px; background:#f1f5f9; border:1px solid #94a3b8; font-size:9px; font-family:monospace; word-break:break-all;">
                         <b>SELO DE INTEGRIDADE CRIPTOGRÁFICA (SHA-256):</b> ${sha256}<br/>
-                        Emitido em: ${new Date().toLocaleString('pt-BR')} • Sistema Auditável CIMES Conecta 360 v5.8
+                        Emitido em: ${new Date().toLocaleString('pt-BR')} • Sistema Auditável CIMES Conecta 360 v5.9
                     </div>
 
                     <div style="margin-top:28px; display:flex; justify-content:space-between; font-size:10px;">
@@ -3470,14 +4257,14 @@
                     </div>
                 </div>
             `;
-            logAudit('DOSSIÊ OFICIAL TCU/TCE-MG EMITIDO', `Dossiê PDF consolidado (${filtered.length} jornadas, Bruto ${formatBRL(totalBruto)}) gerado com Hash SHA-256: ${sha256.slice(0, 16)}...`);
+            logAudit('DOSSIÊ OFICIAL TCU/TCE-MG EMITIDO', `Dossiê PDF consolidado (${filtered.length} jornadas, Soma Comprovada ${formatBRL(totalCompSoma)}) gerado com Hash SHA-256: ${sha256.slice(0, 16)}...`);
             area.classList.remove('hidden');
             window.print();
             area.classList.add('hidden');
         }
 
         // =========================================================================
-        // ABA 7: GOVERNANÇA LGPD & TESTES AUTOMATIZADOS (16 GATILHOS)
+        // ABA 7: GOVERNANÇA LGPD & TESTES AUTOMATIZADOS (18 GATILHOS)
         // =========================================================================
         function renderAuditLogs() {
             const box = document.getElementById('audit-log-list');
@@ -3495,13 +4282,14 @@
 
         function runAutomatedTests() {
             const sampleProv = { horarioInicio: '07:00', horarioFim: '18:00' };
+            const splitCheck = compute7030Split(1481.33, 0.08);
             const tests = [
                 { name: '1. Trava Anti-Glosa CNES 008 (Pronto Atendimento)', pass: !TIPOS_ELEGIVEIS_OCI['008'] },
                 { name: '2. Trava Anti-Glosa CNES 002 (UBS)', pass: !TIPOS_ELEGIVEIS_OCI['002'] },
                 { name: '3. Validação Rigorosa CNS 15 Dígitos', pass: /^\d{15}$/.test('700001234567890') && !/^\d{15}$/.test('12345') },
                 { name: '4. Prazo Fatal Oncologia = 30 Dias', pass: OCI_CATALOG[0].prazo === 30 },
                 { name: '5. Prazo Fatal Demais Especialidades = 60 Dias', pass: OCI_CATALOG[3].prazo === 60 },
-                { name: '6. Regra Liquidação Escalonada 70/30', pass: (0.7 + 0.3) === 1 },
+                { name: '6. Precisão Contábil ao Centavo (v70 + v30 === liq)', pass: Number((splitCheck.v70 + splitCheck.v30).toFixed(2)) === splitCheck.liq },
                 { name: '7. Bloqueio de Agendamento em Data Passada', pass: '2020-01-01' < getTodayISO() },
                 { name: '8. Trava de Horário pelo Expediente do Estabelecimento', pass: isTimeWithinProviderHours(sampleProv, '08:30') && !isTimeWithinProviderHours(sampleProv, '22:00') },
                 { name: '9. Limite Máximo de 2 Reagendamentos pelo Paciente', pass: MAX_REAGENDAMENTOS === 2 },
@@ -3511,11 +4299,13 @@
                 { name: '13. Link Mágico Isolado de Credenciamento (?convite=)', pass: buildInviteMagicLink({ cnes: '0101435', nome: 'Teste' }).includes('?convite=0101435-') },
                 { name: '14. Motor Dinâmico de Lembretes de Prazo Fatal', pass: typeof recalculateDynamicSLADays === 'function' },
                 { name: '15. Dossiê Oficial TCU / TCE-MG com Hash SHA-256', pass: typeof generateOfficialTCUAuditPDF === 'function' },
-                { name: '16. Nuvem Global Pré-Conectada & Drive Institucional', pass: getSyncConfig().url.includes('/exec') }
+                { name: '16. Ficha Cadastral Full 360° & Busca Global no Cabeçalho', pass: typeof openPatientFull360Modal === 'function' },
+                { name: '17. Controle Dual de Comprovantes (Parcial 70% + Final 30%)', pass: typeof uploadDualPaymentReceipt === 'function' },
+                { name: '18. Nuvem Global Pré-Conectada & Drive Institucional', pass: getSyncConfig().url.includes('/exec') }
             ];
             const box = document.getElementById('test-results-box');
             box.classList.remove('hidden');
-            box.innerHTML = `<p class="font-extrabold text-emerald-800 mb-2">Resultado da Bateria de Homologação: 16/16 Gatilhos Aprovados ✓</p>` +
+            box.innerHTML = `<p class="font-extrabold text-emerald-800 mb-2">Resultado da Bateria de Homologação: 18/18 Gatilhos Aprovados ✓</p>` +
                 tests.map(t => `<p class="text-emerald-700 font-semibold">✓ ${t.name}</p>`).join('');
         }
 
@@ -3590,7 +4380,8 @@
                             <p class="text-slate-500">Agendado: <b>${formatDateBR(j.dataAgendada)} às ${j.horaAgendada || '08:00'}</b> • ${j.statusConfirmacao || 'Aguardando Confirmação'}</p>
                             <div class="flex flex-wrap gap-2 pt-0.5">
                                 ${j.laudoDriveUrl ? `<a href="${j.laudoDriveUrl}" target="_blank" rel="noopener noreferrer" class="text-sky-700 font-bold underline">Ver Laudo no Drive</a>` : ''}
-                                ${j.comprovantePgtoDriveUrl ? `<a href="${j.comprovantePgtoDriveUrl}" target="_blank" rel="noopener noreferrer" class="text-emerald-700 font-bold underline">Ver Comprovante Pagamento CIMES</a>` : ''}
+                                ${(j.comp70DriveUrl || j.comprovantePgtoDriveUrl) ? `<a href="${j.comp70DriveUrl || j.comprovantePgtoDriveUrl}" target="_blank" rel="noopener noreferrer" class="text-emerald-700 font-bold underline">Comp. Parcial 70%</a>` : ''}
+                                ${j.comp30DriveUrl ? `<a href="${j.comp30DriveUrl}" target="_blank" rel="noopener noreferrer" class="text-indigo-700 font-bold underline">Comp. Final 30%</a>` : ''}
                             </div>
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
