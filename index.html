@@ -41,7 +41,7 @@
             <div>
                 <div class="flex items-center gap-2 flex-wrap">
                     <h1 class="text-base md:text-lg font-extrabold tracking-tight">CIMES Conecta 360</h1>
-                    <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-[10px] font-extrabold">PRODUÇÃO v6.0 • Conformidade MS</span>
+                    <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-[10px] font-extrabold">PRODUÇÃO v6.1 • Auditoria TCU Gov</span>
                 </div>
                 <p class="text-[11px] text-slate-300">Orquestrador OCI • APAC Série 7 (Mód. 11) • Arquivo Magnético SIA & Conciliação FNS</p>
             </div>
@@ -1985,8 +1985,19 @@
                         </button>
                     </div>
                 </div>
+                ${j.siaGlosada ? `<div class="p-2.5 rounded-xl bg-red-50 border border-red-200 flex items-center justify-between"><span class="text-red-800 font-bold">APAC marcada com Glosa SIA.</span><button onclick="clearJornadaGlosa('${j.id}')" class="px-3 py-1 rounded-lg bg-red-600 text-white font-bold">Reverter Glosa</button></div>` : ''}
             `;
             document.getElementById('modal-raiox')?.classList.remove('hidden');
+        }
+
+        function clearJornadaGlosa(jornadaId) {
+            const j = appState.jornadas.find(item => item.id === jornadaId);
+            if (!j) return;
+            j.siaGlosada = false;
+            saveState();
+            renderTesourariaBITab();
+            openRaioX(jornadaId);
+            notifyUser('Glosa revertida com sucesso!', 'success');
         }
 
         function liquidar70PorCento(jornadaId) {
