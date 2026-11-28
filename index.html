@@ -148,6 +148,9 @@
                         <p class="text-xs text-slate-500">Contagem regressiva em tempo real (30d/60d), marcos preventivos (Dia 15/35), lembretes 72h/24h e aceite de agenda individual ou em lote pela clínica.</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="openBulkPatientContactsModal()" class="px-3.5 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold shadow-sm">
+                            <i class="fa-solid fa-address-book mr-1.5"></i> Cadastro & WhatsApp em Massa
+                        </button>
                         <button id="btn-autopilot" onclick="toggleAutopilot()" class="px-3.5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold shadow-sm">
                             <i class="fa-solid fa-robot mr-1.5 text-amber-400"></i> Piloto Automático: <span id="autopilot-label">OFF</span>
                         </button>
@@ -670,264 +673,47 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- PORTAL 2: MUNICÍPIO CONSORCIADO                                       -->
+    <!-- MODAL: CADASTRO & SANEAMENTO DE WHATSAPP EM MASSA                     -->
     <!-- ===================================================================== -->
-    <div id="portal-municipio" class="hidden flex-1 overflow-y-auto p-4 md:p-6 max-w-6xl mx-auto w-full space-y-5">
-        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs flex flex-wrap items-center justify-between gap-3">
-            <div>
-                <span class="px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-900 text-[10px] font-extrabold">PORTAL DO MUNICÍPIO CONSORCIADO</span>
-                <h2 class="text-lg font-extrabold text-navy-900 mt-1">Solicitação de OCI com Trava de Protocolo APS</h2>
+    <div id="modal-bulk-contacts" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-4xl w-full p-5 shadow-2xl border border-slate-200 space-y-4 max-h-[90vh] flex flex-col text-xs">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-3 shrink-0">
+                <div>
+                    <h3 class="text-base font-extrabold text-navy-900"><i class="fa-solid fa-address-book text-sky-700 mr-1.5"></i> Cadastro Individual & Saneamento de WhatsApp em Massa</h3>
+                    <p class="text-[11px] text-slate-500">Corrija números de WhatsApp, CNS ou dados cadastrais de múltiplos pacientes de uma só vez e salve na Planilha Google.</p>
+                </div>
+                <button onclick="closeModal('modal-bulk-contacts')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-base"></i></button>
             </div>
-            <div class="flex items-center gap-2 text-xs">
-                <label class="font-bold text-slate-600">Município:</label>
-                <select id="mun-portal-city" onchange="renderMunicipioPortal()" class="px-3 py-2 border border-slate-300 rounded-xl bg-white font-bold">
-                    <option value="Salinas">Salinas/MG</option>
-                    <option value="Taiobeiras">Taiobeiras/MG</option>
-                    <option value="Rubelita">Rubelita/MG</option>
-                    <option value="Novorizonte">Novorizonte/MG</option>
-                    <option value="Santa Cruz de Salinas">Santa Cruz de Salinas/MG</option>
-                    <option value="Fruta de Leite">Fruta de Leite/MG</option>
-                    <option value="Rio Pardo de Minas">Rio Pardo de Minas/MG</option>
-                </select>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <input id="bulk-contact-search" type="text" oninput="renderBulkPatientContactsTable()" placeholder="Filtrar por nome, protocolo, município ou telefone..." class="flex-1 min-w-[200px] px-3 py-2 border border-slate-300 rounded-xl">
+                <label class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 font-bold text-amber-900 cursor-pointer">
+                    <input id="bulk-only-missing-wa" type="checkbox" onchange="renderBulkPatientContactsTable()">
+                    <span>Apenas sem WhatsApp / Inválido</span>
+                </label>
             </div>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            <div class="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-4 shadow-xs space-y-3 text-xs">
-                <h3 class="text-sm font-extrabold text-navy-900">Novo Encaminhamento Municipal</h3>
-                <div>
-                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Nome Completo do Paciente *</label>
-                    <input id="mun-pac-nome" type="text" placeholder="Nome completo conforme Cartão SUS" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
-                </div>
-                <div class="grid grid-cols-2 gap-2">
-                    <div>
-                        <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">CNS (15 dígitos) *</label>
-                        <input id="mun-pac-cns" type="text" maxlength="15" placeholder="15 dígitos numéricos" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono">
-                    </div>
-                    <div>
-                        <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">CPF *</label>
-                        <input id="mun-pac-cpf" type="text" maxlength="14" placeholder="000.000.000-00" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono">
-                    </div>
-                </div>
-                <div>
-                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">WhatsApp do Paciente (Mensagem Acolhedora 1-Clique) *</label>
-                    <input id="mun-pac-whats" type="text" placeholder="(38) 99999-0000" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
-                </div>
-                <div>
-                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Pacote OCI Solicitado *</label>
-                    <select id="mun-pac-oci" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white"></select>
-                </div>
-
-                <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 space-y-2">
-                    <p class="font-extrabold text-amber-900"><i class="fa-solid fa-lock mr-1"></i> Trava Obrigatória APS (Portaria PMAE):</p>
-                    <label class="flex items-start gap-2 cursor-pointer">
-                        <input id="mun-chk-exames" type="checkbox" class="mt-0.5 rounded">
-                        <span>Exames prévios obrigatórios da Atenção Primária anexados à guia.</span>
-                    </label>
-                    <label class="flex items-start gap-2 cursor-pointer">
-                        <input id="mun-chk-res" type="checkbox" class="mt-0.5 rounded">
-                        <span>Comprovante de residência no município consorciado validado.</span>
-                    </label>
-                </div>
-
-                <button onclick="submitMunicipioPedido()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold shadow-sm">
-                    <i class="fa-solid fa-paper-plane mr-1.5"></i> Enviar para Regulação CIMES
-                </button>
+            <div class="overflow-y-auto flex-1 border border-slate-200 rounded-xl">
+                <table class="w-full text-left border-collapse">
+                    <thead class="bg-slate-100 border-b border-slate-200 text-[10px] font-extrabold uppercase text-slate-600 sticky top-0">
+                        <tr>
+                            <th class="py-2.5 px-3">Protocolo / Origem</th>
+                            <th class="py-2.5 px-3">Nome Completo do Paciente</th>
+                            <th class="py-2.5 px-3">CNS (15 dígitos)</th>
+                            <th class="py-2.5 px-3">WhatsApp (DDD + Número)</th>
+                            <th class="py-2.5 px-3 text-right">Ação Rápida</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bulk-contacts-tbody" class="divide-y divide-slate-200"></tbody>
+                </table>
             </div>
-
-            <div class="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-4 shadow-xs space-y-3">
-                <h3 class="text-sm font-extrabold text-navy-900">Pacientes Acompanhados pelo Município</h3>
-                <div id="mun-jornadas-list" class="space-y-2.5 text-xs"></div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ===================================================================== -->
-    <!-- PORTAL 3: PRESTADOR CREDENCIADO                                       -->
-    <!-- ===================================================================== -->
-    <div id="portal-credenciado" class="hidden flex-1 overflow-y-auto p-4 md:p-6 max-w-6xl mx-auto w-full space-y-5">
-        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs flex flex-wrap items-center justify-between gap-3">
-            <div>
-                <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[10px] font-extrabold">PORTAL DO ESTABELECIMENTO CREDENCIADO</span>
-                <h2 class="text-lg font-extrabold text-navy-900 mt-1">Agenda do Dia (Aceite em Lote), Protocolo de Laudo PDF (Drive) & Extrato 70/30</h2>
-            </div>
-            <div class="flex items-center gap-2 text-xs">
-                <label class="font-bold text-slate-600">Estabelecimento:</label>
-                <select id="cred-portal-cnes" onchange="renderCredenciadoPortal()" class="px-3 py-2 border border-slate-300 rounded-xl bg-white font-bold max-w-xs"></select>
-            </div>
-        </div>
-
-        <div id="cred-portal-body" class="space-y-4"></div>
-    </div>
-
-    <!-- ===================================================================== -->
-    <!-- PORTAL 4: FUTURO CREDENCIADO (CHAMAMENTO PERMANENTE & LINK MÁGICO)    -->
-    <!-- ===================================================================== -->
-    <div id="portal-edital" class="hidden flex-1 overflow-y-auto p-4 md:p-6 max-w-5xl mx-auto w-full space-y-5">
-        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs flex flex-wrap items-center justify-between gap-3">
-            <div class="space-y-1">
-                <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-extrabold">EDITAL DE CREDENCIAMENTO PERMANENTE • LEI 14.133/2021, ART. 79</span>
-                <h2 class="text-lg font-extrabold text-navy-900">Adesão de Novos Estabelecimentos à Rede OCI CIMES (Salinas & Região)</h2>
-                <p class="text-xs text-slate-600">Valide seus dados CNES, baixe o Contrato Jurídico completo (70/30 + LGPD), assine no Gov.br e poste o PDF para arquivamento automático no Google Drive.</p>
-            </div>
-            <button onclick="downloadEditalContratoJuridico()" class="px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-extrabold shadow-sm">
-                <i class="fa-solid fa-file-arrow-down mr-1.5"></i> Baixar / Imprimir Contrato Jurídico Completo
-            </button>
-        </div>
-
-        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs space-y-4 text-xs">
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div>
-                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Código CNES (7 dígitos) *</label>
-                    <input id="edital-cnes" type="text" maxlength="7" oninput="validateEditalForm()" placeholder="7 dígitos numéricos" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono">
-                </div>
-                <div>
-                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Município (MG) *</label>
-                    <input id="edital-mun" type="text" value="Salinas" oninput="validateEditalForm()" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
-                </div>
-                <div>
-                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Classificação CNES *</label>
-                    <select id="edital-tipo" onchange="validateEditalForm()" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white">
-                        <option value="005">005 - Hospital Geral</option>
-                        <option value="004">004 - Policlínica</option>
-                        <option value="036">036 - Clínica / Centro de Especialidade</option>
-                        <option value="039">039 - Laboratório / Unidade SADT</option>
-                        <option value="007">007 - Hospital Especializado</option>
-                        <option value="008">008 - Pronto Atendimento (BLOQUEADO)</option>
-                    </select>
-                </div>
-                <div class="sm:col-span-2">
-                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Razão Social / Nome Fantasia *</label>
-                    <input id="edital-nome" type="text" oninput="validateEditalForm()" placeholder="Razão Social ou Nome Fantasia conforme CNES" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
-                </div>
-                <div>
-                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Capacidade Mensal (Vagas OCI)</label>
-                    <input id="edital-vagas" type="number" value="30" min="5" max="500" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
-                </div>
-                <div>
-                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Início Expediente Atendimento *</label>
-                    <input id="edital-hora-ini" type="time" value="07:00" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
-                </div>
-                <div>
-                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Término Expediente Atendimento *</label>
-                    <input id="edital-hora-fim" type="time" value="18:00" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
-                </div>
-                <div>
-                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Código / Protocolo Gov.br</label>
-                    <input id="edital-govbr-proto" type="text" placeholder="Ex.: ITI-2026-88492" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono">
-                </div>
-                <div class="sm:col-span-3">
-                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Anexar Contrato Jurídico Assinado (PDF / P7S Gov.br — Salvo no Google Drive) *</label>
-                    <input id="edital-contrato-pdf" type="file" accept=".pdf,.p7s" onchange="handleEditalFileSelect(event)" class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-sky-50 file:text-sky-900 hover:file:bg-sky-100 border border-slate-300 rounded-xl p-1">
-                    <p id="edital-file-status" class="text-[10px] text-slate-500 mt-1">Baixe a Minuta Jurídica acima, assine no Gov.br e anexe o arquivo assinado aqui.</p>
-                </div>
-            </div>
-
-            <div id="edital-check-box" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1"></div>
-
-            <label class="flex items-start gap-2 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 cursor-pointer">
-                <input id="edital-aceite-7030" type="checkbox" class="mt-0.5 rounded">
-                <span>Declaro ciência e aceite integral do <b>Edital Permanente CIMES (Art. 79 Lei 14.133/2021)</b>, da remuneração por pacote concluído no prazo fatal, da <b>Liquidação Escalonada 70/30</b>, da vedação à subcontratação e do <b>DPA LGPD</b>, tendo assinado a minuta via <b>assinador.iti.br</b>.</span>
-            </label>
-
-            <div class="flex flex-wrap justify-between items-center gap-2">
-                <a href="https://assinador.iti.br" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-bold inline-flex items-center">
-                    <i class="fa-solid fa-signature mr-1.5"></i> 1. Abrir Assinador Gov.br
-                </a>
-                <button id="btn-submit-edital" onclick="submitEditalCredenciamento()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold shadow-sm">
-                    <i class="fa-solid fa-paper-plane mr-1.5"></i> 2. Postar Contrato no Drive & Protocolar
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ===================================================================== -->
-    <!-- PORTAL 5: CARTÃO ISOLADO DE CONFIRMAÇÃO DO PACIENTE (?confirmar=...)  -->
-    <!-- ===================================================================== -->
-    <div id="portal-paciente-confirm" class="hidden flex-1 overflow-y-auto p-4 md:p-6 max-w-lg mx-auto w-full flex flex-col justify-center">
-        <div id="paciente-confirm-card" class="bg-white border border-slate-200 rounded-3xl p-6 shadow-xl space-y-4 text-xs"></div>
-    </div>
-
-    <!-- ===================================================================== -->
-    <!-- PORTAL 6: AGENDA DO ESTABELECIMENTO (?agenda_cnes= ou ?lote_cnes=)    -->
-    <!-- ===================================================================== -->
-    <div id="portal-clinica-agenda" class="hidden flex-1 overflow-y-auto p-4 md:p-6 max-w-3xl mx-auto w-full space-y-4">
-        <div id="clinica-agenda-card" class="bg-white border border-slate-200 rounded-3xl p-6 shadow-xl space-y-4 text-xs"></div>
-    </div>
-
-    <!-- ===================================================================== -->
-    <!-- MODAL: PIN ÚNICO DO CONSÓRCIO                                         -->
-    <!-- ===================================================================== -->
-    <div id="modal-operator-pin" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 space-y-3 text-xs">
-            <div class="flex items-center justify-between">
-                <h3 class="text-sm font-extrabold text-navy-900"><i class="fa-solid fa-key text-amber-500 mr-1.5"></i> Destravar Painel Equipe CIMES</h3>
-                <button onclick="closeModal('modal-operator-pin')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            <p class="text-slate-600">Esta sessão está isolada no modo externo (LGPD). Informe o PIN institucional único do Consórcio CIMES:</p>
-            <input id="operator-pin-input" type="password" onkeydown="if(event.key==='Enter') unlockOperatorSession()" placeholder="PIN do Consórcio" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono">
-            <button onclick="unlockOperatorSession()" class="w-full py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-extrabold">Destravar Acesso Operador</button>
-        </div>
-    </div>
-
-    <!-- ===================================================================== -->
-    <!-- MODAL: CONVITE AUTOMÁTICO (E-MAIL GOOGLE + WHATSAPP WEB 1-CLIQUE)      -->
-    <!-- ===================================================================== -->
-    <div id="modal-invite-cnes" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl border border-slate-200 space-y-4 text-xs">
-            <div class="flex items-center justify-between">
-                <h3 class="text-base font-extrabold text-navy-900"><i class="fa-solid fa-paper-plane text-sky-700 mr-1.5"></i> Convite & Validação de Estabelecimento CNES</h3>
-                <button onclick="closeModal('modal-invite-cnes')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-base"></i></button>
-            </div>
-            <div id="invite-cnes-header" class="p-3 rounded-xl bg-slate-50 border border-slate-200"></div>
-            <div class="space-y-3">
-                <div>
-                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">E-mail Oficial do Estabelecimento (Disparo Automático via Google) *</label>
-                    <input id="invite-cnes-email" type="email" placeholder="diretoria@hospital.com.br" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
-                </div>
-                <div>
-                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">WhatsApp da Direção / Faturamento (Opcional — Abre WhatsApp Web 1-Clique)</label>
-                    <input id="invite-cnes-whats" type="text" placeholder="(38) 99999-0000" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
-                </div>
-                <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 space-y-1">
-                    <p class="text-[10px] font-extrabold text-amber-900 uppercase">Link Mágico Isolado (Sem acesso a pacientes):</p>
-                    <input id="invite-magic-link-preview" type="text" readonly class="w-full px-2.5 py-1.5 text-[11px] font-mono bg-white border border-amber-300 rounded-lg text-navy-900">
-                </div>
-                <div class="flex flex-wrap justify-between gap-2 pt-2">
-                    <button onclick="openInviteWhatsAppWeb()" class="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold">
-                        <i class="fa-brands fa-whatsapp mr-1"></i> Enviar via WhatsApp Web (1-Clique)
-                    </button>
-                    <button id="btn-send-invite-email" onclick="sendInviteEmailAuto()" class="px-4 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-extrabold">
-                        <i class="fa-solid fa-envelope mr-1"></i> Disparar E-mail Automático
+            <div class="flex flex-wrap justify-between items-center gap-2 pt-2 border-t border-slate-200 shrink-0">
+                <span class="text-[11px] text-slate-500">Todas as alterações ficam registradas na Trilha de Auditoria LGPD.</span>
+                <div class="flex gap-2">
+                    <button onclick="closeModal('modal-bulk-contacts')" class="px-4 py-2 rounded-xl border border-slate-300 font-bold">Fechar</button>
+                    <button onclick="saveAllBulkPatientContacts()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold">
+                        <i class="fa-solid fa-check-double mr-1"></i> Salvar Alterações em Massa
                     </button>
                 </div>
             </div>
-        </div>
-    </div>
-
-    <!-- ===================================================================== -->
-    <!-- MODAL: COMUNICAR ESTABELECIMENTO (INDIVIDUAL OU LOTE DO DIA)          -->
-    <!-- ===================================================================== -->
-    <div id="modal-clinica-notify" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl border border-slate-200 space-y-4 text-xs">
-            <div class="flex items-center justify-between border-b border-slate-200 pb-3">
-                <h3 class="text-base font-extrabold text-navy-900"><i class="fa-solid fa-hospital text-sky-700 mr-1.5"></i> Comunicação de Agenda com Estabelecimento</h3>
-                <button onclick="closeModal('modal-clinica-notify')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-base"></i></button>
-            </div>
-            <div id="clinica-notify-body" class="space-y-3"></div>
-        </div>
-    </div>
-
-    <!-- ===================================================================== -->
-    <!-- MODAL: RAIO-X DA JORNADA, DUPLA CONFIRMAÇÃO & SANEAMENTO CNS          -->
-    <!-- ===================================================================== -->
-    <div id="modal-raiox" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-2xl w-full p-5 shadow-2xl border border-slate-200 space-y-4 max-h-[90vh] overflow-y-auto text-xs">
-            <div class="flex items-center justify-between border-b border-slate-200 pb-3">
-                <h3 id="raiox-title" class="text-base font-extrabold text-navy-900">Raio-X da Jornada OCI</h3>
-                <button onclick="closeModal('modal-raiox')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-base"></i></button>
-            </div>
-            <div id="raiox-body" class="space-y-4"></div>
         </div>
     </div>
 
@@ -2425,6 +2211,9 @@
                             <p class="font-extrabold text-navy-900">${j.paciente}</p>
                             <p class="text-[11px] font-mono text-slate-500">${j.id} • ${j.municipio}/MG</p>
                             <p class="text-[11px] font-mono ${cnsOk ? 'text-emerald-700' : 'text-red-700 font-extrabold'}">CNS: ${j.cns} ${cnsOk ? '✓' : '(INVÁLIDO)'}</p>
+                            <p class="text-[11px] font-mono ${String(j.whatsapp || '').replace(/\D/g, '').length >= 10 ? 'text-slate-600' : 'text-amber-700 font-bold'}">
+                                <i class="fa-brands fa-whatsapp text-emerald-600 mr-1"></i>${j.whatsapp ? formatPhoneBR(j.whatsapp) : 'Sem WhatsApp (Editar)'}
+                            </p>
                         </td>
                         <td class="py-3 px-4 space-y-1">
                             <p class="font-bold text-slate-800">${oci.name}</p>
@@ -2583,69 +2372,29 @@
 
             document.getElementById('raiox-title').textContent = `Raio-X Auditável — ${j.id} (${j.paciente})`;
             document.getElementById('raiox-body').innerHTML = `
-                <div class="grid grid-cols-2 gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
                     <div><span class="text-slate-500">Paciente:</span> <b>${j.paciente}</b></div>
                     <div><span class="text-slate-500">Município:</span> <b>${j.municipio}/MG</b></div>
                     <div><span class="text-slate-500">Pacote OCI:</span> <b>${oci.name}</b></div>
                     <div><span class="text-slate-500">Agendamento:</span> <b>${formatDateBR(j.dataAgendada)} às ${j.horaAgendada || '08:00'}</b></div>
                 </div>
 
-                <!-- Dupla Confirmação & Reagendamento -->
-                <div class="p-3.5 rounded-xl bg-sky-50 border border-sky-200 space-y-2.5">
+                <!-- Correção Individual de WhatsApp & Cadastro do Paciente -->
+                <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-2">
                     <div class="flex flex-wrap items-center justify-between gap-2">
-                        <p class="font-extrabold text-navy-900">Dupla Confirmação (Clínica + Paciente • Reagendamentos: ${reagUsados}/${MAX_REAGENDAMENTOS})</p>
-                        <span class="px-2 py-0.5 rounded-full bg-white border border-sky-300 text-[10px] font-extrabold text-sky-900">${j.statusConfirmacao || 'Aguardando Confirmação'}</span>
+                        <p class="font-extrabold text-emerald-950"><i class="fa-brands fa-whatsapp text-emerald-600 mr-1"></i> Cadastro & Correção Individual de WhatsApp do Paciente</p>
+                        <span class="text-[10px] font-mono text-emerald-800">Atual: ${j.whatsapp ? formatPhoneBR(j.whatsapp) : 'Não informado'}</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                        <input id="raiox-pac-nome" type="text" value="${j.paciente}" placeholder="Nome completo" class="sm:col-span-6 px-3 py-1.5 border border-emerald-300 rounded-lg bg-white font-semibold">
+                        <input id="raiox-pac-whats" type="text" value="${formatPhoneBR(j.whatsapp || '')}" placeholder="(38) 99999-0000" class="sm:col-span-6 px-3 py-1.5 border border-emerald-300 rounded-lg bg-white font-mono">
                     </div>
                     <div class="flex flex-wrap gap-2">
-                        <button onclick="manualConfirmClinic('${j.id}'); openRaioX('${j.id}');" class="px-3 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-800 text-white font-bold">
-                            🏥 Confirmar Clínica
+                        <button onclick="savePatientContactFromRaioX('${j.id}', false)" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold">
+                            <i class="fa-solid fa-floppy-disk mr-1"></i> Salvar Cadastro & WhatsApp
                         </button>
-                        <button onclick="manualConfirmPatient('${j.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold">
-                            💚 Confirmar Paciente
-                        </button>
-                        <button onclick="openWhatsAppBlindado('${j.id}')" class="px-3 py-1.5 rounded-lg bg-navy-900 hover:bg-navy-800 text-white font-bold">
-                            <i class="fa-brands fa-whatsapp mr-1 text-emerald-400"></i> WhatsApp Acolhedor
-                        </button>
-                    </div>
-                    ${reagUsados < MAX_REAGENDAMENTOS ? `
-                        <div class="pt-2 border-t border-sky-200 space-y-1.5">
-                            <p class="text-[11px] font-bold text-slate-700">Reagendar pelo Operador (Expediente ${hrs.inicio} às ${hrs.fim} • Restam ${MAX_REAGENDAMENTOS - reagUsados} opções):</p>
-                            <div class="flex flex-wrap gap-2">
-                                <input id="raiox-reag-date" type="date" min="${getTodayISO()}" value="${j.dataAgendada || getTodayISO()}" class="px-2.5 py-1.5 border border-sky-300 rounded-lg bg-white">
-                                <select id="raiox-reag-time" class="px-2.5 py-1.5 border border-sky-300 rounded-lg bg-white">${slotOpts}</select>
-                                <button onclick="operatorRescheduleJornada('${j.id}')" class="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-500 text-navy-950 font-extrabold">
-                                    Salvar Reagendamento (${reagUsados + 1}/${MAX_REAGENDAMENTOS})
-                                </button>
-                            </div>
-                        </div>
-                    ` : `<p class="text-[11px] text-red-700 font-bold">Limite máximo de ${MAX_REAGENDAMENTOS} reagendamentos atingido.</p>`}
-                    <p class="text-[10px] text-slate-500 break-all font-mono">Link do paciente: ${confirmUrl}</p>
-                </div>
-
-                <div class="p-3.5 rounded-xl border ${cnsOk ? 'bg-emerald-50 border-emerald-200' : 'bg-red-50 border-red-200'} space-y-2">
-                    <p class="font-extrabold ${cnsOk ? 'text-emerald-900' : 'text-red-900'}">
-                        ${cnsOk ? '✓ Malha Fina CNS Aprovada (15 dígitos válidos)' : '✕ BLOQUEIO MALHA PRÉ-SIA: CNS Inválido (Exige 15 dígitos)'}
-                    </p>
-                    <div class="flex gap-2">
-                        <input id="raiox-cns-input" type="text" maxlength="15" value="${j.cns}" class="flex-1 px-3 py-1.5 border border-slate-300 rounded-lg font-mono bg-white">
-                        <button onclick="saveSanitizedCNS('${j.id}')" class="px-3 py-1.5 rounded-lg bg-navy-900 text-white font-bold">Sanear CNS</button>
-                    </div>
-                </div>
-
-                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-                    <div class="flex items-center justify-between">
-                        <p class="font-extrabold text-navy-900">Gatilhos Financeiros 70/30 & Laudo no Google Drive</p>
-                        ${j.laudoDriveUrl ? `<a href="${j.laudoDriveUrl}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-sky-100 text-sky-900 font-bold underline">Abrir Laudo PDF no Drive</a>` : ''}
-                    </div>
-                    <div class="flex flex-wrap gap-2">
-                        <button onclick="toggleLaudoEntregue('${j.id}')" class="px-3 py-2 rounded-xl ${j.laudoEntregue ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-400 text-navy-950'} font-extrabold">
-                            ${j.laudoEntregue ? '✓ Laudo PDF Protocolado' : '1. Protocolar Laudo PDF'}
-                        </button>
-                        <button onclick="liberar70('${j.id}')" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold">
-                            2. Auditar & Liberar 70%
-                        </button>
-                        <button onclick="faturarAPAC30('${j.id}')" class="px-3 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-extrabold">
-                            3. Fechar APAC Série 7 & Pagar 30%
+                        <button onclick="savePatientContactFromRaioX('${j.id}', true)" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold">
+                            <i class="fa-brands fa-whatsapp mr-1"></i> Salvar & Reenviar Mensagem Agora
                         </button>
                     </div>
                 </div>
@@ -2712,16 +2461,125 @@
             notifyUser('CNS saneado para 15 dígitos com sucesso!', 'success');
         }
 
-        function toggleLaudoEntregue(jornadaId) {
+        function formatPhoneBR(raw) {
+            const digits = String(raw || '').replace(/\D/g, '');
+            const clean = digits.startsWith('55') && digits.length >= 12 ? digits.slice(2) : digits;
+            if (clean.length === 11) return `(${clean.slice(0, 2)}) ${clean.slice(2, 7)}-${clean.slice(7)}`;
+            if (clean.length === 10) return `(${clean.slice(0, 2)}) ${clean.slice(2, 6)}-${clean.slice(6)}`;
+            return clean;
+        }
+
+        function savePatientContactFromRaioX(jornadaId, resendAfter) {
             const j = appState.jornadas.find(item => item.id === jornadaId);
             if (!j) return;
-            j.laudoEntregue = true;
-            j.etapa = 'Laudo PDF Protocolado (Pronto 70%)';
+            const novoNome = (document.getElementById('raiox-pac-nome')?.value || '').trim();
+            const rawWa = (document.getElementById('raiox-pac-whats')?.value || '').replace(/\D/g, '');
+            const cleanWa = rawWa.startsWith('55') && rawWa.length >= 12 ? rawWa.slice(2) : rawWa;
+
+            if (!novoNome) {
+                notifyUser('O nome do paciente não pode ficar vazio.', 'error');
+                return;
+            }
+            if (cleanWa.length < 10 || cleanWa.length > 11) {
+                notifyUser('Informe um WhatsApp válido com DDD + 8 ou 9 dígitos (Ex.: 38 99999-0000).', 'error');
+                return;
+            }
+
+            const oldWa = j.whatsapp || 'vazio';
+            j.paciente = novoNome;
+            j.whatsapp = cleanWa;
             saveState();
             renderJornadasTable();
             openRaioX(jornadaId);
-            logAudit('LAUDO PDF PROTOCOLADO', `Laudo clínico protocolado para ${j.paciente} (${j.id}).`);
-            notifyUser('Laudo PDF protocolado! Gatilho 70% habilitado para auditoria.', 'success');
+            logAudit('CORREÇÃO CONTATO PACIENTE', `Cadastro/WhatsApp de ${j.paciente} (${j.id}) atualizado de [${oldWa}] para [${formatPhoneBR(cleanWa)}].`);
+            notifyUser(`WhatsApp de <b>${j.paciente}</b> atualizado para <b>${formatPhoneBR(cleanWa)}</b>!`, 'success');
+            if (resendAfter) openWhatsAppBlindado(jornadaId);
+        }
+
+        function openBulkPatientContactsModal() {
+            renderBulkPatientContactsTable();
+            document.getElementById('modal-bulk-contacts')?.classList.remove('hidden');
+        }
+
+        function renderBulkPatientContactsTable() {
+            const tbody = document.getElementById('bulk-contacts-tbody');
+            if (!tbody) return;
+            const q = (document.getElementById('bulk-contact-search')?.value || '').trim().toLowerCase();
+            const onlyMissing = document.getElementById('bulk-only-missing-wa')?.checked;
+
+            const unified = [
+                ...appState.jornadas.map(j => ({ source: 'JORNADA', ref: j })),
+                ...appState.filaMunicipal.map(f => ({ source: 'FILA', ref: f }))
+            ].filter(item => {
+                const r = item.ref;
+                const waDigits = String(r.whatsapp || '').replace(/\D/g, '');
+                if (onlyMissing && waDigits.length >= 10) return false;
+                if (q && !(
+                    (r.paciente || '').toLowerCase().includes(q) ||
+                    (r.id || '').toLowerCase().includes(q) ||
+                    (r.municipio || '').toLowerCase().includes(q) ||
+                    waDigits.includes(q)
+                )) return false;
+                return true;
+            });
+
+            if (unified.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-500">Nenhum paciente encontrado para o filtro atual.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = unified.map(({ source, ref }) => `
+                <tr class="hover:bg-slate-50" data-bulk-source="${source}" data-bulk-id="${ref.id}">
+                    <td class="py-2.5 px-3">
+                        <span class="px-2 py-0.5 rounded ${source === 'JORNADA' ? 'bg-navy-900 text-white' : 'bg-sky-100 text-sky-900'} text-[10px] font-bold">${ref.id}</span>
+                        <p class="text-[10px] text-slate-500 mt-0.5">${ref.municipio}/MG</p>
+                    </td>
+                    <td class="py-2.5 px-3">
+                        <input type="text" data-field="paciente" value="${ref.paciente || ''}" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg font-semibold">
+                    </td>
+                    <td class="py-2.5 px-3">
+                        <input type="text" maxlength="15" data-field="cns" value="${ref.cns || ''}" class="w-36 px-2.5 py-1.5 border border-slate-300 rounded-lg font-mono">
+                    </td>
+                    <td class="py-2.5 px-3">
+                        <input type="text" data-field="whatsapp" value="${formatPhoneBR(ref.whatsapp || '')}" placeholder="(38) 99999-0000" class="w-40 px-2.5 py-1.5 border border-emerald-300 rounded-lg font-mono">
+                    </td>
+                    <td class="py-2.5 px-3 text-right">
+                        ${source === 'JORNADA'
+                            ? `<button onclick="openWhatsAppBlindado('${ref.id}')" title="Testar Envio WhatsApp" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold"><i class="fa-brands fa-whatsapp"></i></button>`
+                            : `<span class="text-[10px] text-slate-400 font-bold">Na Fila</span>`
+                        }
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function saveAllBulkPatientContacts() {
+            const rows = document.querySelectorAll('#bulk-contacts-tbody tr[data-bulk-id]');
+            let updatedCount = 0;
+            rows.forEach(tr => {
+                const source = tr.getAttribute('data-bulk-source');
+                const id = tr.getAttribute('data-bulk-id');
+                const list = source === 'JORNADA' ? appState.jornadas : appState.filaMunicipal;
+                const item = list.find(x => x.id === id);
+                if (!item) return;
+
+                const newNome = (tr.querySelector('input[data-field="paciente"]')?.value || '').trim();
+                const newCns = (tr.querySelector('input[data-field="cns"]')?.value || '').replace(/\D/g, '');
+                const rawWa = (tr.querySelector('input[data-field="whatsapp"]')?.value || '').replace(/\D/g, '');
+                const cleanWa = rawWa.startsWith('55') && rawWa.length >= 12 ? rawWa.slice(2) : rawWa;
+
+                if (newNome) item.paciente = newNome;
+                if (newCns.length === 15) item.cns = newCns;
+                if (cleanWa.length >= 10 && cleanWa.length <= 11) item.whatsapp = cleanWa;
+                updatedCount++;
+            });
+
+            saveState();
+            refreshAllViews();
+            if (!document.getElementById('tab-2')?.classList.contains('hidden')) renderCaptacaoTab();
+            closeModal('modal-bulk-contacts');
+            logAudit('SANEAMENTO CADASTRO EM MASSA', `${updatedCount} cadastro(s) de pacientes (Nome, CNS e WhatsApp) atualizados em lote.`);
+            notifyUser(`${updatedCount} cadastro(s) atualizados com sucesso e sincronizados com a Planilha Google!`, 'success');
         }
 
         function liberar70(jornadaId) {
