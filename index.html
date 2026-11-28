@@ -644,11 +644,16 @@
                 <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-4">
                     <div>
                         <h1 class="text-lg font-extrabold text-navy-900">Governança LGPD (Lei nº 13.709/2018), Trilha de Auditoria & Testes</h1>
-                        <p class="text-xs text-slate-500">Registro imutável de operações críticas, validação de Política Zero CID e suíte de testes automatizados.</p>
+                        <p class="text-xs text-slate-500">Registro imutável de operações críticas, validação de Política Zero CID, suíte QA e limpeza segura do banco para testes.</p>
                     </div>
-                    <button onclick="runAutomatedTests()" class="px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-extrabold shadow-sm">
-                        <i class="fa-solid fa-vial-circle-check mr-1"></i> Executar Suíte de Testes (QA)
-                    </button>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="openResetDatabaseModal()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-sm">
+                            <i class="fa-solid fa-broom mr-1"></i> Zerar / Limpar Banco para Testes
+                        </button>
+                        <button onclick="runAutomatedTests()" class="px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-extrabold shadow-sm">
+                            <i class="fa-solid fa-vial-circle-check mr-1"></i> Executar Suíte de Testes (QA)
+                        </button>
+                    </div>
                 </div>
                 <div id="qa-results-box" class="hidden bg-emerald-50 border border-emerald-200 p-4 rounded-2xl text-xs text-emerald-900 space-y-1"></div>
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
@@ -2924,77 +2929,68 @@
             `;
         }
 
-        // =====================================================================
-        // PORTAL EXCLUSIVO DO PACIENTE (?confirmar=PROTOCOLO)
-        // =====================================================================
-        function renderPatientMagicPortal(protocolo) {
-            const card = document.getElementById('portal-paciente-card');
-            if (!card) return;
-            const cleanId = String(protocolo || '').trim().toUpperCase();
-            const j = state.jornadas.find(x => x.id.toUpperCase() === cleanId);
-
-            if (!j) {
-                card.innerHTML = `<div class="text-center py-6 space-y-2"><h2 class="text-lg font-extrabold text-navy-900">Agendamento não localizado</h2><p class="text-xs text-slate-500">Verifique o link enviado pela Central de Regulação CIMES.</p></div>`;
-                return;
-            }
-            const p = state.prestadores.find(x => x.cnes === j.cnes);
-            card.innerHTML = `
-                <div class="border-b border-slate-100 pb-3">
-                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800">SUS • CONSÓRCIO DE SAÚDE CIMES (ZERO CID)</span>
-                    <h2 class="text-lg font-extrabold text-navy-900 mt-1">Olá, ${maskPatientLGPD(j.paciente)}!</h2>
-                    <p class="text-xs text-slate-500">Confirme sua presença ou solicite reagendamento diretamente à regulação:</p>
-                </div>
-                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5 text-xs">
-                    <div><b>Protocolo:</b> <span class="font-mono">${j.id}</span></div>
-                    <div><b>Data e Horário:</b> ${j.dataAgendada || '-'} às ${j.horaAgendada || '-'}</div>
-                    <div><b>Unidade de Atendimento:</b> ${p ? p.nome : 'Unidade Credenciada'} (${p ? p.municipio : 'Salinas'}/MG)</div>
-                    <div><b>Endereço:</b> ${p?.endereco || 'Conforme guia municipal'}</div>
-                    <div><b>Status Atual:</b> <span class="font-extrabold text-sky-700">${j.statusConfirmacao}</span></div>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-                    <button onclick="patientMagicConfirm('${j.id}')" class="px-4 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold shadow">✅ Confirmar Minha Presença</button>
-                    <button onclick="document.getElementById('pac-resched-box').classList.toggle('hidden')" class="px-4 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-navy-950 font-extrabold shadow">📅 Solicitar Nova Data / Horário</button>
-                </div>
-                <div id="pac-resched-box" class="hidden p-4 rounded-2xl bg-amber-50 border border-amber-200 space-y-2.5 text-xs">
-                    <div class="font-extrabold text-amber-900">Propor Nova Data / Turno Preferencial:</div>
-                    <div class="grid grid-cols-2 gap-2">
-                        <input id="pac-prop-data" type="date" class="px-3 py-2 border border-amber-300 rounded-xl bg-white">
-                        <select id="pac-prop-turno" class="px-3 py-2 border border-amber-300 rounded-xl bg-white font-bold">
-                            <option value="Manhã (07h-12h)">Manhã (07h-12h)</option>
-                            <option value="Tarde (13h-17h)">Tarde (13h-17h)</option>
-                        </select>
+        function openResetDatabaseModal() {
+            const body = document.getElementById('modal-raiox-body');
+            if (!body) return;
+            body.innerHTML = `
+                <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+                    <div>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-100 text-rose-800">MANUTENÇÃO & HOMOLOGAÇÃO DE TESTES</span>
+                        <h3 class="text-base font-extrabold text-navy-900 mt-1">Limpar Base de Dados para Novos Testes</h3>
                     </div>
-                    <input id="pac-prop-motivo" type="text" placeholder="Motivo (ex: Transporte TFD Municipal / Trabalho)" class="w-full px-3 py-2 border border-amber-300 rounded-xl bg-white">
-                    <button onclick="patientMagicProposeReschedule('${j.id}')" class="w-full py-2.5 rounded-xl bg-navy-900 text-white font-extrabold">Enviar Solicitação de Nova Data</button>
+                    <button onclick="closeModal('modal-raiox')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <p class="text-xs text-slate-600">Escolha o nível de limpeza desejado. Se a Planilha Google estiver vinculada, o banco na nuvem também será atualizado imediatamente:</p>
+                <div class="space-y-2.5 text-xs">
+                    <button onclick="executeDatabaseReset('OPERACIONAL')" class="w-full p-3.5 rounded-2xl border-2 border-amber-300 bg-amber-50 hover:bg-amber-100 text-left space-y-1">
+                        <div class="font-extrabold text-navy-900">1. Limpar Apenas Movimentações (Recomendado)</div>
+                        <div class="text-[11px] text-slate-600">Zera pacientes, fila APS, agendamentos, APACs e financeiro 70/30, mantendo os estabelecimentos CNES e a Tabela SIGTAP prontos para uso.</div>
+                    </button>
+                    <button onclick="executeDatabaseReset('TOTAL')" class="w-full p-3.5 rounded-2xl border-2 border-rose-300 bg-rose-50 hover:bg-rose-100 text-left space-y-1">
+                        <div class="font-extrabold text-rose-900">2. Zerar Banco Completamente (Estabelecimentos + Pacientes)</div>
+                        <div class="text-[11px] text-rose-700">Remove todos os pacientes e prestadores de demonstração para você importar o CSV oficial do CNES do zero.</div>
+                    </button>
                 </div>
             `;
+            document.getElementById('modal-raiox')?.classList.remove('hidden');
         }
 
-        function patientMagicConfirm(id) {
-            const j = state.jornadas.find(x => x.id === id);
-            if (!j) return;
-            j.statusConfirmacao = 'CONFIRMADO';
-            logAudit('PACIENTE_CONFIRMOU_LINK', `Paciente confirmou presença via link mágico (${j.id}).`);
-            saveState();
-            renderPatientMagicPortal(id);
-            notifyUser('Presença confirmada com sucesso! Agradecemos a confirmação.', 'success');
+        async function executeDatabaseReset(mode) {
+            state.jornadas = [];
+            state.filaMunicipal = [];
+            if (mode === 'TOTAL') {
+                state.prestadores = [];
+            } else {
+                state.prestadores.forEach(p => {
+                    if (p.status === 'CREDENCIADO') {
+                        p.slotsLivres = Number(p.capacidade || 30);
+                    }
+                });
+            }
+            state.auditLogs = [{
+                timestamp: new Date().toLocaleString('pt-BR'),
+                evento: 'BANCO_ZERADO_TESTES',
+                detalhe: `Base limpa no modo ${mode} para início da rodada de testes.`
+            }];
+
+            saveState(false);
+            const cfg = getCloudConfig();
+            if (cfg.url) {
+                try {
+                    await fetch(cfg.url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({ token: cfg.token, forceEmpty: true, state })
+                    });
+                } catch (e) {}
+            }
+            closeModal('modal-raiox');
+            refreshAllViews();
+            notifyUser(`Banco limpo com sucesso (Modo <b>${mode}</b>)! Pronto para iniciar os testes.`, 'success');
         }
 
-        function patientMagicProposeReschedule(id) {
-            const j = state.jornadas.find(x => x.id === id);
-            if (!j) return;
-            const dt = document.getElementById('pac-prop-data')?.value || '';
-            const turno = document.getElementById('pac-prop-turno')?.value || '';
-            const motivo = document.getElementById('pac-prop-motivo')?.value || 'Solicitado pelo paciente';
-            j.statusConfirmacao = 'REAGENDAMENTO_SOLICITADO';
-            j.propostaPacienteData = `${dt} (${turno})`;
-            j.propostaPacienteMotivo = motivo;
-            logAudit('PACIENTE_PROPOS_REAGENDAMENTO', `Paciente propôs ${dt} (${turno}) para ${j.id}: ${motivo}`);
-            saveState();
-            renderPatientMagicPortal(id);
-            notifyUser('Solicitação de nova data enviada para a Central de Regulação CIMES!', 'success');
-        }
-
+        // =====================================================================
+        // PORTAL EXCLUSIVO DO PACIENTE (?confirmar=PROTOCOLO)
         // =====================================================================
         // PORTAL PRESTADOR CREDENCIADO (?lote_cnes=CNES)
         // =====================================================================
