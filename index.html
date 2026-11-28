@@ -27,8 +27,8 @@
         body { font-family: 'Inter', sans-serif; background-color: #F4F7FA; color: #0F172A; }
         .tab-panel { display: none; }
         .tab-panel.active { display: block; animation: fadeIn 0.2s ease-out; }
-        .portal-view { display: none; }
-        .portal-view.active { display: block; animation: fadeIn 0.25s ease-out; }
+        .portal-view:not(.active) { display: none !important; }
+        .portal-view.active { animation: fadeIn 0.25s ease-out; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
         .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
         .custom-scroll::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 999px; }
@@ -1402,11 +1402,25 @@
 
         async function fetchLiveCNESFromDATASUS(cnes) {
             const cleanCnes = String(cnes || '').replace(/\D/g, '').padStart(7, '0');
+            const cfg = getCloudConfig();
             notifyUser(`Consultando CNES ${cleanCnes} na Base Nacional do Ministério da Saúde...`, 'success');
             try {
-                const res = await fetch(`https://apidadosabertos.saude.gov.br/cnes/estabelecimentos/${cleanCnes}`);
-                if (!res.ok) throw new Error('CNES não localizado na API pública');
-                const data = await res.json();
+                let data = null;
+                if (cfg.url) {
+                    const resProxy = await fetch(cfg.url, {
+                        method: 'POST',
+                        body: JSON.stringify({ token: cfg.token, action: 'fetch_cnes_ms', cnes: cleanCnes })
+                    });
+                    const jsonProxy = await resProxy.json();
+                    if (jsonProxy && jsonProxy.ok && jsonProxy.data) {
+                        data = jsonProxy.data;
+                    }
+                }
+                if (!data) {
+                    const res = await fetch(`https://apidadosabertos.saude.gov.br/cnes/estabelecimentos/${cleanCnes}`);
+                    if (!res.ok) throw new Error('CNES não localizado na API pública');
+                    data = await res.json();
+                }
                 if (data.nome_fantasia || data.nome_razao_social) {
                     document.getElementById('cnes-ed-nome').value = data.nome_fantasia || data.nome_razao_social;
                 }
@@ -1422,7 +1436,7 @@
                 }
                 notifyUser(`Dados oficiais do CNES <b>${cleanCnes}</b> carregados direto do Ministério da Saúde! Clique em <b>Salvar Cadastro CNES</b>.`, 'success');
             } catch (e) {
-                notifyUser('Consulta direta bloqueada pelo navegador ou CNES inativo. Use o botão <b>Portal CNESWeb ↗</b> ao lado.', 'error');
+                notifyUser('Vincule a URL do Apps Script na engrenagem (⚙️) para consulta CNES sem bloqueio CORS, ou use o botão <b>Portal CNESWeb ↗</b>.', 'error');
             }
         }
 
@@ -1437,12 +1451,18 @@
                 const sep = lines[0].includes(';') ? ';' : ',';
                 const headers = lines[0].split(sep).map(h => h.replace(/"/g, '').trim().toUpperCase());
                 const idxCnes = headers.indexOf('CO_CNES');
+                const idxUnid = headers.indexOf('CO_UNIDADE');
                 const idxNome = headers.indexOf('NO_FANTASIA') !== -1 ? headers.indexOf('NO_FANTASIA') : headers.indexOf('NO_RAZAO_SOCIAL');
+                const idxRazao = headers.indexOf('NO_RAZAO_SOCIAL');
                 const idxMun = headers.indexOf('CO_MUNICIPIO_GESTOR');
                 const idxTipo = headers.indexOf('TP_UNIDADE');
-                const idxCnpj = headers.indexOf('NU_CNPJ');
+                const idxCnpj = headers.indexOf('NU_CNPJ') !== -1 ? headers.indexOf('NU_CNPJ') : headers.indexOf('NU_CNPJ_MANTENEDORA');
                 const idxTel = headers.indexOf('NU_TELEFONE');
+                const idxEmail = headers.indexOf('NO_EMAIL');
                 const idxLog = headers.indexOf('NO_LOGRADOURO');
+                const idxNum = headers.indexOf('NU_ENDERECO');
+                const idxBairro = headers.indexOf('NO_BAIRRO');
+                const idxCep = headers.indexOf('CO_CEP');
 
                 const ibgeMap = {
                     '315700': 'Salinas', '316800': 'Taiobeiras', '315450': 'Rio Pardo de Minas',
@@ -1458,13 +1478,21 @@
                     const mun6 = String(cols[idxMun] || '').slice(0, 6);
                     if (!ibgeMap[mun6]) continue;
                     const cnes = String(cols[idxCnes] || '').padStart(7, '0');
-                    const nome = cols[idxNome] || ('ESTABELECIMENTO ' + cnes);
+                    const nome = cols[idxNome] || (idxRazao !== -1 ? cols[idxRazao] : '') || ('ESTABELECIMENTO ' + cnes);
                     const tp = String(cols[idxTipo] || '').padStart(3, '0');
                     const isApsOrFarm = ['001', '002', '043'].includes(tp);
+                    const endCompleto = [
+                        idxLog !== -1 ? cols[idxLog] : '',
+                        idxNum !== -1 ? cols[idxNum] : '',
+                        idxBairro !== -1 ? cols[idxBairro] : '',
+                        idxCep !== -1 && cols[idxCep] ? 'CEP ' + cols[idxCep] : ''
+                    ].filter(Boolean).join(', ');
+
                     const existing = state.prestadores.find(p => p.cnes === cnes);
                     if (!existing) {
                         state.prestadores.push({
                             cnes,
+                            coUnidade: idxUnid !== -1 ? cols[idxUnid] : '',
                             nome,
                             municipio: ibgeMap[mun6],
                             tipoCodigo: tp,
@@ -1477,14 +1505,19 @@
                             slotsLivres: isApsOrFarm ? 0 : 30,
                             cnpj: idxCnpj !== -1 ? cols[idxCnpj] : '',
                             whatsapp: idxTel !== -1 ? String(cols[idxTel] || '').replace(/\D/g, '') : '',
-                            endereco: idxLog !== -1 ? cols[idxLog] : ''
+                            email: idxEmail !== -1 ? cols[idxEmail] : '',
+                            endereco: endCompleto
                         });
                         imported++;
+                    } else if (endCompleto && !existing.endereco) {
+                        existing.endereco = endCompleto;
+                        if (idxCnpj !== -1 && cols[idxCnpj]) existing.cnpj = cols[idxCnpj];
+                        if (idxTel !== -1 && cols[idxTel]) existing.whatsapp = String(cols[idxTel]).replace(/\D/g, '');
                     }
                 }
                 saveState();
                 refreshAllViews();
-                notifyUser(`${imported} estabelecimentos CNES importados da microrregião!`, 'success');
+                notifyUser(`${imported} estabelecimentos CNES importados com dados completos da microrregião!`, 'success');
             };
             reader.readAsText(file, 'ISO-8859-1');
         }
