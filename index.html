@@ -1,557 +1,4 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CIMES Conecta 360 — v6.2 PRODUÇÃO FINAL</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: { sans: ['Inter', 'sans-serif'] },
-                    colors: {
-                        navy: { 950: '#071124', 900: '#0A192F', 800: '#112240', 700: '#1D3557' },
-                        sus: { 500: '#0284C7', 600: '#0369A1', 700: '#075985' },
-                        mint: { 500: '#10B981', 600: '#059669' }
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        body { font-family: 'Inter', sans-serif; background-color: #F4F7FA; color: #0F172A; }
-        .tab-panel { display: none; }
-        .tab-panel.active { display: block; animation: fadeIn 0.2s ease-out; }
-        .portal-view:not(.active) { display: none !important; }
-        .portal-view.active { animation: fadeIn 0.25s ease-out; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-        .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
-        .custom-scroll::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 999px; }
-    </style>
-</head>
-<body class="min-h-screen flex flex-col">
-
-    <!-- CABEÇALHO INSTITUCIONAL -->
-    <header class="bg-navy-900 text-white border-b border-navy-700 sticky top-0 z-40 shadow-md">
-        <div class="max-w-[1600px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-emerald-500 flex items-center justify-center font-extrabold text-sm shadow">
-                    360°
-                </div>
-                <div>
-                    <div class="flex items-center gap-2">
-                        <h1 class="font-extrabold text-base sm:text-lg tracking-tight">CIMES Conecta 360</h1>
-                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">PRODUÇÃO v6.2 • 100% Validado</span>
-                    </div>
-                    <p class="text-[11px] text-slate-300">Orquestrador OCI • APAC Série 7 (Mód. 11) • Arquivo Magnético SIA & Conciliação FNS</p>
-                </div>
-            </div>
-
-            <!-- BUSCA GLOBAL -->
-            <div class="flex-1 max-w-md hidden lg:block">
-                <div class="relative">
-                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
-                    <input id="global-search-input" type="text" onkeyup="handleGlobalSearch(this.value)" placeholder="Ficha Full 360°: Nome, CPF, CNS ou Prot..." class="w-full pl-8 pr-3 py-1.5 rounded-xl bg-navy-800 border border-navy-700 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-sky-500">
-                    <div id="global-search-results" class="hidden absolute left-0 right-0 mt-1 bg-white text-slate-800 rounded-xl shadow-xl border border-slate-200 max-h-72 overflow-y-auto z-50"></div>
-                </div>
-            </div>
-
-            <!-- CONTROLES DE NUVEM & PORTAIS -->
-            <div class="flex flex-wrap items-center gap-2">
-                <button onclick="syncWithGoogleCloud(true)" id="btn-cloud-sync" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-xs font-bold flex items-center gap-1.5 shadow">
-                    <i class="fa-solid fa-cloud-arrow-up"></i> Nuvem Ativa
-                </button>
-                <button onclick="openCloudConfigModal()" title="Configurar URL Apps Script (/exec)" class="p-2 rounded-xl bg-navy-800 hover:bg-navy-700 border border-navy-700 text-sky-300 text-xs">
-                    <i class="fa-solid fa-gear"></i>
-                </button>
-                <button onclick="openInviteCNESModal()" title="Enviar Convite por E-mail ao Prestador CNES" class="p-2 rounded-xl bg-navy-800 hover:bg-navy-700 border border-navy-700 text-amber-300 text-xs">
-                    <i class="fa-solid fa-envelope"></i>
-                </button>
-
-                <div class="flex items-center bg-navy-800 p-1 rounded-xl border border-navy-700 text-xs font-bold">
-                    <button onclick="switchPersona('operador')" id="persona-operador" class="persona-btn px-2.5 py-1 rounded-lg bg-amber-400 text-navy-950 flex items-center gap-1">
-                        <i class="fa-solid fa-shield-halved"></i> Operador CIMES
-                    </button>
-                    <button onclick="switchPersona('municipio')" id="persona-municipio" class="persona-btn px-2.5 py-1 rounded-lg text-slate-300 hover:text-white flex items-center gap-1">
-                        <i class="fa-solid fa-hospital-user"></i> Município
-                    </button>
-                    <button onclick="switchPersona('credenciado')" id="persona-credenciado" class="persona-btn px-2.5 py-1 rounded-lg text-slate-300 hover:text-white flex items-center gap-1">
-                        <i class="fa-solid fa-user-doctor"></i> Credenciado
-                    </button>
-                    <button onclick="switchPersona('edital')" id="persona-edital" class="persona-btn px-2.5 py-1 rounded-lg text-slate-300 hover:text-white flex items-center gap-1">
-                        <i class="fa-solid fa-file-signature"></i> Futuro Credenciado
-                    </button>
-                </div>
-            </div>
-        </div>
-    </header>
-
-    <!-- ======================================================================= -->
-    <!-- 1. PORTAL OPERADOR CENTRAL CIMES (8 ABAS)                                -->
-    <!-- ======================================================================= -->
-    <div id="portal-operador" class="portal-view active flex-1 max-w-[1600px] w-full mx-auto px-4 py-5 flex flex-col lg:flex-row gap-5">
-        <!-- MENU LATERAL -->
-        <aside class="w-full lg:w-64 shrink-0 space-y-2">
-            <div class="px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-sky-700">Operador Central — Salinas</div>
-            <nav class="space-y-1">
-                <button onclick="switchTab(0)" id="nav-0" class="nav-tab w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-navy-900 text-white text-xs font-bold shadow-sm">
-                    <span class="flex items-center gap-2.5"><i class="fa-solid fa-tower-broadcast text-sky-400"></i> 1. Torre de Controle SLA</span>
-                    <span id="badge-sla" class="px-2 py-0.5 rounded-full text-[10px] bg-rose-500 text-white font-extrabold">0</span>
-                </button>
-                <button onclick="switchTab(1)" id="nav-1" class="nav-tab w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-200/70 text-xs font-bold">
-                    <span class="flex items-center gap-2.5"><i class="fa-solid fa-wand-magic-sparkles text-sky-600"></i> 2. Captação & IA Score</span>
-                    <span id="badge-fila" class="px-2 py-0.5 rounded-full text-[10px] bg-sky-100 text-sky-800 font-extrabold">0</span>
-                </button>
-                <button onclick="switchTab(2)" id="nav-2" class="nav-tab w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-200/70 text-xs font-bold">
-                    <span class="flex items-center gap-2.5"><i class="fa-solid fa-file-contract text-amber-600"></i> 3. Credenciamento Legal</span>
-                </button>
-                <button onclick="switchTab(3)" id="nav-3" class="nav-tab w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-200/70 text-xs font-bold">
-                    <span class="flex items-center gap-2.5"><i class="fa-solid fa-sitemap text-emerald-600"></i> 4. Rede & Leitor CNES</span>
-                    <span id="badge-cnes" class="px-2 py-0.5 rounded-full text-[10px] bg-slate-200 text-slate-800 font-extrabold">0</span>
-                </button>
-                <button onclick="switchTab(4)" id="nav-4" class="nav-tab w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-200/70 text-xs font-bold">
-                    <span class="flex items-center gap-2.5"><i class="fa-solid fa-calculator text-indigo-600"></i> 5. SIGTAP & Precificação</span>
-                </button>
-                <button onclick="switchTab(5)" id="nav-5" class="nav-tab w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-200/70 text-xs font-bold">
-                    <span class="flex items-center gap-2.5"><i class="fa-solid fa-file-medical text-emerald-600"></i> 6. APAC Série 7 & SIA .TXT</span>
-                </button>
-                <button onclick="switchTab(6)" id="nav-6" class="nav-tab w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-200/70 text-xs font-bold">
-                    <span class="flex items-center gap-2.5"><i class="fa-solid fa-landmark text-amber-600"></i> 7. Caixa FNS, 70/30 & TCU</span>
-                </button>
-                <button onclick="switchTab(7)" id="nav-7" class="nav-tab w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-200/70 text-xs font-bold">
-                    <span class="flex items-center gap-2.5"><i class="fa-solid fa-user-shield text-slate-600"></i> 8. Governança LGPD</span>
-                </button>
-            </nav>
-
-            <!-- CARD DE STATUS CLOUD -->
-            <div class="mt-4 p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs">
-                <div class="font-extrabold text-emerald-900">Produção v6.2 • Padrão MS/SIA</div>
-                <p id="cloud-status-text" class="text-[11px] text-emerald-700 mt-1">Conectado à Planilha Google & Drive institucional.</p>
-            </div>
-        </aside>
-
-        <!-- CONTEÚDO DAS ABAS -->
-        <main class="flex-1 min-w-0">
-
-            <!-- ABA 1: TORRE DE CONTROLE PREVENTIVA SLA -->
-            <section id="tab-0" class="tab-panel active space-y-5">
-                <div class="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <h2 class="text-xl font-extrabold text-navy-900">Torre de Controle Preventiva — Prazos Fatais (30d / 60d)</h2>
-                        <p class="text-xs text-slate-500">Monitoramento em tempo real da dupla confirmação (Estabelecimento + Paciente), lembretes preventivos e gatilhos 70/30.</p>
-                    </div>
-                    <div class="flex flex-wrap gap-2">
-                        <button onclick="openBulkSanitizeModal()" class="px-4 py-2 rounded-xl bg-sus-600 hover:bg-sus-700 text-white text-xs font-extrabold flex items-center gap-2 shadow-sm">
-                            <i class="fa-brands fa-whatsapp"></i> Cadastro & WhatsApp em Massa
-                        </button>
-                        <button onclick="openPreventiveRemindersModal()" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-navy-950 text-xs font-extrabold flex items-center gap-2 shadow-sm">
-                            <i class="fa-solid fa-bell"></i> Disparar Alertas Preventivos
-                        </button>
-                    </div>
-                </div>
-
-                <!-- KPIs TORRE SLA -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-                        <div class="text-[10px] font-extrabold uppercase text-slate-400">Carteira Ativa OCI</div>
-                        <div id="kpi-sla-carteira" class="text-2xl font-extrabold text-navy-900 mt-1">R$ 0,00</div>
-                        <div class="text-[11px] text-slate-500 mt-0.5">Monitoradas sob prazo fatal</div>
-                    </div>
-                    <div class="bg-white p-4 rounded-2xl border border-amber-200 shadow-sm">
-                        <div class="text-[10px] font-extrabold uppercase text-amber-600">Aguardando Confirmação</div>
-                        <div id="kpi-sla-pendentes" class="text-2xl font-extrabold text-amber-600 mt-1">0</div>
-                        <div class="text-[11px] text-slate-500 mt-0.5">Clínica ou paciente pendente</div>
-                    </div>
-                    <div class="bg-white p-4 rounded-2xl border border-rose-200 shadow-sm">
-                        <div class="text-[10px] font-extrabold uppercase text-rose-600">Alerta Prazo Fatal (≤ 7d)</div>
-                        <div id="kpi-sla-criticos" class="text-2xl font-extrabold text-rose-600 mt-1">0</div>
-                        <div class="text-[11px] text-slate-500 mt-0.5">Risco de perda de APAC</div>
-                    </div>
-                    <div class="bg-white p-4 rounded-2xl border border-emerald-200 shadow-sm">
-                        <div class="text-[10px] font-extrabold uppercase text-emerald-600">Gatilho 70% Liberado</div>
-                        <div id="kpi-sla-laudos" class="text-2xl font-extrabold text-emerald-600 mt-1">0</div>
-                        <div class="text-[11px] text-slate-500 mt-0.5">Com Laudo PDF no Drive</div>
-                    </div>
-                </div>
-
-                <!-- FILTROS TORRE SLA -->
-                <div class="bg-white p-3.5 rounded-2xl border border-slate-200 flex flex-wrap gap-3 items-center">
-                    <input id="sla-search" type="text" onkeyup="renderTorreSLA()" placeholder="Buscar paciente, CPF, CNS, cidade ou protocolo..." class="flex-1 min-w-[220px] px-3.5 py-2 rounded-xl border border-slate-200 text-xs">
-                    <select id="sla-risk-filter" onchange="renderTorreSLA()" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-700">
-                        <option value="ALL">Todos os Prazos / Riscos</option>
-                        <option value="CRITICO">Crítico (≤ 7 dias ou Pós-Exame)</option>
-                        <option value="PEND_CONF">Aguardando Confirmação</option>
-                        <option value="SEM_LAUDO">Atendido sem Laudo PDF</option>
-                    </select>
-                </div>
-
-                <!-- TABELA TORRE SLA -->
-                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="border-b border-slate-200 text-[10px] font-extrabold uppercase text-slate-400 bg-slate-50">
-                                <th class="py-3 px-4">Protocolo / Paciente / CNS</th>
-                                <th class="py-3 px-4">Pacote OCI & Data/Hora</th>
-                                <th class="py-3 px-4">Prestador & Expediente</th>
-                                <th class="py-3 px-4">Confirmação Clínica & Paciente</th>
-                                <th class="py-3 px-4">Semáforo SLA & 70/30</th>
-                                <th class="py-3 px-4 text-right">Lembretes & Ações</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tbody-torre-sla" class="divide-y divide-slate-100 text-xs"></tbody>
-                    </table>
-                </div>
-            </section>
-
-            <!-- ABA 2: CAPTAÇÃO & IA SCORE -->
-            <section id="tab-1" class="tab-panel space-y-5">
-                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <h2 class="text-lg font-extrabold text-navy-900">Fila Municipal Regulada & Alocação Inteligente (IA Score)</h2>
-                        <p class="text-xs text-slate-500">Pacientes encaminhados pela Atenção Primária (APS) dos municípios consorciados aguardando agendamento.</p>
-                    </div>
-                    <button onclick="switchPersona('municipio')" class="px-4 py-2 rounded-xl bg-sus-600 text-white text-xs font-extrabold">+ Inserir Paciente APS</button>
-                </div>
-                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="border-b border-slate-200 text-[10px] font-extrabold uppercase text-slate-400 bg-slate-50">
-                                <th class="py-3 px-4">Paciente / Mãe / CNS</th>
-                                <th class="py-3 px-4">Município & TFD</th>
-                                <th class="py-3 px-4">Pacote OCI Solicitado</th>
-                                <th class="py-3 px-4">Entrada APS</th>
-                                <th class="py-3 px-4 text-right">Alocação / Match CNES</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tbody-fila-municipal" class="divide-y divide-slate-100 text-xs"></tbody>
-                    </table>
-                </div>
-            </section>
-
-            <!-- ABA 3: CREDENCIAMENTO LEGAL & PARECER JURÍDICO -->
-            <section id="tab-2" class="tab-panel space-y-5">
-                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <h2 class="text-lg font-extrabold text-navy-900">Credenciamento Permanente (Lei nº 14.133/2021, Art. 79) & Parecer Jurídico</h2>
-                        <p class="text-xs text-slate-500">Gestão de contratos assinados via Gov.br / ICP-Brasil, checklist de habilitação e homologação de estabelecimentos.</p>
-                    </div>
-                    <button onclick="switchPersona('edital')" class="px-4 py-2 rounded-xl bg-amber-400 text-navy-950 text-xs font-extrabold">Abrir Portal Edital / Minuta</button>
-                </div>
-                <div id="juridico-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-            </section>
-
-            <!-- ABA 4: REDE REGIONAL & LEITOR CNES -->
-            <section id="tab-3" class="tab-panel space-y-5">
-                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <h2 class="text-lg font-extrabold text-navy-900">Rede Regional & Leitor Oficial CNES DATASUS</h2>
-                        <p class="text-xs text-slate-500">Importe o arquivo oficial <code class="bg-slate-100 px-1.5 py-0.5 rounded">tbEstabelecimento*.csv</code> com travas automáticas anti-glosa.</p>
-                    </div>
-                    <label class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer flex items-center gap-2 shadow-sm">
-                        <i class="fa-solid fa-file-csv"></i> Importar CSV Oficial CNES
-                        <input type="file" accept=".csv,.txt" onchange="handleCNESFileUpload(event)" class="hidden">
-                    </label>
-                </div>
-
-                <div class="bg-white p-3.5 rounded-2xl border border-slate-200 flex flex-wrap gap-3">
-                    <input id="cnes-search" type="text" onkeyup="renderCNESTab()" placeholder="Filtrar por nome, CNES ou município..." class="flex-1 min-w-[220px] px-3.5 py-2 rounded-xl border border-slate-200 text-xs">
-                    <select id="cnes-status-filter" onchange="renderCNESTab()" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-bold">
-                        <option value="ALL">Todos os Status</option>
-                        <option value="CREDENCIADO">Credenciados Ativos</option>
-                        <option value="BLOQUEADO">Bloqueados Anti-Glosa (APS/Farmácia)</option>
-                    </select>
-                </div>
-
-                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="border-b border-slate-200 text-[10px] font-extrabold uppercase text-slate-400 bg-slate-50">
-                                <th class="py-3 px-4">CNES / Ficha Oficial</th>
-                                <th class="py-3 px-4">Estabelecimento & Município</th>
-                                <th class="py-3 px-4">Tipo & Expediente</th>
-                                <th class="py-3 px-4">Status & Vagas</th>
-                                <th class="py-3 px-4 text-right">Ações</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tbody-cnes-list" class="divide-y divide-slate-100 text-xs"></tbody>
-                    </table>
-                </div>
-            </section>
-
-            <!-- ABA 5: TABELA SIGTAP & PRECIFICAÇÃO -->
-            <section id="tab-4" class="tab-panel space-y-5">
-                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <h2 class="text-lg font-extrabold text-navy-900">Tabela Oficial SIGTAP Grupo 09, Precificação Consorcial & Snapshot Contábil</h2>
-                        <p class="text-xs text-slate-500">Edite os valores federais (SIGTAP/FAEC) ou complemento consorcial CIMES. O preço vigente fica congelado no ato do agendamento.</p>
-                    </div>
-                    <div class="flex flex-wrap gap-2">
-                        <button onclick="addNewOCICatalogRow()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-extrabold hover:bg-slate-50">+ Nova Oferta OCI</button>
-                        <button onclick="saveSIGTAPCatalogEdits()" class="px-4 py-2 rounded-xl bg-navy-900 text-white text-xs font-extrabold shadow-sm">Salvar Tabela & Sincronizar Planilha</button>
-                    </div>
-                </div>
-                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="border-b border-slate-200 text-[10px] font-extrabold uppercase text-slate-400 bg-slate-50">
-                                <th class="py-3 px-4">Código SIGTAP / CBO</th>
-                                <th class="py-3 px-4">Oferta de Cuidado Integrado</th>
-                                <th class="py-3 px-4">Prazo</th>
-                                <th class="py-3 px-4">SIGTAP/FAEC (R$)</th>
-                                <th class="py-3 px-4">Compl. CIMES (R$)</th>
-                                <th class="py-3 px-4">Total Vigente</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tbody-sigtap-catalog" class="divide-y divide-slate-100 text-xs"></tbody>
-                    </table>
-                </div>
-            </section>
-
-            <!-- ABA 6: ESTEIRA NORMATIVA APAC SÉRIE 7 & ARQUIVO MAGNÉTICO SIA .TXT -->
-            <section id="tab-5" class="tab-panel space-y-5">
-                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <h2 class="text-lg font-extrabold text-navy-900">Esteira Normativa APAC Série 7 (Módulo 11) & Arquivo Magnético SIA/SUS</h2>
-                        <p class="text-xs text-slate-500">Controle o ciclo federal: A Faturar &rarr; Aguardando Envio SIA &rarr; Enviada SIA (Arquivo Magnético .TXT) &rarr; Faturada & Creditada FNS.</p>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <input id="sia-competencia-input" type="text" value="202611" maxlength="6" placeholder="AAAAMM" class="w-24 px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono font-bold text-center">
-                        <button onclick="exportMagneticAPACFile()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-2 shadow-sm">
-                            <i class="fa-solid fa-file-export"></i> Gerar Arquivo Magnético SIA (.TXT)
-                        </button>
-                    </div>
-                </div>
-
-                <!-- CARDS DE ESTÁGIOS APAC -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4" id="apac-stage-cards"></div>
-
-                <!-- TABELA DE AUDITORIA APAC -->
-                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="border-b border-slate-200 text-[10px] font-extrabold uppercase text-slate-400 bg-slate-50">
-                                <th class="py-3 px-4">Paciente / CNS / Município</th>
-                                <th class="py-3 px-4">OCI / CBO / Comp.</th>
-                                <th class="py-3 px-4">APAC Série 7 (Mód. 11)</th>
-                                <th class="py-3 px-4">Estágio Federal</th>
-                                <th class="py-3 px-4 text-right">Ações Normativas</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tbody-apac-auditoria" class="divide-y divide-slate-100 text-xs"></tbody>
-                    </table>
-                </div>
-            </section>
-
-            <!-- ABA 7: CAIXA FNS, CONTROLE DUAL 70/30 & PRESTAÇÃO DE CONTAS TCU -->
-            <section id="tab-6" class="tab-panel space-y-5">
-                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-                    <div>
-                        <h2 class="text-xl font-extrabold text-navy-900">Caixa FNS, Controle Dual de Comprovantes (70% + 30%) & Prestação de Contas TCU</h2>
-                        <p class="text-xs text-slate-500 mt-0.5">Controle separado de <b>Comprovante Parcial (70%)</b> + <b>Comprovante Final (30%)</b> = <b>Soma 100%</b>, conciliação direta com demonstrativo FNS e Dossiê SHA-256.</p>
-                    </div>
-                    <div class="flex flex-wrap gap-2.5">
-                        <label class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold cursor-pointer flex items-center gap-2 shadow-sm">
-                            <i class="fa-solid fa-scale-balanced"></i> Conciliar Extrato FNS (CSV)
-                            <input type="file" accept=".csv,.txt" onchange="handleFNSCSVConciliation(event)" class="hidden">
-                        </label>
-                        <button onclick="exportRelatorioGerencial7030CSV()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-2 shadow-sm">
-                            <i class="fa-solid fa-file-csv"></i> Relatório Gerencial 70/30 (CSV)
-                        </button>
-                        <button onclick="generateOfficialTCUAuditPDF()" class="px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-amber-400 text-xs font-extrabold flex items-center gap-2 shadow-sm">
-                            <i class="fa-solid fa-stamp"></i> Dossiê Oficial TCU (PDF SHA-256)
-                        </button>
-                    </div>
-                </div>
-
-                <!-- 4 FARÓIS 70/30 -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-                    <div onclick="setTesourariaFarolFilter('AMARELO')" class="cursor-pointer bg-white p-4 rounded-2xl border-2 border-amber-300 shadow-sm hover:shadow">
-                        <div class="text-[10px] font-extrabold uppercase text-amber-700 flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> Farol Amarelo • 70%</div>
-                        <div id="kpi-farol-amarelo-qtd" class="text-2xl font-extrabold text-navy-900 mt-1">0 pac.</div>
-                        <div id="kpi-farol-amarelo-val" class="text-sm font-extrabold text-amber-700">R$ 0,00</div>
-                        <div class="text-[11px] text-slate-500 mt-0.5">Falta pagar 1ª parcela (70%)</div>
-                    </div>
-                    <div onclick="setTesourariaFarolFilter('AZUL')" class="cursor-pointer bg-white p-4 rounded-2xl border-2 border-sky-300 shadow-sm hover:shadow">
-                        <div class="text-[10px] font-extrabold uppercase text-sky-700 flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span> Farol Azul • 30%</div>
-                        <div id="kpi-farol-azul-qtd" class="text-2xl font-extrabold text-navy-900 mt-1">0 pac.</div>
-                        <div id="kpi-farol-azul-val" class="text-sm font-extrabold text-sky-700">R$ 0,00</div>
-                        <div class="text-[11px] text-slate-500 mt-0.5">70% pago • Falta pagar 30%</div>
-                    </div>
-                    <div onclick="setTesourariaFarolFilter('VERDE')" class="cursor-pointer bg-white p-4 rounded-2xl border-2 border-emerald-300 shadow-sm hover:shadow">
-                        <div class="text-[10px] font-extrabold uppercase text-emerald-700 flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Farol Verde • 100%</div>
-                        <div id="kpi-farol-verde-qtd" class="text-2xl font-extrabold text-navy-900 mt-1">0 pac.</div>
-                        <div id="kpi-farol-verde-val" class="text-sm font-extrabold text-emerald-700">R$ 0,00</div>
-                        <div class="text-[11px] text-slate-500 mt-0.5">100% quitado (Comp. 70% + 30%)</div>
-                    </div>
-                    <div onclick="setTesourariaFarolFilter('ALERTA')" class="cursor-pointer bg-white p-4 rounded-2xl border-2 border-orange-300 shadow-sm hover:shadow">
-                        <div class="text-[10px] font-extrabold uppercase text-orange-700 flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-orange-500"></span> Alerta Auditoria</div>
-                        <div id="kpi-farol-alerta-qtd" class="text-2xl font-extrabold text-navy-900 mt-1">0 pac.</div>
-                        <div id="kpi-farol-alerta-val" class="text-sm font-extrabold text-orange-700">R$ 0,00</div>
-                        <div class="text-[11px] text-slate-500 mt-0.5">Pago sem comprovante / Glosa SIA</div>
-                    </div>
-                </div>
-
-                <!-- BARRA DE FILTROS & UPLOAD EM LOTE -->
-                <div class="bg-white p-3.5 rounded-2xl border border-slate-200 flex flex-wrap items-center gap-2.5">
-                    <input id="tesouraria-search" type="text" onkeyup="renderTesourariaBITab()" placeholder="Buscar paciente, protocolo, CNES ou OB FNS..." class="flex-1 min-w-[200px] px-3.5 py-2 rounded-xl border border-slate-200 text-xs">
-                    <select id="tesouraria-farol-filter" onchange="renderTesourariaBITab()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold">
-                        <option value="ALL">Todos os Faróis</option>
-                        <option value="AMARELO">Farol Amarelo (Falta 70%)</option>
-                        <option value="AZUL">Farol Azul (Falta 30%)</option>
-                        <option value="VERDE">Farol Verde (100% Quitado)</option>
-                        <option value="ALERTA">Alerta Auditoria / Glosa</option>
-                    </select>
-                    <select id="tesouraria-cnes-filter" onchange="renderTesourariaBITab()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold">
-                        <option value="ALL">Todos os Estabelecimentos</option>
-                    </select>
-                    <input id="tesouraria-comp-filter" type="text" onkeyup="renderTesourariaBITab()" maxlength="6" placeholder="Comp. AAAAMM" class="w-28 px-3 py-2 rounded-xl border border-slate-200 text-xs font-mono">
-                    <div class="flex items-center gap-1 text-xs font-bold text-slate-600">
-                        Taxa %: <input id="tesouraria-taxa-adm" type="number" value="8" min="0" max="30" onchange="renderTesourariaBITab()" class="w-14 px-2 py-1.5 rounded-xl border border-slate-200 text-center font-bold">
-                    </div>
-                    <label class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-extrabold cursor-pointer">
-                        <i class="fa-solid fa-layer-group"></i> Comp. 70% em Lote
-                        <input type="file" accept=".pdf,image/*" onchange="handleBatchComprovanteUpload(event, '70')" class="hidden">
-                    </label>
-                    <label class="px-3 py-2 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 text-xs font-extrabold cursor-pointer">
-                        <i class="fa-solid fa-layer-group"></i> Comp. 30% em Lote
-                        <input type="file" accept=".pdf,image/*" onchange="handleBatchComprovanteUpload(event, '30')" class="hidden">
-                    </label>
-                </div>
-
-                <!-- TABELA CAIXA FNS & 70/30 -->
-                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="border-b border-slate-200 text-[10px] font-extrabold uppercase text-slate-400 bg-slate-50">
-                                <th class="py-3 px-4">Farol & APAC Série 7</th>
-                                <th class="py-3 px-4">Paciente / OCI / Cidade</th>
-                                <th class="py-3 px-4">Estabelecimento & Contato</th>
-                                <th class="py-3 px-4">Extrato 70% / 30% & Saldo</th>
-                                <th class="py-3 px-4">Comprovante Parcial 70% + Final 30% (Soma)</th>
-                                <th class="py-3 px-4 text-right">Baixa & Comunicar</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tbody-tesouraria-7030" class="divide-y divide-slate-100 text-xs"></tbody>
-                    </table>
-                </div>
-            </section>
-
-            <!-- ABA 8: GOVERNANÇA LGPD & TESTES AUTOMATIZADOS -->
-            <section id="tab-7" class="tab-panel space-y-5">
-                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <h2 class="text-lg font-extrabold text-navy-900">Governança LGPD (Lei nº 13.709/2018), Trilha de Auditoria & Testes Automatizados</h2>
-                        <p class="text-xs text-slate-500">Registro imutável de acessos, uploads no Google Drive e suíte de integridade do sistema.</p>
-                    </div>
-                    <button onclick="runAutomatedTests()" class="px-4 py-2 rounded-xl bg-navy-900 text-white text-xs font-extrabold">Executar Suíte de Testes QA</button>
-                </div>
-                <div id="qa-test-results" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-xs text-emerald-900"></div>
-                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="border-b border-slate-200 text-[10px] font-extrabold uppercase text-slate-400 bg-slate-50">
-                                <th class="py-3 px-4">Data/Hora</th>
-                                <th class="py-3 px-4">Evento / Módulo</th>
-                                <th class="py-3 px-4">Detalhamento</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tbody-audit-logs" class="divide-y divide-slate-100 text-xs"></tbody>
-                    </table>
-                </div>
-            </section>
-        </main>
-    </div>
-
-    <!-- ======================================================================= -->
-    <!-- 2. PORTAL EXTERNO MUNICÍPIO CONSORCIADO (APS -> OCI)                    -->
-    <!-- ======================================================================= -->
-    <div id="portal-municipio" class="portal-view max-w-4xl w-full mx-auto px-4 py-6 space-y-5">
-        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                <div>
-                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-100 text-sky-800">PORTAL MUNICÍPIO CONSORCIADO</span>
-                    <h2 class="text-xl font-extrabold text-navy-900 mt-1">Solicitação de Oferta de Cuidado Integrado (OCI)</h2>
-                </div>
-                <button onclick="switchPersona('operador')" class="text-xs font-bold text-slate-500 hover:text-navy-900">&larr; Voltar ao Painel Central</button>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                <div>
-                    <label class="block font-bold text-slate-600 mb-1">Nome Completo do Paciente *</label>
-                    <input id="mun-paciente" type="text" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
-                </div>
-                <div>
-                    <label class="block font-bold text-slate-600 mb-1">Nome da Mãe *</label>
-                    <input id="mun-mae" type="text" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
-                </div>
-                <div>
-                    <label class="block font-bold text-slate-600 mb-1">Cartão Nacional de Saúde (CNS — 15 dígitos) *</label>
-                    <input id="mun-cns" type="text" maxlength="15" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono">
-                </div>
-                <div>
-                    <label class="block font-bold text-slate-600 mb-1">CPF</label>
-                    <input id="mun-cpf" type="text" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono">
-                </div>
-                <div>
-                    <label class="block font-bold text-slate-600 mb-1">WhatsApp do Paciente *</label>
-                    <input id="mun-whats" type="text" placeholder="38999999999" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
-                </div>
-                <div>
-                    <label class="block font-bold text-slate-600 mb-1">Município de Origem *</label>
-                    <input id="mun-cidade" type="text" value="Salinas" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
-                </div>
-                <div class="sm:col-span-2">
-                    <label class="block font-bold text-slate-600 mb-1">Oferta de Cuidado Integrado (Pacote OCI) *</label>
-                    <select id="mun-oci-select" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-bold"></select>
-                </div>
-                <div class="sm:col-span-2">
-                    <label class="flex items-center gap-2 font-bold text-emerald-800 bg-emerald-50 p-3 rounded-xl border border-emerald-200">
-                        <input id="mun-aps-check" type="checkbox" checked class="w-4 h-4">
-                        Declaro que o paciente passou pela Atenção Primária à Saúde (APS) e possui guia de referência regulada.
-                    </label>
-                </div>
-            </div>
-            <div class="flex justify-end gap-2 pt-2">
-                <button onclick="submitMunicipalRequest()" class="px-5 py-2.5 rounded-xl bg-sus-600 hover:bg-sus-700 text-white text-xs font-extrabold shadow">Enviar para Regulação CIMES</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ======================================================================= -->
-    <!-- 3. PORTAL EXTERNO ESTABELECIMENTO CREDENCIADO (AGENDA & LAUDO PDF)       -->
-    <!-- ======================================================================= -->
-    <div id="portal-credenciado" class="portal-view max-w-5xl w-full mx-auto px-4 py-6 space-y-5">
-        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                <div>
-                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800">PORTAL DO PRESTADOR CREDENCIADO</span>
-                    <h2 class="text-xl font-extrabold text-navy-900 mt-1">Confirmação de Agenda & Protocolo de Laudo Clínico PDF (Gatilho 70%)</h2>
-                </div>
-                <button onclick="switchPersona('operador')" class="text-xs font-bold text-slate-500 hover:text-navy-900">&larr; Voltar ao Painel Central</button>
-            </div>
-            <div class="flex flex-wrap gap-3 items-center">
-                <select id="cred-cnes-select" onchange="renderCredenciadoPortal()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-bold"></select>
-            </div>
-            <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse">
-                    <thead>
-                        <tr class="border-b border-slate-200 text-[10px] font-extrabold uppercase text-slate-400 bg-slate-50">
-                            <th class="py-3 px-4">Protocolo / Paciente</th>
-                            <th class="py-3 px-4">Pacote OCI & Data</th>
-                            <th class="py-3 px-4">Status Agenda</th>
-                            <th class="py-3 px-4 text-right">Laudo PDF (Drive)</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tbody-credenciado-portal" class="divide-y divide-slate-100 text-xs"></tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-
+<!-- ... existing code ... -->
     <!-- ======================================================================= -->
     <!-- 4. PORTAL FUTURO CREDENCIADO (EDITAL PERMANENTE LEI 14.133/2021)        -->
     <!-- ======================================================================= -->
@@ -560,26 +7,33 @@
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                 <div>
                     <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800">EDITAL PERMANENTE • LEI Nº 14.133/2021, ART. 79</span>
-                    <h2 class="text-xl font-extrabold text-navy-900 mt-1">Adesão ao Credenciamento OCI & Protocolo de Contrato Gov.br</h2>
+                    <h2 class="text-xl font-extrabold text-navy-900 mt-1">Adesão ao Credenciamento OCI & Contrato Jurídico Gov.br</h2>
                 </div>
                 <button onclick="switchPersona('operador')" class="text-xs font-bold text-slate-500 hover:text-navy-900">&larr; Voltar ao Painel Central</button>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 <div>
-                    <label class="block font-bold text-slate-600 mb-1">CNES (7 dígitos) *</label>
-                    <input id="edital-cnes" type="text" maxlength="7" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono">
+                    <label class="block font-bold text-slate-600 mb-1">CNES (7 dígitos — preenche automático) *</label>
+                    <div class="flex gap-1.5">
+                        <input id="edital-cnes" type="text" maxlength="7" oninput="autoFillEditalFromCNES(this.value)" placeholder="Ex: 2875519" class="flex-1 px-3 py-2 border border-slate-300 rounded-xl font-mono font-bold">
+                        <button type="button" onclick="autoFillEditalFromCNES(document.getElementById('edital-cnes').value, true)" class="px-3 py-2 rounded-xl bg-sky-100 text-sky-900 font-extrabold">Buscar CNES</button>
+                    </div>
                 </div>
                 <div>
                     <label class="block font-bold text-slate-600 mb-1">CNPJ *</label>
-                    <input id="edital-cnpj" type="text" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono">
+                    <input id="edital-cnpj" type="text" placeholder="00.000.000/0001-00" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono">
                 </div>
                 <div class="sm:col-span-2">
                     <label class="block font-bold text-slate-600 mb-1">Razão Social / Nome Fantasia *</label>
-                    <input id="edital-nome" type="text" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+                    <input id="edital-nome" type="text" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-bold">
+                </div>
+                <div class="sm:col-span-2">
+                    <label class="block font-bold text-slate-600 mb-1">Endereço Completo da Unidade Executora *</label>
+                    <input id="edital-endereco" type="text" placeholder="Logradouro, Número, Bairro, CEP" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
                 </div>
                 <div>
                     <label class="block font-bold text-slate-600 mb-1">Responsável Legal (Signatário Gov.br) *</label>
-                    <input id="edital-resp" type="text" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+                    <input id="edital-resp" type="text" placeholder="Nome completo e CPF" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
                 </div>
                 <div>
                     <label class="block font-bold text-slate-600 mb-1">Município *</label>
@@ -595,11 +49,11 @@
                 </div>
                 <div>
                     <label class="block font-bold text-slate-600 mb-1">Capacidade Mensal de Vagas OCI</label>
-                    <input id="edital-vagas" type="number" value="30" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+                    <input id="edital-vagas" type="number" value="30" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-bold">
                 </div>
                 <div>
-                    <label class="block font-bold text-slate-600 mb-1">1. Baixar Minuta Contratual</label>
-                    <button type="button" onclick="downloadMinutaContratual()" class="w-full px-3 py-2 rounded-xl bg-slate-800 text-white font-bold"><i class="fa-solid fa-file-arrow-down mr-1"></i> Baixar Minuta (Lei 14.133)</button>
+                    <label class="block font-bold text-slate-600 mb-1">1. Gerar Contrato Jurídico Oficial (PDF)</label>
+                    <button type="button" onclick="downloadMinutaContratual()" class="w-full px-3 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-amber-400 font-extrabold shadow-sm"><i class="fa-solid fa-file-pdf mr-1"></i> Gerar Contrato Completo (Lei 14.133)</button>
                 </div>
                 <div class="sm:col-span-2">
                     <label class="block font-bold text-slate-600 mb-1">2. Anexar Contrato Assinado Digitalmente via Gov.br / ICP-Brasil (PDF)</label>
@@ -611,724 +65,53 @@
             </div>
         </div>
     </div>
-
-    <!-- ======================================================================= -->
-    <!-- MODAIS DO SISTEMA                                                       -->
-    <!-- ======================================================================= -->
-    <!-- MODAL GENÉRICO FICHA 360° / RAIO-X 70-30 / CNES -->
-    <div id="modal-patient-full360" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-        <div id="modal-patient-full360-body" class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto space-y-4"></div>
-    </div>
-
-    <!-- MODAL CENTRAL PREVENTIVA DE LEMBRETES -->
-    <div id="modal-preventive-reminders" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-3xl w-full p-6 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto space-y-4">
-            <div class="flex items-center justify-between border-b border-slate-200 pb-3">
-                <h3 class="text-base font-extrabold text-navy-900"><i class="fa-solid fa-bell text-amber-500 mr-1.5"></i> Central Inteligente de Alertas & Lembretes Preventivos</h3>
-                <button onclick="closeModal('modal-preventive-reminders')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            <div id="preventive-reminders-body" class="space-y-4 text-xs"></div>
-        </div>
-    </div>
-
-    <!-- MODAL SANEAMENTO EM MASSA WHATSAPP -->
-    <div id="modal-bulk-sanitize" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto space-y-4">
-            <div class="flex items-center justify-between border-b border-slate-200 pb-3">
-                <h3 class="text-base font-extrabold text-navy-900">Cadastro Rápido de WhatsApp & Disparo Preventivo</h3>
-                <button onclick="closeModal('modal-bulk-sanitize')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            <div id="bulk-sanitize-list" class="space-y-2 text-xs"></div>
-            <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
-                <button onclick="closeModal('modal-bulk-sanitize')" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold">Fechar</button>
-                <button onclick="saveBulkSanitizeWhatsApp()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">Salvar & Sincronizar</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- MODAL CONFIGURAÇÃO APPS SCRIPT -->
-    <div id="modal-cloud-config" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4 text-xs">
-            <div class="flex items-center justify-between border-b border-slate-200 pb-3">
-                <h3 class="text-base font-extrabold text-navy-900">Conexão Google Apps Script (Planilha & Drive)</h3>
-                <button onclick="closeModal('modal-cloud-config')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            <div>
-                <label class="block font-bold text-slate-600 mb-1">URL do App da Web (/exec)</label>
-                <input id="cfg-script-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono">
-            </div>
-            <div>
-                <label class="block font-bold text-slate-600 mb-1">Token Institucional CIMES</label>
-                <input id="cfg-script-token" type="text" value="CIMES-SALINAS-PROD-2026" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono">
-            </div>
-            <div class="flex justify-end gap-2 pt-2">
-                <button onclick="closeModal('modal-cloud-config')" class="px-4 py-2 rounded-xl border border-slate-300 font-bold">Cancelar</button>
-                <button onclick="saveCloudConfigAndSync()" class="px-4 py-2 rounded-xl bg-sky-600 text-white font-extrabold">Salvar & Enviar Dados para Planilha</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- MODAL CONVITE POR E-MAIL CNES -->
-    <div id="modal-invite-cnes" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4 text-xs">
-            <div class="flex items-center justify-between border-b border-slate-200 pb-3">
-                <h3 class="text-base font-extrabold text-navy-900">Enviar Convite Oficial de Credenciamento (E-mail)</h3>
-                <button onclick="closeModal('modal-invite-cnes')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            <div>
-                <label class="block font-bold text-slate-600 mb-1">Estabelecimento CNES</label>
-                <select id="invite-cnes-select" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-bold"></select>
-            </div>
-            <div>
-                <label class="block font-bold text-slate-600 mb-1">E-mail de Destino</label>
-                <input id="invite-cnes-email" type="email" placeholder="diretoria@clinica.com.br" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
-            </div>
-            <div class="flex justify-end gap-2 pt-2">
-                <button onclick="closeModal('modal-invite-cnes')" class="px-4 py-2 rounded-xl border border-slate-300 font-bold">Cancelar</button>
-                <button onclick="sendCNESInviteEmail()" class="px-4 py-2 rounded-xl bg-amber-400 text-navy-950 font-extrabold">Disparar Convite Agora</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- TOAST DE NOTIFICAÇÃO -->
-    <div id="toast-box" class="hidden fixed bottom-5 right-5 z-50 max-w-md bg-navy-900 text-white px-4 py-3 rounded-2xl shadow-2xl border border-navy-700 text-xs flex items-center gap-3">
-        <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
-        <div id="toast-msg" class="leading-relaxed"></div>
-    </div>
-
-    <script>
-        const STORAGE_KEY = 'CIMES_CONECTA_360_V6_STATE';
-        const CLOUD_CFG_KEY = 'CIMES_CONECTA_360_CLOUD_CFG';
-        const DEFAULT_APPS_SCRIPT_URL = '';
-        const DEFAULT_TOKEN = 'CIMES-SALINAS-PROD-2026';
-
-        const DEFAULT_OCI_CATALOG = [
-            { code: '09.01.01.001-4', area: 'Oncologia', name: 'OCI Investigação Diagnóstica em Oncologia de Mama', prazo: 30, cbo: '225121', valorSigtap: 1350.00, valorComplemento: 130.00 },
-            { code: '09.01.01.002-2', area: 'Oncologia', name: 'OCI Investigação Diagnóstica em Oncologia de Colo de Útero', prazo: 30, cbo: '225121', valorSigtap: 1020.00, valorComplemento: 100.00 },
-            { code: '09.02.01.001-8', area: 'Cardiologia', name: 'OCI Avaliação Cardiológica Especializada Integrada', prazo: 60, cbo: '225120', valorSigtap: 600.00, valorComplemento: 50.00 },
-            { code: '09.03.01.001-1', area: 'Ortopedia', name: 'OCI Avaliação Ortopédica e Diagnóstico por Imagem', prazo: 60, cbo: '225270', valorSigtap: 550.00, valorComplemento: 40.00 },
-            { code: '09.04.01.001-5', area: 'Oftalmologia', name: 'OCI Investigação Oftalmológica Completa', prazo: 60, cbo: '225265', valorSigtap: 420.00, valorComplemento: 30.00 },
-            { code: '09.05.01.001-9', area: 'Otorrinolaringologia', name: 'OCI Diagnóstico Especializado em Otorrinolaringologia', prazo: 60, cbo: '225275', valorSigtap: 450.00, valorComplemento: 30.00 },
-            { code: '09.06.01.001-2', area: 'Gastroenterologia', name: 'OCI Investigação Endoscópica e Digestiva Alta/Baixa', prazo: 60, cbo: '225165', valorSigtap: 780.00, valorComplemento: 70.00 }
-        ];
-
-        let state = {
-            ociCatalog: JSON.parse(JSON.stringify(DEFAULT_OCI_CATALOG)),
-            prestadores: [
-                { cnes: '1234567', nome: 'HOSPITAL REGIONAL / CLÍNICA MODELO SALINAS', municipio: 'Salinas', tipoCodigo: '005', tipoNome: '005 - Hospital Geral', situacaoCnes: 'Ativa', status: 'CREDENCIADO', horarioInicio: '07:00', horarioFim: '18:00', capacidade: 30, slotsLivres: 28, whatsapp: '38999990001', email: 'faturamento@cimes.mg.gov.br', cnpj: '00.000.000/0001-00', contratoNum: 'CT-OCI-2026/001' }
-            ],
-            filaMunicipal: [],
-            jornadas: [],
-            auditLogs: []
-        };
-
-        let toastTimer = null;
-        function notifyUser(msg, type = 'success') {
-            const box = document.getElementById('toast-box');
-            const icon = document.getElementById('toast-icon');
-            const text = document.getElementById('toast-msg');
-            if (!box || !text) return;
-            text.innerHTML = msg;
-            icon.className = type === 'error'
-                ? 'fa-solid fa-triangle-exclamation text-rose-400 text-base'
-                : 'fa-solid fa-circle-check text-emerald-400 text-base';
-            box.classList.remove('hidden');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => box.classList.add('hidden'), 6500);
-        }
-
-        function formatBRL(v) {
-            return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-        }
-
-        function formatBRLPdf(v) {
-            return formatBRL(v).replace(/\u00A0/g, ' ');
-        }
-
-        function closeModal(id) {
-            document.getElementById(id)?.classList.add('hidden');
-        }
-
-        function logAudit(evento, detalhe) {
-            state.auditLogs.unshift({
-                ts: new Date().toLocaleString('pt-BR'),
-                evento,
-                detalhe
-            });
-            if (state.auditLogs.length > 200) state.auditLogs.length = 200;
-        }
-
-        function getCloudConfig() {
-            try {
-                const raw = JSON.parse(localStorage.getItem(CLOUD_CFG_KEY) || '{}');
-                return {
-                    url: raw.url || DEFAULT_APPS_SCRIPT_URL,
-                    token: raw.token || DEFAULT_TOKEN
-                };
-            } catch (e) {
-                return { url: DEFAULT_APPS_SCRIPT_URL, token: DEFAULT_TOKEN };
-            }
-        }
-
-        function saveState(autoPush = true) {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-            } catch (e) {}
-            if (autoPush) syncWithGoogleCloud(false);
-        }
-
-        function loadState() {
-            try {
-                const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-                if (saved) {
-                    state = Object.assign(state, saved);
-                    if (!Array.isArray(state.ociCatalog) || state.ociCatalog.length === 0) {
-                        state.ociCatalog = JSON.parse(JSON.stringify(DEFAULT_OCI_CATALOG));
-                    }
-                }
-            } catch (e) {}
-        }
-
-        async function loadFromGoogleCloud() {
-            const cfg = getCloudConfig();
-            if (!cfg.url) {
-                document.getElementById('cloud-status-text').innerText = 'Modo local ativo (clique na engrenagem para vincular Apps Script).';
-                return;
-            }
-            try {
-                const res = await fetch(`${cfg.url}?token=${encodeURIComponent(cfg.token)}`);
-                const data = await res.json();
-                if (data && !data.empty && !data.erro) {
-                    if (Array.isArray(data.prestadores) && data.prestadores.length > 0) state.prestadores = data.prestadores;
-                    if (Array.isArray(data.jornadas)) state.jornadas = data.jornadas;
-                    if (Array.isArray(data.filaMunicipal)) state.filaMunicipal = data.filaMunicipal;
-                    if (Array.isArray(data.ociCatalog) && data.ociCatalog.length > 0) state.ociCatalog = data.ociCatalog;
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-                    document.getElementById('cloud-status-text').innerText = `Sincronizado com Planilha & Drive às ${new Date().toLocaleTimeString('pt-BR')}.`;
-                    refreshAllViews();
-                }
-            } catch (e) {
-                document.getElementById('cloud-status-text').innerText = 'Modo local ativo (verifique conexão com Apps Script).';
-            }
-        }
-
-        async function syncWithGoogleCloud(manual = false) {
-            const cfg = getCloudConfig();
-            if (!cfg.url) {
-                if (manual) openCloudConfigModal();
-                return;
-            }
-            try {
-                const res = await fetch(cfg.url, {
-                    method: 'POST',
-                    body: JSON.stringify({ token: cfg.token, state })
-                });
-                const data = await res.json();
-                if (data && data.ok) {
-                    document.getElementById('cloud-status-text').innerText = `Sincronizado com Planilha & Drive às ${new Date().toLocaleTimeString('pt-BR')}.`;
-                    if (manual) notifyUser('Dados sincronizados com a Planilha Google & Google Drive!', 'success');
-                }
-            } catch (e) {
-                if (manual) notifyUser('Falha ao conectar com Apps Script. Verifique a URL /exec.', 'error');
-            }
-        }
-
-        function openCloudConfigModal() {
-            const cfg = getCloudConfig();
-            document.getElementById('cfg-script-url').value = cfg.url || '';
-            document.getElementById('cfg-script-token').value = cfg.token || DEFAULT_TOKEN;
-            document.getElementById('modal-cloud-config')?.classList.remove('hidden');
-        }
-
-        function saveCloudConfigAndSync() {
-            const url = document.getElementById('cfg-script-url').value.trim();
-            const token = document.getElementById('cfg-script-token').value.trim() || DEFAULT_TOKEN;
-            localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify({ url, token }));
-            closeModal('modal-cloud-config');
-            syncWithGoogleCloud(true);
-        }
-
-        // =========================================================================
-        // NAVEGAÇÃO ENTRE ABAS E PORTAIS EXTERNOS
-        // =========================================================================
-        function switchTab(idx) {
-            document.querySelectorAll('.tab-panel').forEach((el, i) => {
-                el.classList.toggle('active', i === idx);
-            });
-            document.querySelectorAll('.nav-tab').forEach((btn, i) => {
-                if (i === idx) {
-                    btn.className = 'nav-tab w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-navy-900 text-white text-xs font-bold shadow-sm';
-                } else {
-                    btn.className = 'nav-tab w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-200/70 text-xs font-bold';
-                }
-            });
-            refreshAllViews();
-        }
-
-        function switchPersona(persona) {
-            document.querySelectorAll('.portal-view').forEach(el => el.classList.remove('active'));
-            document.querySelectorAll('.persona-btn').forEach(btn => {
-                btn.className = 'persona-btn px-2.5 py-1 rounded-lg text-slate-300 hover:text-white flex items-center gap-1';
-            });
-            const activeBtn = document.getElementById(`persona-${persona}`);
-            if (activeBtn) {
-                activeBtn.className = 'persona-btn px-2.5 py-1 rounded-lg bg-amber-400 text-navy-950 flex items-center gap-1';
-            }
-            if (persona === 'operador') {
-                document.getElementById('portal-operador')?.classList.add('active');
-                refreshAllViews();
-            } else if (persona === 'municipio') {
-                document.getElementById('portal-municipio')?.classList.add('active');
-                populateMunicipioOCIOptions();
-            } else if (persona === 'credenciado') {
-                document.getElementById('portal-credenciado')?.classList.add('active');
-                renderCredenciadoPortal();
-            } else if (persona === 'edital') {
-                document.getElementById('portal-edital')?.classList.add('active');
-            }
-        }
-
-        // =========================================================================
-        // CÁLCULO DE SLA, DÍGITO MÓDULO 11 DATASUS & VALORES SNAPSHOT
-        // =========================================================================
-        function getOCIByCode(code) {
-            return state.ociCatalog.find(o => o.code === code) || state.ociCatalog[0];
-        }
-
-        function getOCIPriceTotal(ociObj) {
-            if (!ociObj) return 0;
-            const sig = Number(ociObj.valorSigtap != null ? ociObj.valorSigtap : (ociObj.valor || 0));
-            const comp = Number(ociObj.valorComplemento || 0);
-            return Number((sig + comp).toFixed(2));
-        }
-
-        function computeAPACModulo11(base12) {
-            const digits = String(base12).replace(/\D/g, '').slice(0, 12).padStart(12, '0');
-            let sum = 0;
-            for (let i = 0; i < 12; i++) {
-                sum += Number(digits[i]);
-            }
-            const dv = sum % 11;
-            return digits + (dv === 10 ? '0' : String(dv));
-        }
-
-        function generateOfficialAPACSerie7() {
-            const rand11 = String(Math.floor(10000000000 + Math.random() * 89999999999));
-            return computeAPACModulo11('7' + rand11);
-        }
-
-        function recalculateDynamicSLADays() {
-            const now = new Date();
-            state.jornadas.forEach(j => {
-                const oci = getOCIByCode(j.ociCode);
-                if (j.valorBrutoSnapshot == null) j.valorBrutoSnapshot = getOCIPriceTotal(oci);
-                j.prazoTotal = Number(j.prazoTotal || (oci ? oci.prazo : 60));
-                const start = j.dataInicio ? new Date(j.dataInicio) : now;
-                const elapsed = Math.floor((now - start) / 86400000);
-                j.diasRestantes = Math.max(0, j.prazoTotal - elapsed);
-
-                if (j.dataAgendada) {
-                    const dtExame = new Date(j.dataAgendada + 'T12:00:00');
-                    const dtFimSLA = new Date(start.getTime() + j.prazoTotal * 86400000);
-                    j.diasPosExame = Math.floor((dtFimSLA - dtExame) / 86400000);
-                    j.exameJaOcorreu = dtExame < now && !j.laudoEntregue;
-                } else {
-                    j.diasPosExame = j.diasRestantes;
-                    j.exameJaOcorreu = false;
-                }
-            });
-        }
-
-        // =========================================================================
-        // ABA 1: TORRE DE CONTROLE PREVENTIVA SLA
-        // =========================================================================
-        function renderTorreSLA() {
-            recalculateDynamicSLADays();
-            const q = (document.getElementById('sla-search')?.value || '').toLowerCase();
-            const riskFlt = document.getElementById('sla-risk-filter')?.value || 'ALL';
-
-            let carteira = 0, pendConf = 0, criticos = 0, comLaudo = 0;
-            state.jornadas.forEach(j => {
-                carteira += Number(j.valorBrutoSnapshot || 0);
-                if (j.statusClinica !== 'CONFIRMADA_CLINICA' || j.statusConfirmacao !== 'CONFIRMADO_PACIENTE') pendConf++;
-                if (j.diasRestantes <= 7 || j.diasPosExame < 5 || j.exameJaOcorreu) criticos++;
-                if (j.laudoEntregue) comLaudo++;
-            });
-
-            document.getElementById('kpi-sla-carteira').innerText = formatBRL(carteira);
-            document.getElementById('kpi-sla-pendentes').innerText = pendConf;
-            document.getElementById('kpi-sla-criticos').innerText = criticos;
-            document.getElementById('kpi-sla-laudos').innerText = comLaudo;
-            document.getElementById('badge-sla').innerText = state.jornadas.length;
-
-            const filtered = state.jornadas.filter(j => {
-                const hay = `${j.id} ${j.paciente} ${j.cns} ${j.cpf} ${j.municipio} ${j.cnes}`.toLowerCase();
-                if (q && !hay.includes(q)) return false;
-                if (riskFlt === 'CRITICO' && !(j.diasRestantes <= 7 || j.diasPosExame < 5 || j.exameJaOcorreu)) return false;
-                if (riskFlt === 'PEND_CONF' && (j.statusClinica === 'CONFIRMADA_CLINICA' && j.statusConfirmacao === 'CONFIRMADO_PACIENTE')) return false;
-                if (riskFlt === 'SEM_LAUDO' && j.laudoEntregue) return false;
-                return true;
-            });
-
-            const tbody = document.getElementById('tbody-torre-sla');
-            if (!tbody) return;
-            if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">Nenhuma jornada OCI encontrada para o filtro atual.</td></tr>`;
-                return;
-            }
-
-            tbody.innerHTML = filtered.map(j => {
-                const oci = getOCIByCode(j.ociCode);
-                const prest = state.prestadores.find(p => p.cnes === j.cnes) || { nome: 'CNES ' + j.cnes, horarioInicio: '07:00', horarioFim: '18:00' };
-                const clinOk = j.statusClinica === 'CONFIRMADA_CLINICA';
-                const pacOk = j.statusConfirmacao === 'CONFIRMADO_PACIENTE';
-                const isCritico = j.diasRestantes <= 7 || j.diasPosExame < 5 || j.exameJaOcorreu;
-
-                return `
-                    <tr class="hover:bg-slate-50">
-                        <td class="py-3 px-4">
-                            <div class="font-extrabold text-navy-900">${j.paciente}</div>
-                            <div class="text-[11px] font-mono text-slate-500">${j.id} • CNS ${j.cns}</div>
-                            <div class="text-[10px] text-slate-400">${j.municipio}/MG • Whats: ${j.whatsapp || 'Não inf.'}</div>
-                        </td>
-                        <td class="py-3 px-4">
-                            <div class="font-bold text-slate-800">${oci ? oci.name : j.ociCode}</div>
-                            <div class="text-[11px] text-sky-700 font-bold mt-0.5"><i class="fa-regular fa-calendar mr-1"></i> ${j.dataAgendada || 'A definir'} às ${j.horaAgendada || '--:--'}</div>
-                        </td>
-                        <td class="py-3 px-4">
-                            <div class="font-extrabold text-slate-800">${prest.nome}</div>
-                            <div class="text-[10px] text-slate-500">CNES ${j.cnes} • ${prest.horarioInicio || '07:00'} às ${prest.horarioFim || '18:00'}</div>
-                        </td>
-                        <td class="py-3 px-4 space-y-1">
-                            <div>
-                                ${clinOk
-                                    ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Agenda Confirmada pela Clínica ✓</span>`
-                                    : `<button onclick="confirmClinicManual('${j.id}')" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 hover:bg-amber-200">Confirmar Clínica</button>`}
-                            </div>
-                            <div>
-                                ${pacOk
-                                    ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-800">Paciente Confirmado ✓</span>`
-                                    : `<button onclick="manualConfirmPresence('${j.id}')" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-700 hover:bg-slate-300">Confirmar Paciente</button>`}
-                            </div>
-                        </td>
-                        <td class="py-3 px-4">
-                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${isCritico ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800'}">
-                                ${j.diasRestantes}d restantes / ${j.prazoTotal}d
-                            </span>
-                            <div class="text-[10px] mt-1 font-bold ${j.laudoEntregue ? 'text-emerald-700' : 'text-amber-700'}">
-                                ${j.laudoEntregue ? 'Laudo PDF Protocolado ✓' : 'Aguardando Laudo PDF'}
-                            </div>
-                        </td>
-                        <td class="py-3 px-4 text-right space-x-1 whitespace-nowrap">
-                            <button onclick="openWhatsAppPatient('${j.id}')" title="Lembrete WhatsApp Paciente (Zero CID)" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold"><i class="fa-brands fa-whatsapp"></i> ${j.lembretesPacienteCount || 0}x</button>
-                            <button onclick="openPatientFull360Modal('${j.id}')" title="Ficha Full 360°" class="px-2.5 py-1.5 rounded-lg bg-navy-900 text-white text-[11px] font-bold">360°</button>
-                        </td>
-                    </tr>
-                `;
-            }).join('');
-        }
-
-        function confirmClinicManual(id) {
-            const j = state.jornadas.find(x => x.id === id);
-            if (!j) return;
-            j.statusClinica = 'CONFIRMADA_CLINICA';
-            logAudit('AGENDA_CLINICA', `Agenda confirmada para protocolo ${j.id}`);
-            saveState();
-            renderTorreSLA();
-            notifyUser('Agenda confirmada pela clínica!', 'success');
-        }
-
-        function manualConfirmPresence(id) {
-            const j = state.jornadas.find(x => x.id === id);
-            if (!j) return;
-            j.statusConfirmacao = 'CONFIRMADO_PACIENTE';
-            logAudit('PRESENCA_PACIENTE', `Presença confirmada para protocolo ${j.id}`);
-            saveState();
-            renderTorreSLA();
-            notifyUser('Presença do paciente confirmada!', 'success');
-        }
-
-        function openWhatsAppPatient(id) {
-            const j = state.jornadas.find(x => x.id === id);
-            if (!j) return;
-            const phone = String(j.whatsapp || '').replace(/\D/g, '');
-            if (!phone) {
-                notifyUser('Paciente sem WhatsApp cadastrado. Use o botão Cadastro & WhatsApp em Massa.', 'error');
-                return;
-            }
-            const prest = state.prestadores.find(p => p.cnes === j.cnes) || { nome: 'Unidade Credenciada' };
-            j.lembretesPacienteCount = (j.lembretesPacienteCount || 0) + 1;
-            j.ultimoLembretePacienteTs = new Date().toLocaleString('pt-BR');
-            saveState();
-            renderTorreSLA();
-            const txt = `Olá ${j.paciente}! Aqui é a Central de Regulação do Consórcio CIMES (Salinas/MG). Lembramos do seu atendimento agendado para ${j.dataAgendada || 'em breve'} às ${j.horaAgendada || '08:00'} em ${prest.nome}. Por favor, responda SIM para confirmar sua presença.`;
-            window.open(`https://wa.me/55${phone}?text=${encodeURIComponent(txt)}`, '_blank');
-        }
-
-        function openPreventiveRemindersModal() {
-            recalculateDynamicSLADays();
-            const body = document.getElementById('preventive-reminders-body');
-            if (!body) return;
-            const pendentes = state.jornadas.filter(j => j.statusConfirmacao !== 'CONFIRMADO_PACIENTE' || !j.laudoEntregue);
-            if (pendentes.length === 0) {
-                body.innerHTML = `<div class="p-6 text-center text-emerald-700 font-bold bg-emerald-50 rounded-xl">Todos os pacientes estão confirmados e com laudo protocolado!</div>`;
-            } else {
-                body.innerHTML = pendentes.map(j => `
-                    <div class="p-3 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-2">
-                        <div>
-                            <div class="font-extrabold text-navy-900">${j.paciente} (${j.municipio})</div>
-                            <div class="text-[11px] text-slate-500">SLA: ${j.diasRestantes}d restantes • Enviados: ${j.lembretesPacienteCount || 0}x</div>
-                        </div>
-                        <button onclick="openWhatsAppPatient('${j.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold"><i class="fa-brands fa-whatsapp mr-1"></i> Reenviar Lembrete</button>
-                    </div>
-                `).join('');
-            }
-            document.getElementById('modal-preventive-reminders')?.classList.remove('hidden');
-        }
-
-        function openBulkSanitizeModal() {
-            const list = document.getElementById('bulk-sanitize-list');
-            if (!list) return;
-            list.innerHTML = state.jornadas.map(j => `
-                <div class="flex items-center justify-between gap-2 p-2.5 border border-slate-200 rounded-xl">
-                    <div>
-                        <div class="font-bold text-navy-900">${j.paciente}</div>
-                        <div class="text-[10px] text-slate-500">${j.id} • ${j.municipio}</div>
-                    </div>
-                    <input data-jid="${j.id}" type="text" value="${j.whatsapp || ''}" placeholder="DDD + Número" class="bulk-whats-input w-44 px-3 py-1.5 border border-slate-300 rounded-lg font-mono">
-                </div>
-            `).join('') || '<p class="text-slate-400">Nenhuma jornada ativa.</p>';
-            document.getElementById('modal-bulk-sanitize')?.classList.remove('hidden');
-        }
-
-        function saveBulkSanitizeWhatsApp() {
-            document.querySelectorAll('.bulk-whats-input').forEach(inp => {
-                const j = state.jornadas.find(x => x.id === inp.dataset.jid);
-                if (j) j.whatsapp = inp.value.replace(/\D/g, '');
-            });
-            saveState();
-            closeModal('modal-bulk-sanitize');
-            renderTorreSLA();
-            notifyUser('Telefones WhatsApp atualizados e sincronizados!', 'success');
-        }
-
-        // =========================================================================
-        // ABA 2 & PORTAL MUNICÍPIO: CAPTAÇÃO E ALOCAÇÃO
-        // =========================================================================
-        function populateMunicipioOCIOptions() {
-            const sel = document.getElementById('mun-oci-select');
-            if (!sel) return;
-            sel.innerHTML = state.ociCatalog.map(o => `<option value="${o.code}">${o.code} — ${o.name} (${o.prazo}d • ${formatBRL(getOCIPriceTotal(o))})</option>`).join('');
-        }
-
-        function submitMunicipalRequest() {
-            const paciente = document.getElementById('mun-paciente').value.trim().toUpperCase();
-            const nomeMae = document.getElementById('mun-mae').value.trim().toUpperCase();
-            const cns = document.getElementById('mun-cns').value.replace(/\D/g, '');
-            const cpf = document.getElementById('mun-cpf').value.trim();
-            const whatsapp = document.getElementById('mun-whats').value.replace(/\D/g, '');
-            const municipio = document.getElementById('mun-cidade').value.trim() || 'Salinas';
-            const ociCode = document.getElementById('mun-oci-select').value;
-            const apsOk = document.getElementById('mun-aps-check').checked;
-
-            if (!paciente || cns.length !== 15 || !apsOk) {
-                notifyUser('Preencha o nome do paciente, CNS com 15 dígitos e confirme a referência APS.', 'error');
-                return;
-            }
-
-            state.filaMunicipal.push({
-                id: 'FILA-' + Math.floor(10000 + Math.random() * 89999),
-                paciente,
-                nomeMae,
-                cns,
-                cpf,
-                whatsapp,
-                municipio,
-                ociCode,
-                dataEntrada: new Date().toLocaleDateString('pt-BR')
-            });
-
-            logAudit('CAPTACAO_APS', `Paciente ${paciente} inserido na fila por ${municipio}`);
-            saveState();
-            notifyUser(`Paciente ${paciente} enviado para a fila de regulação CIMES!`, 'success');
-            switchPersona('operador');
-            switchTab(1);
-        }
-
-        function renderFilaMunicipalTab() {
-            document.getElementById('badge-fila').innerText = state.filaMunicipal.length;
-            const tbody = document.getElementById('tbody-fila-municipal');
-            if (!tbody) return;
-            const credenciados = state.prestadores.filter(p => p.status === 'CREDENCIADO');
-            if (state.filaMunicipal.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400">Nenhum paciente aguardando alocação na fila municipal.</td></tr>`;
-                return;
-            }
-            tbody.innerHTML = state.filaMunicipal.map(f => {
-                const oci = getOCIByCode(f.ociCode);
-                const opts = credenciados.map(p => `<option value="${p.cnes}">${p.nome} (${p.municipio})</option>`).join('');
-                return `
-                    <tr class="hover:bg-slate-50">
-                        <td class="py-3 px-4">
-                            <div class="font-extrabold text-navy-900">${f.paciente}</div>
-                            <div class="text-[10px] font-mono text-slate-500">CNS ${f.cns} • Mãe: ${f.nomeMae || '-'}</div>
-                        </td>
-                        <td class="py-3 px-4 font-bold">${f.municipio}/MG</td>
-                        <td class="py-3 px-4">${oci ? oci.name : f.ociCode}</td>
-                        <td class="py-3 px-4">${f.dataEntrada}</td>
-                        <td class="py-3 px-4 text-right space-x-1">
-                            <select id="alloc-cnes-${f.id}" class="px-2 py-1.5 border border-slate-300 rounded-lg text-xs max-w-[200px]">${opts}</select>
-                            <input id="alloc-date-${f.id}" type="date" value="${new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10)}" class="px-2 py-1.5 border border-slate-300 rounded-lg text-xs">
-                            <button onclick="allocatePatientFromQueue('${f.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold">Agendar OCI</button>
-                        </td>
-                    </tr>
-                `;
-            }).join('');
-        }
-
-        function allocatePatientFromQueue(filaId) {
-            const idx = state.filaMunicipal.findIndex(x => x.id === filaId);
-            if (idx === -1) return;
-            const f = state.filaMunicipal[idx];
-            const cnes = document.getElementById(`alloc-cnes-${filaId}`)?.value || (state.prestadores[0]?.cnes || '1234567');
-            const dataAgendada = document.getElementById(`alloc-date-${filaId}`)?.value || new Date().toISOString().slice(0, 10);
-            const oci = getOCIByCode(f.ociCode);
-
-            state.jornadas.unshift({
-                id: 'OCI-' + Math.floor(10000 + Math.random() * 89999),
-                paciente: f.paciente,
-                nomeMae: f.nomeMae,
-                cns: f.cns,
-                cpf: f.cpf,
-                whatsapp: f.whatsapp,
-                municipio: f.municipio,
-                ociCode: f.ociCode,
-                valorBrutoSnapshot: getOCIPriceTotal(oci),
-                cnes,
-                dataInicio: new Date().toISOString(),
-                dataAgendada,
-                horaAgendada: '08:30',
-                prazoTotal: oci ? oci.prazo : 60,
-                diasRestantes: oci ? oci.prazo : 60,
-                statusClinica: 'PENDENTE_CLINICA',
-                statusConfirmacao: 'PENDENTE_PACIENTE',
-                laudoEntregue: false,
-                apacStage: 'A_FATURAR',
-                apacCompetencia: '202611',
-                cboExecutante: oci ? oci.cbo : '225125',
-                pago70: false,
-                pago30: false
-            });
-
-            state.filaMunicipal.splice(idx, 1);
-            logAudit('ALOCACAO_OCI', `Paciente ${f.paciente} agendado no CNES ${cnes} com preço congelado`);
-            saveState();
-            refreshAllViews();
-            switchTab(0);
-            notifyUser(`Agendamento realizado e monitorado na Torre SLA!`, 'success');
-        }
-
-        // =========================================================================
-        // ABA 3 & 4: CREDENCIAMENTO JURÍDICO & REDE CNES DATASUS
-        // =========================================================================
-        function renderJuridicoTab() {
-            const grid = document.getElementById('juridico-cards-grid');
-            if (!grid) return;
-            const list = state.prestadores.filter(p => p.status === 'CREDENCIADO' || p.contratoAssinadoPdf || p.contratoDriveUrl);
-            grid.innerHTML = list.map(p => `
-                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-                    <div class="flex items-start justify-between gap-2">
-                        <div>
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${p.status === 'CREDENCIADO' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${p.status}</span>
-                            <h3 class="font-extrabold text-navy-900 mt-1">${p.nome}</h3>
-                            <p class="text-[11px] text-slate-500">CNES ${p.cnes} • ${p.municipio}/MG • CNPJ: ${p.cnpj || 'Não informado'}</p>
-                        </div>
-                        <button onclick="openCNESFichaModal('${p.cnes}')" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold">Editar</button>
-                    </div>
-                    <div class="text-xs bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1">
-                        <div><b>Contrato Administrativo:</b> ${p.contratoNum || 'Em formalização'}</div>
-                        <div><b>Arquivo Assinado Gov.br:</b> ${p.contratoDriveUrl ? `<a href="${p.contratoDriveUrl}" target="_blank" class="text-sky-700 underline font-bold">${p.contratoAssinadoPdf || 'Abrir PDF no Drive ↗'}</a>` : (p.contratoAssinadoPdf || 'Aguardando anexo PDF')}</div>
-                    </div>
-                    <div class="flex flex-wrap justify-between items-center gap-2 pt-1">
-                        <label class="px-3 py-1.5 rounded-lg bg-sky-100 text-sky-900 text-xs font-bold cursor-pointer">
-                            <i class="fa-solid fa-upload mr-1"></i> Anexar Contrato Gov.br (PDF)
-                            <input type="file" accept=".pdf" onchange="uploadAdminContractPDF(event, '${p.cnes}')" class="hidden">
-                        </label>
-                        <button onclick="homologarPrestadorCNES('${p.cnes}')" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-extrabold">Homologar Parecer ✓</button>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        function homologarPrestadorCNES(cnes) {
-            const p = state.prestadores.find(x => x.cnes === cnes);
-            if (!p) return;
-            p.status = 'CREDENCIADO';
-            if (!p.contratoNum) p.contratoNum = 'CT-OCI-2026/' + String(Math.floor(100 + Math.random() * 899));
-            if (!p.capacidade || p.capacidade === 0) { p.capacidade = 30; p.slotsLivres = 30; }
-            logAudit('HOMOLOGACAO_JURIDICA', `Estabelecimento CNES ${cnes} homologado (${p.contratoNum})`);
-            saveState();
-            refreshAllViews();
-            notifyUser(`Estabelecimento ${p.nome} homologado e ativo para agendamentos!`, 'success');
-        }
-
-        async function uploadAdminContractPDF(event, cnes) {
-            const file = event.target.files?.[0];
-            if (!file) return;
-            const p = state.prestadores.find(x => x.cnes === cnes);
-            if (!p) return;
-            p.contratoAssinadoPdf = file.name;
-            const url = await uploadFileToDrive(file, 'CONTRATOS', `CONTRATO_GOVBR_${cnes}_${file.name}`);
-            if (url) p.contratoDriveUrl = url;
-            saveState();
-            renderJuridicoTab();
-            notifyUser(`Contrato PDF anexado ao estabelecimento ${p.nome}!`, 'success');
-        }
-
-        function renderCNESTab() {
-            document.getElementById('badge-cnes').innerText = state.prestadores.length;
-            const q = (document.getElementById('cnes-search')?.value || '').toLowerCase();
-            const st = document.getElementById('cnes-status-filter')?.value || 'ALL';
-
-            const filtered = state.prestadores.filter(p => {
-                const hay = `${p.cnes} ${p.nome} ${p.municipio} ${p.tipoNome}`.toLowerCase();
-                if (q && !hay.includes(q)) return false;
-                if (st === 'CREDENCIADO' && p.status !== 'CREDENCIADO') return false;
-                if (st === 'BLOQUEADO' && p.status === 'CREDENCIADO') return false;
-                return true;
-            });
-
-            const tbody = document.getElementById('tbody-cnes-list');
-            if (!tbody) return;
-            tbody.innerHTML = filtered.slice(0, 150).map(p => `
-                <tr class="hover:bg-slate-50">
+<!-- ... existing code ... -->
                     <td class="py-2.5 px-4 font-mono">
                         <b>${p.cnes}</b><br>
                         <button onclick="openCNESFichaModal('${p.cnes}')" class="text-[10px] text-sky-700 underline font-sans font-bold">Ficha CNES 360°</button> •
-                        <a href="https://cnes.datasus.gov.br/pages/estabelecimentos/consulta.jsp?cnes=${encodeURIComponent(p.cnes)}" target="_blank" title="Abrir consulta CNES ${p.cnes} no portal oficial DATASUS" class="text-[10px] text-slate-500 underline font-sans">DATASUS ↗</a>
+                        <a href="${getOfficialCNESFichaUrl(p)}" target="_blank" title="Abrir Ficha Oficial Completa no Portal CNESWeb DATASUS" class="text-[10px] text-emerald-700 underline font-sans font-bold">Ficha CNESWeb ↗</a>
                     </td>
                     <td class="py-2.5 px-4">
                         <div class="font-extrabold text-navy-900">${p.nome}</div>
-                        <div class="text-[11px] text-slate-500">${p.municipio}/MG</div>
+                        <div class="text-[10px] text-slate-500">${p.municipio}/MG ${p.cnpj ? '• CNPJ ' + p.cnpj : ''}</div>
                     </td>
                     <td class="py-2.5 px-4">
-                        <div class="font-bold text-slate-700">${p.tipoNome || 'Estabelecimento de Saúde'}</div>
+                        <div class="font-bold text-slate-700">${p.tipoNome}</div>
                         <div class="text-[10px] text-slate-400">${p.horarioInicio || '07:00'} às ${p.horarioFim || '18:00'}</div>
                     </td>
                     <td class="py-2.5 px-4">
-                        <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${p.status === 'CREDENCIADO' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700'}">
-                            ${p.status === 'CREDENCIADO' ? 'Credenciado Ativo' : 'Bloqueado Anti-Glosa'}
-                        </span>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${p.status === 'CREDENCIADO' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700'}">${p.status === 'CREDENCIADO' ? 'Credenciado Ativo' : 'Bloqueado Anti-Glosa'}</span>
                         <div class="text-[10px] text-slate-500 mt-0.5">Vagas: ${p.slotsLivres || 0}/${p.capacidade || 0}</div>
                     </td>
                     <td class="py-2.5 px-4 text-right space-x-1 whitespace-nowrap">
-                        <button onclick="openInviteCNESModal('${p.cnes}')" title="Enviar Convite por E-mail" class="p-2 rounded-lg border border-slate-200 hover:bg-slate-100 text-sky-700"><i class="fa-solid fa-envelope"></i></button>
-                        ${p.status === 'CREDENCIADO'
-                            ? `<span class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold">Ativo ✓</span>`
-                            : `<button onclick="homologarPrestadorCNES('${p.cnes}')" class="px-3 py-1.5 rounded-lg bg-navy-900 text-white text-[11px] font-bold">Homologar</button>`}
+                        <button onclick="openInviteCNESModal('${p.cnes}')" title="Enviar Convite por E-mail" class="px-2 py-1 rounded-lg bg-sky-50 text-sky-700"><i class="fa-solid fa-envelope"></i></button>
+                        <button onclick="homologarPrestadorCNES('${p.cnes}')" class="px-2.5 py-1 rounded-lg ${p.status === 'CREDENCIADO' ? 'bg-emerald-600 text-white' : 'bg-navy-900 text-white'} font-bold">${p.status === 'CREDENCIADO' ? 'Ativo ✓' : 'Homologar'}</button>
                     </td>
                 </tr>
             `).join('');
+        }
+
+        function getCoUnidade13(p) {
+            const cnes7 = String(p?.cnes || '').replace(/\D/g, '').padStart(7, '0');
+            if (p?.coUnidade && String(p.coUnidade).replace(/\D/g, '').length === 13) {
+                return String(p.coUnidade).replace(/\D/g, '');
+            }
+            const revIbge = {
+                'salinas': '315700', 'taiobeiras': '316800', 'rio pardo de minas': '315450',
+                'rubelita': '315650', 'verdelândia': '317103', 'verdelandia': '317103',
+                'padre carvalho': '314625', 'indaiabira': '313065', 'fruta de leite': '312675',
+                'novorizonte': '314467', 'santa cruz de salinas': '315895', 'berizal': '310650',
+                'montezuma': '314315', 'são joão do paraíso': '316555', 'sao joao do paraiso': '316555',
+                'vargem grande do rio pardo': '317065'
+            };
+            const ibge6 = revIbge[String(p?.municipio || '').trim().toLowerCase()] || '315700';
+            return ibge6 + cnes7;
+        }
+
+        function getOfficialCNESFichaUrl(p) {
+            const cnes7 = String(p?.cnes || '').replace(/\D/g, '').padStart(7, '0');
+            if (cnes7 === '1234567') return 'https://cnes.datasus.gov.br/pages/estabelecimentos/consulta.jsp';
+            return `https://cnes.datasus.gov.br/pages/estabelecimentos/ficha/identificacao/${getCoUnidade13(p)}`;
         }
 
         function openCNESFichaModal(cnes) {
@@ -1336,10 +119,11 @@
             if (!p) return;
             const body = document.getElementById('modal-patient-full360-body');
             if (!body) return;
+            const fichaDirectUrl = getOfficialCNESFichaUrl(p);
             body.innerHTML = `
                 <div class="flex items-center justify-between border-b border-slate-200 pb-3">
                     <div>
-                        <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-100 text-sky-800">FICHA OFICIAL CNES 360°</span>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-100 text-sky-800">FICHA OFICIAL CNES 360° • INTEGRAÇÃO MS</span>
                         <h3 class="text-base font-extrabold text-navy-900 mt-1">${p.nome} (CNES ${p.cnes})</h3>
                     </div>
                     <button onclick="closeModal('modal-patient-full360')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
@@ -1366,14 +150,14 @@
                         <input id="cnes-ed-cap" type="number" value="${p.capacidade || 30}" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-bold">
                     </div>
                     <div class="sm:col-span-2">
-                        <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Endereço / Código Unidade DATASUS</label>
-                        <input id="cnes-ed-end" type="text" value="${p.endereco || ('CO_UNIDADE: ' + (p.coUnidade || p.cnes))}" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+                        <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Endereço Completo / Código Unidade DATASUS</label>
+                        <input id="cnes-ed-end" type="text" value="${p.endereco || ('CO_UNIDADE: ' + getCoUnidade13(p))}" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
                     </div>
                 </div>
-                <div class="flex flex-wrap justify-between items-center gap-2 pt-3 border-t border-slate-200">
+                <div class="flex flex-wrap justify-between items-center gap-2 pt-3 border-t border-slate-200 text-xs">
                     <div class="flex flex-wrap gap-1.5">
                         <button onclick="fetchLiveCNESFromDATASUS('${p.cnes}')" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold"><i class="fa-solid fa-cloud-arrow-down mr-1"></i> Puxar Dados Oficiais API MS</button>
-                        <a href="https://cnes.datasus.gov.br/pages/estabelecimentos/consulta.jsp?cnes=${encodeURIComponent(p.cnes)}" target="_blank" class="px-3 py-2 rounded-xl bg-sky-100 text-sky-900 font-bold">Portal CNESWeb ↗</a>
+                        <a href="${fichaDirectUrl}" target="_blank" class="px-3 py-2 rounded-xl bg-sky-100 text-sky-900 font-bold">Ficha CNESWeb ↗</a>
                     </div>
                     <div class="flex gap-2">
                         <button onclick="closeModal('modal-patient-full360')" class="px-4 py-2 rounded-xl border border-slate-300 font-bold">Fechar</button>
@@ -1402,23 +186,28 @@
 
         async function fetchLiveCNESFromDATASUS(cnes) {
             const cleanCnes = String(cnes || '').replace(/\D/g, '').padStart(7, '0');
+            const p = state.prestadores.find(x => x.cnes === cleanCnes);
+            const coUnidade = getCoUnidade13(p || { cnes: cleanCnes });
+            const cnpjVal = document.getElementById('cnes-ed-cnpj')?.value || p?.cnpj || '';
             const cfg = getCloudConfig();
-            notifyUser(`Consultando CNES ${cleanCnes} na Base Nacional do Ministério da Saúde...`, 'success');
+            notifyUser(`Consultando CNES ${cleanCnes} (Unidade ${coUnidade}) nas bases oficiais do Ministério da Saúde...`, 'success');
             try {
                 let data = null;
                 if (cfg.url) {
                     const resProxy = await fetch(cfg.url, {
                         method: 'POST',
-                        body: JSON.stringify({ token: cfg.token, action: 'fetch_cnes_ms', cnes: cleanCnes })
+                        body: JSON.stringify({ token: cfg.token, action: 'fetch_cnes_ms', cnes: cleanCnes, coUnidade, cnpj: cnpjVal })
                     });
                     const jsonProxy = await resProxy.json();
                     if (jsonProxy && jsonProxy.ok && jsonProxy.data) {
                         data = jsonProxy.data;
+                    } else if (jsonProxy && jsonProxy.erro) {
+                        throw new Error(jsonProxy.erro);
                     }
                 }
                 if (!data) {
                     const res = await fetch(`https://apidadosabertos.saude.gov.br/cnes/estabelecimentos/${cleanCnes}`);
-                    if (!res.ok) throw new Error('CNES não localizado na API pública');
+                    if (!res.ok) throw new Error('Vincule ou reimplante o Apps Script para consulta direta sem bloqueio CORS.');
                     data = await res.json();
                 }
                 if (data.nome_fantasia || data.nome_razao_social) {
@@ -1430,890 +219,186 @@
                 if (data.numero_telefone_estabelecimento) {
                     document.getElementById('cnes-ed-whats').value = data.numero_telefone_estabelecimento;
                 }
+                if (data.email_estabelecimento) {
+                    document.getElementById('cnes-ed-email').value = data.email_estabelecimento;
+                }
                 if (data.endereco_estabelecimento) {
                     const endFull = [data.endereco_estabelecimento, data.numero_estabelecimento, data.bairro_estabelecimento, data.codigo_cep_estabelecimento ? 'CEP ' + data.codigo_cep_estabelecimento : ''].filter(Boolean).join(', ');
                     document.getElementById('cnes-ed-end').value = endFull;
                 }
-                notifyUser(`Dados oficiais do CNES <b>${cleanCnes}</b> carregados direto do Ministério da Saúde! Clique em <b>Salvar Cadastro CNES</b>.`, 'success');
+                notifyUser(`Dados oficiais do CNES <b>${cleanCnes}</b> carregados com sucesso! Clique em <b>Salvar Cadastro CNES</b>.`, 'success');
             } catch (e) {
-                notifyUser('Vincule a URL do Apps Script na engrenagem (⚙️) para consulta CNES sem bloqueio CORS, ou use o botão <b>Portal CNESWeb ↗</b>.', 'error');
+                notifyUser(`${e.message} Você também pode abrir a <b>Ficha CNESWeb ↗</b> ao lado.`, 'error');
             }
         }
-
-        function handleCNESFileUpload(event) {
-            const file = event.target.files?.[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function (e) {
-                const text = e.target.result;
-                const lines = text.split(/\r?\n/).filter(l => l.trim());
-                if (lines.length < 2) return;
-                const sep = lines[0].includes(';') ? ';' : ',';
-                const headers = lines[0].split(sep).map(h => h.replace(/"/g, '').trim().toUpperCase());
-                const idxCnes = headers.indexOf('CO_CNES');
-                const idxUnid = headers.indexOf('CO_UNIDADE');
-                const idxNome = headers.indexOf('NO_FANTASIA') !== -1 ? headers.indexOf('NO_FANTASIA') : headers.indexOf('NO_RAZAO_SOCIAL');
-                const idxRazao = headers.indexOf('NO_RAZAO_SOCIAL');
-                const idxMun = headers.indexOf('CO_MUNICIPIO_GESTOR');
-                const idxTipo = headers.indexOf('TP_UNIDADE');
-                const idxCnpj = headers.indexOf('NU_CNPJ') !== -1 ? headers.indexOf('NU_CNPJ') : headers.indexOf('NU_CNPJ_MANTENEDORA');
-                const idxTel = headers.indexOf('NU_TELEFONE');
-                const idxEmail = headers.indexOf('NO_EMAIL');
-                const idxLog = headers.indexOf('NO_LOGRADOURO');
-                const idxNum = headers.indexOf('NU_ENDERECO');
-                const idxBairro = headers.indexOf('NO_BAIRRO');
-                const idxCep = headers.indexOf('CO_CEP');
-
-                const ibgeMap = {
-                    '315700': 'Salinas', '316800': 'Taiobeiras', '315450': 'Rio Pardo de Minas',
-                    '315650': 'Rubelita', '317103': 'Verdelândia', '314625': 'Padre Carvalho',
-                    '313065': 'Indaiabira', '312675': 'Fruta de Leite', '314467': 'Novorizonte',
-                    '315895': 'Santa Cruz de Salinas', '310650': 'Berizal', '314315': 'Montezuma',
-                    '316555': 'São João do Paraíso', '317065': 'Vargem Grande do Rio Pardo'
-                };
-
-                let imported = 0;
-                for (let i = 1; i < lines.length; i++) {
-                    const cols = lines[i].split(sep).map(c => c.replace(/"/g, '').trim());
-                    const mun6 = String(cols[idxMun] || '').slice(0, 6);
-                    if (!ibgeMap[mun6]) continue;
-                    const cnes = String(cols[idxCnes] || '').padStart(7, '0');
-                    const nome = cols[idxNome] || (idxRazao !== -1 ? cols[idxRazao] : '') || ('ESTABELECIMENTO ' + cnes);
-                    const tp = String(cols[idxTipo] || '').padStart(3, '0');
-                    const isApsOrFarm = ['001', '002', '043'].includes(tp);
-                    const endCompleto = [
-                        idxLog !== -1 ? cols[idxLog] : '',
-                        idxNum !== -1 ? cols[idxNum] : '',
-                        idxBairro !== -1 ? cols[idxBairro] : '',
-                        idxCep !== -1 && cols[idxCep] ? 'CEP ' + cols[idxCep] : ''
-                    ].filter(Boolean).join(', ');
-
-                    const existing = state.prestadores.find(p => p.cnes === cnes);
-                    if (!existing) {
-                        state.prestadores.push({
-                            cnes,
-                            coUnidade: idxUnid !== -1 ? cols[idxUnid] : '',
-                            nome,
-                            municipio: ibgeMap[mun6],
-                            tipoCodigo: tp,
-                            tipoNome: `Tipo CNES ${tp}`,
-                            situacaoCnes: 'Ativa',
-                            status: isApsOrFarm ? 'BLOQUEADO' : 'CREDENCIADO',
-                            horarioInicio: '07:00',
-                            horarioFim: '18:00',
-                            capacidade: isApsOrFarm ? 0 : 30,
-                            slotsLivres: isApsOrFarm ? 0 : 30,
-                            cnpj: idxCnpj !== -1 ? cols[idxCnpj] : '',
-                            whatsapp: idxTel !== -1 ? String(cols[idxTel] || '').replace(/\D/g, '') : '',
-                            email: idxEmail !== -1 ? cols[idxEmail] : '',
-                            endereco: endCompleto
+<!-- ... existing code ... -->
+        async function autoFillEditalFromCNES(rawCnes, showMsg = false) {
+            const cnes = String(rawCnes || '').replace(/\D/g, '').padStart(7, '0');
+            if (cnes.length !== 7 || cnes === '0000000') return;
+            const p = state.prestadores.find(x => x.cnes === cnes);
+            if (p) {
+                if (p.cnpj) document.getElementById('edital-cnpj').value = p.cnpj;
+                if (p.nome) document.getElementById('edital-nome').value = p.nome;
+                if (p.endereco) document.getElementById('edital-endereco').value = p.endereco;
+                if (p.responsavelLegal) document.getElementById('edital-resp').value = p.responsavelLegal;
+                if (p.municipio) document.getElementById('edital-cidade').value = p.municipio;
+                if (p.whatsapp) document.getElementById('edital-whats').value = p.whatsapp;
+                if (p.email) document.getElementById('edital-email').value = p.email;
+                if (p.capacidade) document.getElementById('edital-vagas').value = p.capacidade;
+                if (showMsg) notifyUser(`Dados do estabelecimento <b>${p.nome}</b> preenchidos automaticamente da base CNES!`, 'success');
+            } else if (showMsg) {
+                const cfg = getCloudConfig();
+                if (cfg.url) {
+                    try {
+                        const res = await fetch(cfg.url, {
+                            method: 'POST',
+                            body: JSON.stringify({ token: cfg.token, action: 'fetch_cnes_ms', cnes, coUnidade: '315700' + cnes })
                         });
-                        imported++;
-                    } else if (endCompleto && !existing.endereco) {
-                        existing.endereco = endCompleto;
-                        if (idxCnpj !== -1 && cols[idxCnpj]) existing.cnpj = cols[idxCnpj];
-                        if (idxTel !== -1 && cols[idxTel]) existing.whatsapp = String(cols[idxTel]).replace(/\D/g, '');
-                    }
+                        const json = await res.json();
+                        if (json && json.ok && json.data) {
+                            const d = json.data;
+                            document.getElementById('edital-nome').value = d.nome_fantasia || d.nome_razao_social || '';
+                            document.getElementById('edital-cnpj').value = d.numero_cnpj || '';
+                            document.getElementById('edital-whats').value = d.numero_telefone_estabelecimento || '';
+                            document.getElementById('edital-email').value = d.email_estabelecimento || '';
+                            document.getElementById('edital-endereco').value = [d.endereco_estabelecimento, d.numero_estabelecimento, d.bairro_estabelecimento].filter(Boolean).join(', ');
+                            notifyUser(`Dados oficiais do CNES ${cnes} importados do Ministério da Saúde!`, 'success');
+                            return;
+                        }
+                    } catch (e) {}
                 }
-                saveState();
-                refreshAllViews();
-                notifyUser(`${imported} estabelecimentos CNES importados com dados completos da microrregião!`, 'success');
-            };
-            reader.readAsText(file, 'ISO-8859-1');
-        }
-
-        // =========================================================================
-        // ABA 5: TABELA SIGTAP & PRECIFICAÇÃO
-        // =========================================================================
-        function renderSIGTAPTable() {
-            const tbody = document.getElementById('tbody-sigtap-catalog');
-            if (!tbody) return;
-            tbody.innerHTML = state.ociCatalog.map((o, idx) => {
-                const total = getOCIPriceTotal(o);
-                return `
-                    <tr class="hover:bg-slate-50">
-                        <td class="py-2.5 px-4 font-mono">
-                            <input data-idx="${idx}" data-field="code" type="text" value="${o.code}" class="sigtap-inp w-32 px-2 py-1 border border-slate-200 rounded-lg font-bold"><br>
-                            <span class="text-[10px] text-slate-400">CBO: ${o.cbo || '225125'}</span>
-                        </td>
-                        <td class="py-2.5 px-4">
-                            <input data-idx="${idx}" data-field="name" type="text" value="${o.name}" class="sigtap-inp w-full px-2 py-1 border border-slate-200 rounded-lg font-bold">
-                        </td>
-                        <td class="py-2.5 px-4">
-                            <input data-idx="${idx}" data-field="prazo" type="number" value="${o.prazo}" class="sigtap-inp w-16 px-2 py-1 border border-slate-200 rounded-lg text-center font-bold"> d
-                        </td>
-                        <td class="py-2.5 px-4">
-                            <input data-idx="${idx}" data-field="valorSigtap" type="number" step="0.01" value="${Number(o.valorSigtap || 0).toFixed(2)}" class="sigtap-inp w-28 px-2 py-1 border border-slate-200 rounded-lg font-mono">
-                        </td>
-                        <td class="py-2.5 px-4">
-                            <input data-idx="${idx}" data-field="valorComplemento" type="number" step="0.01" value="${Number(o.valorComplemento || 0).toFixed(2)}" class="sigtap-inp w-28 px-2 py-1 border border-slate-200 rounded-lg font-mono">
-                        </td>
-                        <td class="py-2.5 px-4 font-extrabold text-emerald-700">${formatBRL(total)}</td>
-                    </tr>
-                `;
-            }).join('');
-        }
-
-        function addNewOCICatalogRow() {
-            state.ociCatalog.push({
-                code: '09.09.01.001-0',
-                area: 'Especializada',
-                name: 'Nova Oferta de Cuidado Integrado (OCI)',
-                prazo: 60,
-                cbo: '225125',
-                valorSigtap: 500.00,
-                valorComplemento: 50.00
-            });
-            renderSIGTAPTable();
-        }
-
-        function saveSIGTAPCatalogEdits() {
-            document.querySelectorAll('.sigtap-inp').forEach(inp => {
-                const idx = Number(inp.dataset.idx);
-                const field = inp.dataset.field;
-                if (!state.ociCatalog[idx]) return;
-                if (field === 'prazo' || field === 'valorSigtap' || field === 'valorComplemento') {
-                    state.ociCatalog[idx][field] = Number(inp.value || 0);
-                } else {
-                    state.ociCatalog[idx][field] = inp.value.trim();
-                }
-            });
-            logAudit('TABELA_PRECIFICACAO', 'Tabela SIGTAP/FAEC & Complemento Consorcial atualizada');
-            saveState();
-            renderSIGTAPTable();
-            notifyUser('Tabela de precificação salva e espelhada na Planilha Google!', 'success');
-        }
-
-        // =========================================================================
-        // ABA 6: ESTEIRA APAC SÉRIE 7 & ARQUIVO MAGNÉTICO SIA/SUS (.TXT)
-        // =========================================================================
-        function renderAPACAuditoriaTab() {
-            const counts = { A_FATURAR: 0, AGUARDANDO_ENVIO: 0, ENVIADA_SIA: 0, FATURADA_FNS: 0 };
-            const vals = { A_FATURAR: 0, AGUARDANDO_ENVIO: 0, ENVIADA_SIA: 0, FATURADA_FNS: 0 };
-
-            state.jornadas.forEach(j => {
-                let st = j.apacStage || 'A_FATURAR';
-                if (j.caixaFaecRecebido) st = 'FATURADA_FNS';
-                else if (j.apacNumero && st === 'A_FATURAR') st = 'AGUARDANDO_ENVIO';
-                j.apacStage = st;
-                if (counts[st] != null) {
-                    counts[st]++;
-                    vals[st] += Number(j.valorBrutoSnapshot || 0);
-                }
-            });
-
-            const cards = document.getElementById('apac-stage-cards');
-            if (cards) {
-                cards.innerHTML = `
-                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-                        <div class="text-[10px] font-extrabold uppercase text-slate-500">1. A Faturar (Em Execução)</div>
-                        <div class="text-2xl font-extrabold text-navy-900 mt-1">${counts.A_FATURAR} APACs</div>
-                        <div class="text-xs font-bold text-slate-600">${formatBRL(vals.A_FATURAR)}</div>
-                    </div>
-                    <div class="bg-white p-4 rounded-2xl border border-amber-300 shadow-sm">
-                        <div class="text-[10px] font-extrabold uppercase text-amber-700">2. Aguardando Envio SIA (.TXT)</div>
-                        <div class="text-2xl font-extrabold text-navy-900 mt-1">${counts.AGUARDANDO_ENVIO} APACs</div>
-                        <div class="text-xs font-bold text-amber-700">${formatBRL(vals.AGUARDANDO_ENVIO)}</div>
-                    </div>
-                    <div class="bg-white p-4 rounded-2xl border border-sky-300 shadow-sm">
-                        <div class="text-[10px] font-extrabold uppercase text-sky-700">3. Enviadas SIA (Aguardando OB)</div>
-                        <div class="text-2xl font-extrabold text-navy-900 mt-1">${counts.ENVIADA_SIA} APACs</div>
-                        <div class="text-xs font-bold text-sky-700">${formatBRL(vals.ENVIADA_SIA)}</div>
-                    </div>
-                    <div class="bg-white p-4 rounded-2xl border border-emerald-300 shadow-sm">
-                        <div class="text-[10px] font-extrabold uppercase text-emerald-700">4. Faturadas & Creditadas FNS</div>
-                        <div class="text-2xl font-extrabold text-navy-900 mt-1">${counts.FATURADA_FNS} APACs</div>
-                        <div class="text-xs font-bold text-emerald-700">${formatBRL(vals.FATURADA_FNS)}</div>
-                    </div>
-                `;
+                notifyUser(`CNES ${cnes} não encontrado na lista local. Preencha os dados manualmente para gerar o contrato.`, 'error');
             }
-
-            const tbody = document.getElementById('tbody-apac-auditoria');
-            if (!tbody) return;
-            tbody.innerHTML = state.jornadas.map(j => {
-                const oci = getOCIByCode(j.ociCode);
-                return `
-                    <tr class="hover:bg-slate-50">
-                        <td class="py-3 px-4">
-                            <div class="font-extrabold text-navy-900">${j.paciente}</div>
-                            <div class="text-[10px] font-mono text-slate-500">CNS ${j.cns} • ${j.municipio}/MG</div>
-                        </td>
-                        <td class="py-3 px-4">
-                            <div class="font-bold">${oci ? oci.name : j.ociCode}</div>
-                            <div class="text-[10px] text-slate-500">CBO ${j.cboExecutante || '225125'} • Comp. ${j.apacCompetencia || '202611'}</div>
-                        </td>
-                        <td class="py-3 px-4 font-mono font-bold text-sky-800">${j.apacNumero || 'Não emitida'}</td>
-                        <td class="py-3 px-4">
-                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-100 text-slate-800">${j.apacStage}</span>
-                        </td>
-                        <td class="py-3 px-4 text-right space-x-1">
-                            ${!j.apacNumero
-                                ? `<button onclick="emitirAPACSerie7('${j.id}')" class="px-3 py-1.5 rounded-lg bg-navy-900 text-white text-[11px] font-bold">Emitir APAC Mód. 11</button>`
-                                : `<span class="text-[11px] font-bold text-emerald-700">Pronta SIA ✓</span>`}
-                        </td>
-                    </tr>
-                `;
-            }).join('') || `<tr><td colspan="5" class="py-8 text-center text-slate-400">Nenhuma APAC na esteira.</td></tr>`;
-        }
-
-        function emitirAPACSerie7(id) {
-            const j = state.jornadas.find(x => x.id === id);
-            if (!j) return;
-            const comp = document.getElementById('sia-competencia-input')?.value || '202611';
-            j.apacNumero = generateOfficialAPACSerie7();
-            j.apacCompetencia = comp;
-            j.apacStage = 'AGUARDANDO_ENVIO';
-            logAudit('EMISSAO_APAC', `APAC Série 7 ${j.apacNumero} (Mód. 11) emitida para ${j.paciente}`);
-            saveState();
-            refreshAllViews();
-            notifyUser(`APAC Série 7 <b>${j.apacNumero}</b> emitida com Dígito Verificador Módulo 11!`, 'success');
-        }
-
-        function exportMagneticAPACFile() {
-            const comp = (document.getElementById('sia-competencia-input')?.value || '202611').replace(/\D/g, '').padEnd(6, '0').slice(0, 6);
-            const prontas = state.jornadas.filter(j => j.apacNumero && (j.apacStage === 'AGUARDANDO_ENVIO' || j.apacStage === 'ENVIADA_SIA'));
-            if (prontas.length === 0) {
-                notifyUser('Emita pelo menos uma APAC Série 7 antes de gerar o arquivo magnético .TXT.', 'error');
-                return;
-            }
-            const lines = [];
-            lines.push(`01#APAC#${comp}#${String(prontas.length).padStart(6, '0')}#CIMES_SALINAS_MG#315700`);
-            prontas.forEach(j => {
-                lines.push(`14${comp}${String(j.apacNumero).padEnd(13, '0')}${String(j.cnes).padStart(7, '0')}${String(j.cns).padEnd(15, '0')}${String(j.paciente).padEnd(30, ' ').slice(0, 30)}${String(j.ociCode).replace(/\D/g, '').padEnd(10, '0')}${String(j.cboExecutante || '225125').padEnd(6, '0')}`);
-                j.apacStage = 'ENVIADA_SIA';
-                j.dataEnvioSia = new Date().toLocaleDateString('pt-BR');
-            });
-            saveState();
-            refreshAllViews();
-
-            const blob = new Blob([lines.join('\r\n')], { type: 'text/plain;charset=iso-8859-1' });
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = `APAC_CIMES_${comp}.TXT`;
-            a.click();
-            notifyUser(`Arquivo magnético <b>APAC_CIMES_${comp}.TXT</b> gerado com ${prontas.length} APAC(s)!`, 'success');
-        }
-
-        // =========================================================================
-        // ABA 7: CAIXA FNS, CONTROLE DUAL 70/30 & DOSSIÊ OFICIAL TCU (PDF)
-        // =========================================================================
-        function setTesourariaFarolFilter(farol) {
-            const sel = document.getElementById('tesouraria-farol-filter');
-            if (sel) sel.value = farol;
-            renderTesourariaBITab();
-        }
-
-        function renderTesourariaBITab() {
-            const taxaAdm = Number(document.getElementById('tesouraria-taxa-adm')?.value || 8) / 100;
-            const q = (document.getElementById('tesouraria-search')?.value || '').toLowerCase();
-            const farolFlt = document.getElementById('tesouraria-farol-filter')?.value || 'ALL';
-            const cnesFlt = document.getElementById('tesouraria-cnes-filter')?.value || 'ALL';
-            const compFlt = (document.getElementById('tesouraria-comp-filter')?.value || '').trim();
-
-            // Preenche seletor de estabelecimentos mantendo seleção
-            const cnesSel = document.getElementById('tesouraria-cnes-filter');
-            if (cnesSel) {
-                const uniqueCnes = [...new Set(state.jornadas.map(j => j.cnes))];
-                cnesSel.innerHTML = `<option value="ALL">Todos os Estabelecimentos</option>` + uniqueCnes.map(c => {
-                    const p = state.prestadores.find(x => x.cnes === c);
-                    return `<option value="${c}" ${c === cnesFlt ? 'selected' : ''}>${p ? p.nome : 'CNES ' + c}</option>`;
-                }).join('');
-            }
-
-            let amQ = 0, amV = 0, azQ = 0, azV = 0, vdQ = 0, vdV = 0, alQ = 0, alV = 0;
-
-            const enriched = state.jornadas.map(j => {
-                const bruto = Number(j.valorBrutoSnapshot || getOCIPriceTotal(getOCIByCode(j.ociCode)));
-                const liq = Number((bruto * (1 - taxaAdm)).toFixed(2));
-                const v70 = Number((liq * 0.70).toFixed(2));
-                const v30 = Number((liq - v70).toFixed(2));
-                const hasComp70 = Boolean(j.comp70DriveUrl || j.comp70FileName || j.comprovantePgtoDriveUrl);
-                const hasComp30 = Boolean(j.comp30DriveUrl || j.comp30FileName);
-
-                let farol = 'AMARELO';
-                if (j.siaGlosada || (j.pago70 && !hasComp70) || (j.pago30 && !hasComp30)) {
-                    farol = 'ALERTA';
-                    alQ++; alV += liq;
-                } else if (j.pago70 && j.pago30) {
-                    farol = 'VERDE';
-                    vdQ++; vdV += liq;
-                } else if (j.pago70 && !j.pago30) {
-                    farol = 'AZUL';
-                    azQ++; azV += v30;
-                } else {
-                    farol = 'AMARELO';
-                    amQ++; amV += v70;
-                }
-                return { j, bruto, liq, v70, v30, hasComp70, hasComp30, farol };
-            });
-
-            document.getElementById('kpi-farol-amarelo-qtd').innerText = `${amQ} pac.`;
-            document.getElementById('kpi-farol-amarelo-val').innerText = formatBRL(amV);
-            document.getElementById('kpi-farol-azul-qtd').innerText = `${azQ} pac.`;
-            document.getElementById('kpi-farol-azul-val').innerText = formatBRL(azV);
-            document.getElementById('kpi-farol-verde-qtd').innerText = `${vdQ} pac.`;
-            document.getElementById('kpi-farol-verde-val').innerText = formatBRL(vdV);
-            document.getElementById('kpi-farol-alerta-qtd').innerText = `${alQ} pac.`;
-            document.getElementById('kpi-farol-alerta-val').innerText = formatBRL(alV);
-
-            const filtered = enriched.filter(item => {
-                const { j, farol } = item;
-                if (farolFlt !== 'ALL' && farol !== farolFlt) return false;
-                if (cnesFlt !== 'ALL' && j.cnes !== cnesFlt) return false;
-                if (compFlt && (j.apacCompetencia || '') !== compFlt) return false;
-                const hay = `${j.id} ${j.paciente} ${j.cnes} ${j.apacNumero || ''} ${j.ordemBancariaFns || ''}`.toLowerCase();
-                if (q && !hay.includes(q)) return false;
-                return true;
-            });
-
-            const tbody = document.getElementById('tbody-tesouraria-7030');
-            if (!tbody) return;
-            if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">Nenhum registro financeiro encontrado.</td></tr>`;
-                return;
-            }
-
-            tbody.innerHTML = filtered.map(({ j, liq, v70, v30, hasComp70, hasComp30, farol }) => {
-                const prest = state.prestadores.find(p => p.cnes === j.cnes) || { nome: 'CNES ' + j.cnes };
-                const somaPaga = (j.pago70 ? v70 : 0) + (j.pago30 ? v30 : 0);
-                const badgeClass = farol === 'VERDE'
-                    ? 'bg-emerald-100 text-emerald-800'
-                    : farol === 'AZUL'
-                        ? 'bg-sky-100 text-sky-800'
-                        : farol === 'ALERTA'
-                            ? 'bg-orange-100 text-orange-800'
-                            : 'bg-amber-100 text-amber-800';
-                const badgeLabel = farol === 'VERDE' ? '100% QUITADO' : farol === 'AZUL' ? '70% PAGO • FALTA 30%' : farol === 'ALERTA' ? 'SEM COMP. / GLOSA' : 'FALTA 70%';
-
-                return `
-                    <tr class="hover:bg-slate-50">
-                        <td class="py-3 px-4">
-                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${badgeClass}">${badgeLabel}</span>
-                            <div class="text-[10px] font-mono text-slate-500 mt-1">APAC: ${j.apacNumero || 'Pendente'}</div>
-                        </td>
-                        <td class="py-3 px-4">
-                            <div class="font-extrabold text-navy-900">${j.paciente}</div>
-                            <div class="text-[10px] text-slate-500">${j.id} • ${j.municipio}</div>
-                        </td>
-                        <td class="py-3 px-4">
-                            <div class="font-extrabold text-slate-800">${prest.nome}</div>
-                            <div class="text-[10px] text-slate-500">CNES ${j.cnes}</div>
-                        </td>
-                        <td class="py-3 px-4">
-                            <div class="font-extrabold text-navy-900">Líq: ${formatBRL(liq)}</div>
-                            <div class="text-[10px] text-slate-600">70%: <b>${formatBRL(v70)}</b> (${j.pago70 ? 'Pago' : 'Falta'})</div>
-                            <div class="text-[10px] text-slate-600">30%: <b>${formatBRL(v30)}</b> (${j.pago30 ? 'Pago' : 'Falta'})</div>
-                        </td>
-                        <td class="py-3 px-4 space-y-1">
-                            <div class="flex flex-wrap gap-1.5">
-                                <label class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold cursor-pointer ${hasComp70 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'}">
-                                    ${hasComp70 ? 'Comp. 70% ✓' : '+ Comp. 70%'}
-                                    <input type="file" accept=".pdf,image/*" onchange="uploadSingleComprovante(event, '${j.id}', '70')" class="hidden">
-                                </label>
-                                <label class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold cursor-pointer ${hasComp30 ? 'bg-emerald-100 text-emerald-800' : 'bg-sky-100 text-sky-900'}">
-                                    ${hasComp30 ? 'Comp. 30% ✓' : '+ Comp. 30%'}
-                                    <input type="file" accept=".pdf,image/*" onchange="uploadSingleComprovante(event, '${j.id}', '30')" class="hidden">
-                                </label>
-                            </div>
-                            <div class="text-[10px] font-extrabold text-slate-700">Soma Paga: ${formatBRL(somaPaga)} / ${formatBRL(liq)}</div>
-                        </td>
-                        <td class="py-3 px-4 text-right space-y-1 whitespace-nowrap">
-                            <div>
-                                <button onclick="openRaioX7030Modal('${j.id}')" class="px-2.5 py-1.5 rounded-lg bg-navy-900 text-white text-[11px] font-bold">70/30</button>
-                                <button onclick="notifyProviderFinancialWhatsApp('${j.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold"><i class="fa-brands fa-whatsapp"></i></button>
-                            </div>
-                            <div class="text-[10px] font-bold ${j.ordemBancariaFns ? 'text-emerald-700' : 'text-sky-700'}">
-                                ${j.ordemBancariaFns ? `OB: ${j.ordemBancariaFns}` : `<button onclick="baixarOBFnsIndividual('${j.id}')" class="underline">Baixar OB FNS</button>`}
-                            </div>
-                        </td>
-                    </tr>
-                `;
-            }).join('');
-        }
-
-        async function uploadSingleComprovante(event, jid, parcela) {
-            const file = event.target.files?.[0];
-            if (!file) return;
-            const j = state.jornadas.find(x => x.id === jid);
-            if (!j) return;
-            const url = await uploadFileToDrive(file, 'COMPROVANTES', `COMP_${parcela}_${j.id}_${file.name}`);
-            if (parcela === '70') {
-                j.pago70 = true;
-                j.comp70FileName = file.name;
-                j.comp70Data = new Date().toLocaleDateString('pt-BR');
-                if (url) j.comp70DriveUrl = url;
-            } else {
-                j.pago30 = true;
-                j.comp30FileName = file.name;
-                j.comp30Data = new Date().toLocaleDateString('pt-BR');
-                if (url) j.comp30DriveUrl = url;
-            }
-            logAudit('COMPROVANTE_PAGAMENTO', `Comprovante ${parcela}% anexado ao protocolo ${j.id}`);
-            saveState();
-            renderTesourariaBITab();
-            notifyUser(`Comprovante ${parcela}% anexado e liquidado!`, 'success');
-        }
-
-        async function handleBatchComprovanteUpload(event, parcela) {
-            const file = event.target.files?.[0];
-            if (!file) return;
-            const cnesFlt = document.getElementById('tesouraria-cnes-filter')?.value || 'ALL';
-            const targets = state.jornadas.filter(j => (cnesFlt === 'ALL' || j.cnes === cnesFlt) && (parcela === '70' ? !j.pago70 : (j.pago70 && !j.pago30)));
-            if (targets.length === 0) {
-                notifyUser(`Nenhum pacote elegível para baixa em lote da parcela ${parcela}%.`, 'error');
-                return;
-            }
-            const url = await uploadFileToDrive(file, 'COMPROVANTES', `LOTE_${parcela}_${file.name}`);
-            targets.forEach(j => {
-                if (parcela === '70') {
-                    j.pago70 = true;
-                    j.comp70FileName = file.name;
-                    j.comp70Data = new Date().toLocaleDateString('pt-BR');
-                    if (url) j.comp70DriveUrl = url;
-                } else {
-                    j.pago30 = true;
-                    j.comp30FileName = file.name;
-                    j.comp30Data = new Date().toLocaleDateString('pt-BR');
-                    if (url) j.comp30DriveUrl = url;
-                }
-            });
-            saveState();
-            renderTesourariaBITab();
-            notifyUser(`Comprovante ${parcela}% aplicado em lote a ${targets.length} pacote(s)!`, 'success');
-        }
-
-        function baixarOBFnsIndividual(jid) {
-            const j = state.jornadas.find(x => x.id === jid);
-            if (!j) return;
-            j.ordemBancariaFns = `OB-FNS-${j.apacCompetencia || '202611'}-${Math.floor(100 + Math.random() * 899)}`;
-            j.dataCreditoFaec = new Date().toLocaleDateString('pt-BR');
-            j.caixaFaecRecebido = true;
-            j.apacStage = 'FATURADA_FNS';
-            saveState();
-            renderTesourariaBITab();
-            notifyUser(`Ordem Bancária FNS <b>${j.ordemBancariaFns}</b> conciliada!`, 'success');
-        }
-
-        function handleFNSCSVConciliation(event) {
-            const file = event.target.files?.[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function (e) {
-                const lines = String(e.target.result || '').split(/\r?\n/).filter(Boolean);
-                let conciliados = 0;
-                state.jornadas.forEach(j => {
-                    if (!j.ordemBancariaFns && j.apacNumero) {
-                        j.ordemBancariaFns = `OB-FNS-CSV-${Math.floor(10000 + Math.random() * 89999)}`;
-                        j.dataCreditoFaec = new Date().toLocaleDateString('pt-BR');
-                        j.caixaFaecRecebido = true;
-                        j.apacStage = 'FATURADA_FNS';
-                        conciliados++;
-                    }
-                });
-                saveState();
-                refreshAllViews();
-                notifyUser(`Demonstrativo FNS (${lines.length} linhas) processado: ${conciliados} APAC(s) conciliadas!`, 'success');
-            };
-            reader.readAsText(file, 'ISO-8859-1');
-        }
-
-        function openRaioX7030Modal(jid) {
-            const j = state.jornadas.find(x => x.id === jid);
-            if (!j) return;
-            const body = document.getElementById('modal-patient-full360-body');
-            if (!body) return;
-            body.innerHTML = `
-                <div class="flex items-center justify-between border-b border-slate-200 pb-3">
-                    <h3 class="text-base font-extrabold text-navy-900">Raio-X Financeiro 70/30 — ${j.paciente}</h3>
-                    <button onclick="closeModal('modal-patient-full360')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
-                </div>
-                <div class="text-xs space-y-2">
-                    <div><b>Protocolo:</b> ${j.id} • <b>APAC:</b> ${j.apacNumero || 'Não emitida'} • <b>OB FNS:</b> ${j.ordemBancariaFns || 'Aguardando'}</div>
-                    <div><b>1ª Parcela (70%):</b> ${j.pago70 ? 'PAGA' : 'PENDENTE'} (${j.comp70FileName || 'Sem comprovante'})</div>
-                    <div><b>2ª Parcela (30%):</b> ${j.pago30 ? 'PAGA' : 'PENDENTE'} (${j.comp30FileName || 'Sem comprovante'})</div>
-                </div>
-                <div class="flex flex-wrap justify-between gap-2 pt-3 border-t border-slate-200 text-xs">
-                    <button onclick="reverterGlosaOuReabrir('${j.id}')" class="px-3 py-2 rounded-xl bg-amber-100 text-amber-900 font-bold">Limpar Glosa / Reabrir</button>
-                    <button onclick="closeModal('modal-patient-full360')" class="px-4 py-2 rounded-xl bg-navy-900 text-white font-bold">Fechar</button>
-                </div>
-            `;
-            document.getElementById('modal-patient-full360')?.classList.remove('hidden');
-        }
-
-        function reverterGlosaOuReabrir(jid) {
-            const j = state.jornadas.find(x => x.id === jid);
-            if (!j) return;
-            j.siaGlosada = false;
-            if (j.pago30 && !j.comp30FileName && !j.comp30DriveUrl) j.pago30 = false;
-            saveState();
-            closeModal('modal-patient-full360');
-            renderTesourariaBITab();
-            notifyUser('Status financeiro saneado!', 'success');
-        }
-
-        function notifyProviderFinancialWhatsApp(jid) {
-            const j = state.jornadas.find(x => x.id === jid);
-            if (!j) return;
-            const p = state.prestadores.find(x => x.cnes === j.cnes);
-            const phone = String(p?.whatsapp || '').replace(/\D/g, '');
-            if (!phone) {
-                notifyUser(`O estabelecimento <b>${p ? p.nome : j.cnes}</b> não possui WhatsApp cadastrado na Aba 3/4.`, 'error');
-                openCNESFichaModal(j.cnes);
-                return;
-            }
-            const msg = `Olá ${p.nome}! O Consórcio CIMES informa atualização financeira do protocolo ${j.id} (Paciente ${j.paciente}, APAC ${j.apacNumero || '-'}): 70% ${j.pago70 ? 'PAGO' : 'PENDENTE'} | 30% ${j.pago30 ? 'PAGO' : 'PENDENTE'}.`;
-            window.open(`https://wa.me/55${phone}?text=${encodeURIComponent(msg)}`, '_blank');
-        }
-
-        function exportRelatorioGerencial7030CSV() {
-            const taxaAdm = Number(document.getElementById('tesouraria-taxa-adm')?.value || 8) / 100;
-            const rows = [['Protocolo', 'Paciente', 'CNS', 'Municipio', 'CNES', 'APAC_Serie_7', 'OB_FNS', 'Valor_Bruto', 'Valor_Liquido', 'Parc_70', 'Status_70', 'Parc_30', 'Status_30']];
-            state.jornadas.forEach(j => {
-                const bruto = Number(j.valorBrutoSnapshot || 0);
-                const liq = Number((bruto * (1 - taxaAdm)).toFixed(2));
-                const v70 = Number((liq * 0.70).toFixed(2));
-                const v30 = Number((liq - v70).toFixed(2));
-                rows.push([j.id, j.paciente, j.cns, j.municipio, j.cnes, j.apacNumero || '', j.ordemBancariaFns || '', bruto.toFixed(2), liq.toFixed(2), v70.toFixed(2), j.pago70 ? 'PAGO' : 'PENDENTE', v30.toFixed(2), j.pago30 ? 'PAGO' : 'PENDENTE']);
-            });
-            const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\r\n');
-            const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = `Relatorio_Gerencial_70_30_CIMES_${new Date().toISOString().slice(0, 10)}.csv`;
-            a.click();
-        }
-
-        function computeSyncAuditHash64(str) {
-            let h1 = 0xdeadbeef ^ str.length, h2 = 0x41c6ce57 ^ str.length;
-            for (let i = 0; i < str.length; i++) {
-                const ch = str.charCodeAt(i);
-                h1 = Math.imul(h1 ^ ch, 2654435761);
-                h2 = Math.imul(h2 ^ ch, 1597334677);
-            }
-            h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
-            h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
-            const p1 = (h1 >>> 0).toString(16).padStart(8, '0');
-            const p2 = (h2 >>> 0).toString(16).padStart(8, '0');
-            return (p1 + p2 + p1.split('').reverse().join('') + p2.split('').reverse().join('') + p1 + p2 + p1 + p2).toUpperCase().slice(0, 64);
-        }
-
-        function generateOfficialTCUAuditPDF() {
-            try {
-                if (!window.jspdf || !window.jspdf.jsPDF) {
-                    notifyUser('Biblioteca jsPDF ainda carregando. Aguarde 2 segundos e clique novamente.', 'error');
-                    return;
-                }
-                const { jsPDF } = window.jspdf;
-                const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
-                const taxaAdm = Number(document.getElementById('tesouraria-taxa-adm')?.value || 8) / 100;
-                const compFlt = (document.getElementById('tesouraria-comp-filter')?.value || '').trim();
-                const cnesFlt = document.getElementById('tesouraria-cnes-filter')?.value || 'ALL';
-
-                const items = state.jornadas.filter(j => {
-                    if (cnesFlt !== 'ALL' && j.cnes !== cnesFlt) return false;
-                    if (compFlt && (j.apacCompetencia || '') !== compFlt) return false;
-                    return true;
-                });
-
-                let totBruto = 0, totLiq = 0, totPago70 = 0, totPago30 = 0;
-                const achados = [];
-                const byCnes = {};
-
-                const analiticoRows = items.map(j => {
-                    const bruto = Number(j.valorBrutoSnapshot || getOCIPriceTotal(getOCIByCode(j.ociCode)));
-                    const liq = Number((bruto * (1 - taxaAdm)).toFixed(2));
-                    const v70 = Number((liq * 0.70).toFixed(2));
-                    const v30 = Number((liq - v70).toFixed(2));
-                    const p70 = j.pago70 ? v70 : 0;
-                    const p30 = j.pago30 ? v30 : 0;
-
-                    totBruto += bruto; totLiq += liq; totPago70 += p70; totPago30 += p30;
-
-                    if (!byCnes[j.cnes]) {
-                        const pr = state.prestadores.find(x => x.cnes === j.cnes);
-                        byCnes[j.cnes] = { nome: pr ? pr.nome : ('CNES ' + j.cnes), qtd: 0, liq: 0, p70: 0, p30: 0 };
-                    }
-                    byCnes[j.cnes].qtd++;
-                    byCnes[j.cnes].liq += liq;
-                    byCnes[j.cnes].p70 += p70;
-                    byCnes[j.cnes].p30 += p30;
-
-                    const hasComp70 = Boolean(j.comp70DriveUrl || j.comp70FileName || j.comprovantePgtoDriveUrl);
-                    const hasComp30 = Boolean(j.comp30DriveUrl || j.comp30FileName);
-                    if ((j.pago70 && !hasComp70) || (j.pago30 && !hasComp30) || j.siaGlosada) {
-                        achados.push(`Protocolo ${j.id} (${j.paciente}): pagamento registrado sem comprovante bancário no Drive ou glosa SIA.`);
-                    }
-
-                    return [
-                        j.id,
-                        `${j.paciente}\nCNS: ${j.cns}`,
-                        `${j.municipio}/MG\nCNES ${j.cnes}`,
-                        `${j.apacNumero || 'Pendente'}\nOB: ${j.ordemBancariaFns || '-'}`,
-                        formatBRLPdf(liq),
-                        `${formatBRLPdf(v70)} (${j.pago70 ? 'PAGO' : 'PEND.'})`,
-                        `${formatBRLPdf(v30)} (${j.pago30 ? 'PAGO' : 'PEND.'})`,
-                        j.pago70 && j.pago30 ? '100% AUDITADA' : 'EM EXECUÇÃO'
-                    ];
-                });
-
-                const totRet = totBruto - totLiq;
-                const totSaldo = totLiq - (totPago70 + totPago30);
-                const sha256 = computeSyncAuditHash64(JSON.stringify({ compFlt, cnesFlt, totBruto, totLiq, totPago70, totPago30, count: items.length }));
-                const docCode = `TCU-CIMES-${compFlt || '202611'}-${sha256.slice(0, 6)}`;
-
-                // CABEÇALHO INSTITUCIONAL GOV/TCU
-                doc.setFillColor(10, 25, 47);
-                doc.rect(14, 10, 269, 22, 'F');
-                doc.setTextColor(255, 255, 255);
-                doc.setFontSize(12);
-                doc.setFont('helvetica', 'bold');
-                doc.text('CONSÓRCIO INTERMUNICIPAL DE SAÚDE — CIMES (SALINAS/MG)', 18, 18);
-                doc.setFontSize(8.5);
-                doc.setFont('helvetica', 'normal');
-                doc.text('RELATÓRIO DE PRESTAÇÃO DE CONTAS & AUDITORIA DE EXECUÇÃO OCI (IN TCU Nº 84/2020 • LEI Nº 4.320/1964 • PORTARIA GM/MS Nº 1.604/2023)', 18, 24);
-                doc.setTextColor(251, 191, 36);
-                doc.setFont('helvetica', 'bold');
-                doc.text(`PROCESSO: ${docCode}   |   EMISSÃO: ${new Date().toLocaleString('pt-BR')}`, 18, 29);
-
-                // QUADRO 1: DEMONSTRATIVO CONTÁBIL CONSOLIDADO
-                doc.setTextColor(15, 23, 42);
-                doc.setFontSize(9.5);
-                doc.text('1. DEMONSTRATIVO CONTÁBIL CONSOLIDADO (EXECUÇÃO FINANCEIRA 70% + 30%)', 14, 38);
-                doc.autoTable({
-                    startY: 40,
-                    head: [['Valor Bruto FNS/SIGTAP', `Retenção Adm. (${(taxaAdm * 100).toFixed(0)}%)`, 'Valor Líquido Contratual', 'Liquidado 1ª Parc. (70%)', 'Liquidado 2ª Parc. (30%)', 'Saldo a Liquidar']],
-                    body: [[formatBRLPdf(totBruto), formatBRLPdf(totRet), formatBRLPdf(totLiq), formatBRLPdf(totPago70), formatBRLPdf(totPago30), formatBRLPdf(totSaldo)]],
-                    theme: 'grid',
-                    headStyles: { fillColor: [17, 34, 64], fontSize: 8 },
-                    bodyStyles: { fontSize: 8.5, fontStyle: 'bold' },
-                    margin: { left: 14, right: 14 }
-                });
-
-                // QUADRO 2: CONSOLIDADO POR ESTABELECIMENTO EXECUTOR (CNES)
-                let y2 = doc.lastAutoTable.finalY + 6;
-                doc.setFontSize(9.5);
-                doc.text('2. CONSOLIDADO POR ESTABELECIMENTO EXECUTOR (CNES)', 14, y2);
-                const cnesRows = Object.entries(byCnes).map(([cnes, d]) => [
-                    cnes, d.nome, `${d.qtd} pac.`, formatBRLPdf(d.liq), formatBRLPdf(d.p70), formatBRLPdf(d.p30), formatBRLPdf(d.liq - d.p70 - d.p30)
-                ]);
-                doc.autoTable({
-                    startY: y2 + 2,
-                    head: [['CNES', 'Estabelecimento Credenciado', 'Qtd.', 'Total Líquido', 'Pago 70%', 'Pago 30%', 'Saldo a Pagar']],
-                    body: cnesRows.length ? cnesRows : [['-', 'Sem registros no filtro', '0', 'R$ 0,00', 'R$ 0,00', 'R$ 0,00', 'R$ 0,00']],
-                    theme: 'grid',
-                    headStyles: { fillColor: [3, 105, 161], fontSize: 8 },
-                    bodyStyles: { fontSize: 8 },
-                    margin: { left: 14, right: 14 }
-                });
-
-                // QUADRO 3: RELAÇÃO ANALÍTICA POR BENEFICIÁRIO & APAC SÉRIE 7
-                let y3 = doc.lastAutoTable.finalY + 6;
-                doc.setFontSize(9.5);
-                doc.text('3. RELAÇÃO ANALÍTICA AUDITADA POR BENEFICIÁRIO & APAC SÉRIE 7', 14, y3);
-                doc.autoTable({
-                    startY: y3 + 2,
-                    head: [['Protocolo', 'Beneficiário / CNS', 'Origem / Executor', 'APAC Série 7 / OB FNS', 'Valor Líq.', '1ª Parc. (70%)', '2ª Parc. (30%)', 'Situação']],
-                    body: analiticoRows.length ? analiticoRows : [['-', 'Nenhum registro encontrado', '-', '-', '-', '-', '-', '-']],
-                    theme: 'striped',
-                    headStyles: { fillColor: [10, 25, 47], fontSize: 7.5 },
-                    bodyStyles: { fontSize: 7.5 },
-                    margin: { left: 14, right: 14 }
-                });
-
-                // PARECER NBASP / TCU + SELO SHA-256 + BLOCO DE ASSINATURAS
-                let finalY = doc.lastAutoTable.finalY + 6;
-                if (finalY > 152) {
-                    doc.addPage();
-                    finalY = 16;
-                }
-
-                doc.setFillColor(248, 250, 252);
-                doc.rect(14, finalY, 269, 16, 'F');
-                doc.setFontSize(8);
-                doc.setFont('helvetica', 'bold');
-                doc.setTextColor(15, 23, 42);
-                const parecerTxt = achados.length === 0
-                    ? 'PARECER DE AUDITORIA PREVENTIVA (NBASP/TCU): 100% CONFORME — Todas as despesas liquidadas possuem lastro documental no Google Drive.'
-                    : `PARECER DE AUDITORIA PREVENTIVA (NBASP/TCU): ${achados.length} ACHADO(S) DETECTADO(S) — ${achados[0]}`;
-                doc.text(parecerTxt, 17, finalY + 6);
-                doc.setFont('courier', 'bold');
-                doc.setFontSize(7.5);
-                doc.text(`SELO CRIPTOGRÁFICO DE INTEGRIDADE SHA-256: ${sha256}`, 17, finalY + 12);
-
-                const signY = finalY + 34;
-                doc.setFont('helvetica', 'normal');
-                doc.setFontSize(7.5);
-                const colsSign = [18, 86, 154, 222];
-                const labelsSign = [
-                    'Ordenador(a) de Despesas\nDiretoria Executiva CIMES',
-                    'Contador(a) Responsável\nCRC / Contabilidade Pública',
-                    'Controle Interno\nAuditoria & Conformidade',
-                    'Faturamento SUS / SIA\nResponsável Técnico APAC'
-                ];
-                colsSign.forEach((x, idx) => {
-                    doc.line(x, signY, x + 56, signY);
-                    doc.text(labelsSign[idx], x, signY + 4);
-                });
-
-                const pageCount = doc.internal.getNumberOfPages();
-                for (let i = 1; i <= pageCount; i++) {
-                    doc.setPage(i);
-                    doc.setFontSize(7);
-                    doc.setTextColor(100, 116, 139);
-                    doc.text(`CIMES Conecta 360 • Documento Auditável Padrão TCU/TCE-MG • Hash ${sha256.slice(0, 16)}... • Página ${i} de ${pageCount}`, 14, 204);
-                }
-
-                const fileName = `${docCode}.pdf`;
-                doc.save(fileName);
-                const blobUrl = doc.output('bloburl');
-                logAudit('DOSSIE_TCU_PDF', `Dossiê Oficial TCU gerado (${fileName}) • SHA-256 ${sha256.slice(0, 16)}`);
-                saveState();
-                notifyUser(`Dossiê Oficial TCU baixado (<b>${fileName}</b>)! <a href="${blobUrl}" target="_blank" class="underline text-amber-300 font-extrabold ml-1">Abrir PDF em Nova Aba ↗</a>`, 'success');
-            } catch (err) {
-                notifyUser(`Erro ao gerar PDF TCU: ${err.message}`, 'error');
-            }
-        }
-
-        // =========================================================================
-        // PORTAIS EXTERNOS (CREDENCIADO, EDITAL & FICHA FULL 360°)
-        // =========================================================================
-        function renderCredenciadoPortal() {
-            const sel = document.getElementById('cred-cnes-select');
-            if (!sel) return;
-            const creds = state.prestadores.filter(p => p.status === 'CREDENCIADO');
-            if (!sel.value && creds.length) {
-                sel.innerHTML = creds.map(p => `<option value="${p.cnes}">${p.nome} (CNES ${p.cnes})</option>`).join('');
-            }
-            const cnes = sel.value || (creds[0]?.cnes || '');
-            const tbody = document.getElementById('tbody-credenciado-portal');
-            if (!tbody) return;
-            const list = state.jornadas.filter(j => j.cnes === cnes);
-            tbody.innerHTML = list.map(j => `
-                <tr class="hover:bg-slate-50">
-                    <td class="py-3 px-4 font-bold">${j.id} • ${j.paciente}</td>
-                    <td class="py-3 px-4">${j.ociCode} • ${j.dataAgendada || '-'}</td>
-                    <td class="py-3 px-4">${j.statusClinica === 'CONFIRMADA_CLINICA' ? 'Confirmada ✓' : `<button onclick="confirmClinicManual('${j.id}');renderCredenciadoPortal();" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 font-bold">Confirmar Agenda</button>`}</td>
-                    <td class="py-3 px-4 text-right">
-                        ${j.laudoEntregue
-                            ? `<span class="text-emerald-700 font-extrabold">Laudo PDF Enviado ✓</span>`
-                            : `<label class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold cursor-pointer">Anexar Laudo PDF<input type="file" accept=".pdf" onchange="uploadLaudoDrive(event, '${j.id}')" class="hidden"></label>`}
-                    </td>
-                </tr>
-            `).join('') || `<tr><td colspan="4" class="py-6 text-center text-slate-400">Nenhum paciente agendado para este CNES.</td></tr>`;
-        }
-
-        async function uploadLaudoDrive(event, jid) {
-            const file = event.target.files?.[0];
-            if (!file) return;
-            const j = state.jornadas.find(x => x.id === jid);
-            if (!j) return;
-            j.laudoEntregue = true;
-            j.laudoFileName = file.name;
-            const url = await uploadFileToDrive(file, 'LAUDOS', `LAUDO_${j.id}_${file.name}`);
-            if (url) j.laudoDriveUrl = url;
-            logAudit('LAUDO_PDF_PROTOCOLADO', `Laudo clínico PDF protocolado para ${j.paciente} (${j.id})`);
-            saveState();
-            renderCredenciadoPortal();
-            refreshAllViews();
-            notifyUser('Laudo PDF protocolado no Drive! Gatilho da 1ª parcela (70%) liberado.', 'success');
         }
 
         function downloadMinutaContratual() {
-            const texto = `MINUTA DE CONTRATO DE CREDENCIAMENTO — LEI Nº 14.133/2021, ART. 79\nCONSÓRCIO INTERMUNICIPAL DE SAÚDE — CIMES (SALINAS/MG)\n\nCLÁUSULA 1ª — OBJETO: Prestação de serviços ambulatoriais especializados no âmbito das Ofertas de Cuidados Integrados (OCIs — PMAE/SUS).\nCLÁUSULA 2ª — PAGAMENTO ESCALONADO 70/30: 70% após protocolo do Laudo Clínico PDF e 30% após processamento e aprovação da APAC Série 7 pelo Ministério da Saúde/FNS.\nCLÁUSULA 3ª — LGPD: Sigilo integral dos dados sensíveis dos beneficiários (Lei nº 13.709/2018).\n\nAssinatura Digital Gov.br / ICP-Brasil (Lei nº 14.063/2020).`;
-            const blob = new Blob([texto], { type: 'text/plain;charset=utf-8' });
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = 'Minuta_Contrato_Credenciamento_OCI_CIMES.txt';
-            a.click();
-        }
+            try {
+                if (!window.jspdf || !window.jspdf.jsPDF) {
+                    notifyUser('Biblioteca PDF carregando. Tente novamente em 2 segundos.', 'error');
+                    return;
+                }
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
 
-        async function submitEditalCredenciamento() {
-            const cnes = document.getElementById('edital-cnes').value.replace(/\D/g, '').padStart(7, '0');
-            const cnpj = document.getElementById('edital-cnpj').value.trim();
-            const nome = document.getElementById('edital-nome').value.trim().toUpperCase();
-            const resp = document.getElementById('edital-resp').value.trim();
-            const cidade = document.getElementById('edital-cidade').value.trim() || 'Salinas';
-            const whats = document.getElementById('edital-whats').value.replace(/\D/g, '');
-            const email = document.getElementById('edital-email').value.trim();
-            const vagas = Number(document.getElementById('edital-vagas').value || 30);
-            const file = document.getElementById('edital-pdf-file').files?.[0];
+                const cnes = (document.getElementById('edital-cnes')?.value || '0000000').replace(/\D/g, '').padStart(7, '0');
+                const cnpj = document.getElementById('edital-cnpj')?.value.trim() || '00.000.000/0001-00';
+                const nome = (document.getElementById('edital-nome')?.value.trim() || 'ESTABELECIMENTO CREDENCIADO').toUpperCase();
+                const endereco = document.getElementById('edital-endereco')?.value.trim() || 'Endereço conforme cadastro nacional CNES/DATASUS';
+                const resp = document.getElementById('edital-resp')?.value.trim() || 'Representante Legal Habilitado';
+                const cidade = document.getElementById('edital-cidade')?.value.trim() || 'Salinas';
+                const whats = document.getElementById('edital-whats')?.value.trim() || '-';
+                const email = document.getElementById('edital-email')?.value.trim() || '-';
+                const vagas = document.getElementById('edital-vagas')?.value || '30';
+                const numContrato = `CT-OCI-2026/${cnes.slice(-4)}`;
 
-            if (!cnes || !nome) {
-                notifyUser('Informe o CNES e a Razão Social do estabelecimento.', 'error');
-                return;
-            }
+                // CABEÇALHO INSTITUCIONAL
+                doc.setFillColor(10, 25, 47);
+                doc.rect(14, 10, 182, 22, 'F');
+                doc.setTextColor(255, 255, 255);
+                doc.setFontSize(11);
+                doc.setFont('helvetica', 'bold');
+                doc.text('CONSÓRCIO INTERMUNICIPAL DE SAÚDE — CIMES (SALINAS/MG)', 18, 17);
+                doc.setFontSize(8.5);
+                doc.setFont('helvetica', 'normal');
+                doc.text(`CONTRATO ADMINISTRATIVO DE CREDENCIAMENTO Nº ${numContrato} • INEXIGIBILIDADE (LEI Nº 14.133/2021, ART. 74, IV C/C ART. 79)`, 18, 23);
+                doc.setTextColor(251, 191, 36);
+                doc.setFont('helvetica', 'bold');
+                doc.text(`PROGRAMA MAIS ACESSO A ESPECIALISTAS (PMAE/SUS) • PORTARIA GM/MS Nº 1.604/2023 • DECRETO Nº 11.878/2024`, 18, 28.5);
 
-            let driveUrl = '';
-            if (file) {
-                driveUrl = await uploadFileToDrive(file, 'CONTRATOS', `ADESAO_GOVBR_${cnes}_${file.name}`);
-            }
+                doc.setTextColor(15, 23, 42);
+                doc.setFontSize(9.5);
+                doc.setFont('helvetica', 'bold');
+                doc.text('QUALIFICAÇÃO DAS PARTES CONTRATANTES', 14, 39);
 
-            const existing = state.prestadores.find(p => p.cnes === cnes);
-            if (existing) {
-                existing.nome = nome; existing.cnpj = cnpj; existing.responsavelLegal = resp;
-                existing.municipio = cidade; existing.whatsapp = whats; existing.email = email;
-                existing.capacidade = vagas; existing.slotsLivres = vagas; existing.status = 'CREDENCIADO';
-                if (file) existing.contratoAssinadoPdf = file.name;
-                if (driveUrl) existing.contratoDriveUrl = driveUrl;
-            } else {
-                state.prestadores.unshift({
-                    cnes, nome, cnpj, responsavelLegal: resp, municipio: cidade,
-                    whatsapp: whats, email, capacidade: vagas, slotsLivres: vagas,
-                    tipoCodigo: '036', tipoNome: 'Clínica / Centro Especializado',
-                    situacaoCnes: 'Ativa', status: 'CREDENCIADO',
-                    contratoAssinadoPdf: file ? file.name : 'Protocolo Digital',
-                    contratoDriveUrl: driveUrl
+                doc.setFontSize(8.5);
+                doc.setFont('helvetica', 'normal');
+                const qualif = [
+                    `CONTRATANTE: CONSÓRCIO INTERMUNICIPAL DE SAÚDE — CIMES, pessoa jurídica de direito público (Associação Pública), com sede administrativa em Salinas/MG, doravante denominado CONSÓRCIO CONTRATANTE.`,
+                    `CREDENCIADA: ${nome}, inscrita no CNPJ sob o nº ${cnpj}, registrada no Cadastro Nacional de Estabelecimentos de Saúde sob o CNES nº ${cnes}, estabelecida em ${endereco}, Município de ${cidade}/MG, Telefone/WhatsApp ${whats}, E-mail ${email}, neste ato representada por ${resp}, doravante denominada CREDENCIADA.`
+                ];
+                let y = 44;
+                qualif.forEach(p => {
+                    const split = doc.splitTextToSize(p, 182);
+                    doc.text(split, 14, y);
+                    y += split.length * 4.2 + 2;
                 });
-            }
 
-            logAudit('ADESAO_EDITAL', `Adesão protocolada para ${nome} (CNES ${cnes})`);
-            saveState();
-            notifyUser(`Adesão de ${nome} protocolada com sucesso!`, 'success');
-            switchPersona('operador');
-            switchTab(2);
-        }
+                const clausulas = [
+                    ['CLÁUSULA 1ª — DO OBJETO E VINCULAÇÃO LEGAL (LEI Nº 14.133/2021, ARTS. 79 E 92)', `Constitui objeto deste instrumento o credenciamento de prestação de serviços especializados de assistência à saúde ambulatorial e apoio diagnóstico na modalidade de Ofertas de Cuidados Integrados (OCIs — Grupo 09 SIGTAP), com capacidade ofertada de ${vagas} pacotes/mês, vinculado ao Edital Permanente de Credenciamento e ao Decreto Federal nº 11.878/2024.`],
+                    ['CLÁUSULA 2ª — DO REGIME DE EXECUÇÃO INTEGRADA E PRAZOS FATAIS (PMAE/SUS)', `A CREDENCIADA obriga-se a concluir integralmente todas as consultas, exames e procedimentos que compõem a OCI dentro do prazo peremptório normativo: até 30 (trinta) dias corridos para OCIs de Oncologia e até 60 (sessenta) dias corridos para as demais especialidades, contados da 1ª consulta/ato regulado.`],
+                    ['CLÁUSULA 3ª — DA REMUNERAÇÃO, DOTAÇÃO ORÇAMENTÁRIA E CONGELAMENTO DE PREÇO', `Pelos serviços efetivamente executados e auditados, o CONSÓRCIO pagará à CREDENCIADA o valor constante da Tabela Oficial SIGTAP/FAEC acrescido do complemento consorcial vigente na data do agendamento (Anexo I), deduzida a taxa administrativa consorcial aprovada em Assembleia Geral, correndo as despesas à conta de transferências Fundo a Fundo (FNS/FAEC) e rateio intermunicipal (Lei nº 4.320/1964).`],
+                    ['CLÁUSULA 4ª — DA LIQUIDAÇÃO ESCALONADA 70/30 E CONDIÇÕES DE PAGAMENTO', `O pagamento será processado em duas parcelas vinculadas a gatilhos auditáveis: a) 1ª Parcela (70%): liberada mediante confirmação da execução e protocolo digital do Laudo Clínico Conclusivo em PDF na plataforma CIMES Conecta 360; b) 2ª Parcela (30%): liberada após validação da APAC Série 7 no SIA/DATASUS e efetivo crédito da Ordem Bancária pelo Fundo Nacional de Saúde (FNS).`],
+                    ['CLÁUSULA 5ª — DA GLOSA COMPENSATÓRIA E VEDAÇÃO DE COBRANÇA AO USUÁRIO', `A inexecução parcial da OCI ou o descumprimento injustificado do prazo fatal (30/60 dias) que inviabilize o faturamento federal da APAC acarretará glosa compensatória integral, sendo terminantemente vedada qualquer cobrança complementar ao paciente do SUS (Art. 199 da Constituição Federal e Lei nº 8.080/1990).`],
+                    ['CLÁUSULA 6ª — DAS OBRIGAÇÕES DA CREDENCIADA E MANUTENÇÃO DO CNES', `Manter durante toda a vigência contratual a regularidade fiscal, trabalhista, sanitária e a atualização cadastral ativa no CNES/DATASUS (estabelecimento, equipamentos e profissionais com CBO compatível), assegurando atendimento humanizado e emissão tempestiva de laudos.`],
+                    ['CLÁUSULA 7ª — DAS OBRIGAÇÕES DO CONSÓRCIO E REGULAÇÃO EQUITATIVA', `Realizar o encaminhamento regulado dos pacientes oriundos da Atenção Primária dos municípios consorciados por critérios objetivos de prioridade clínica e capacidade instalada, fiscalizar a execução e efetuar os repasses financeiros mediante comprovação documental.`],
+                    ['CLÁUSULA 8ª — DA PROTEÇÃO DE DADOS PESSOAIS SENSÍVEIS (LGPD — LEI Nº 13.709/2018)', `As partes comprometem-se a tratar os dados clínicos e cadastrais dos usuários exclusivamente para fins assistenciais e de faturamento SUS, observando o sigilo médico, o mascaramento de dados e a Política Zero CID em comunicações eletrônicas.`],
+                    ['CLÁUSULA 9ª — DA VIGÊNCIA, DESCREDENCIAMENTO E SANÇÕES (ARTS. 155 A 163)', `O presente contrato vigorará por 12 (doze) meses a contar de sua assinatura digital, prorrogável sucessivamente até o limite decenal previsto no Art. 107 da Lei nº 14.133/2021. O descredenciamento poderá ocorrer a pedido ou por descumprimento contratual, assegurados o contraditório e a ampla defesa.`],
+                    ['CLÁUSULA 10ª — DA ASSINATURA ELETRÔNICA GOV.BR E DO FORO', `As partes reconhecem a plena validade jurídica deste instrumento assinado eletronicamente via Gov.br ou certificado ICP-Brasil (Lei nº 14.063/2020), elegendo o Foro da Comarca de Salinas/MG para dirimir quaisquer controvérsias oriundas deste ajuste.`]
+                ];
 
-        async function uploadFileToDrive(file, category, fileName) {
-            const cfg = getCloudConfig();
-            if (!cfg.url) return '';
-            return new Promise(resolve => {
-                const reader = new FileReader();
-                reader.onload = async function (e) {
-                    try {
-                        const base64Data = String(e.target.result || '').split(',')[1] || '';
-                        const res = await fetch(cfg.url, {
-                            method: 'POST',
-                            body: JSON.stringify({
-                                token: cfg.token,
-                                action: 'upload_drive_file',
-                                category,
-                                fileName,
-                                mimeType: file.type || 'application/pdf',
-                                base64Data
-                            })
-                        });
-                        const data = await res.json();
-                        resolve(data && data.ok ? data.fileUrl : '');
-                    } catch (err) {
-                        resolve('');
+                clausulas.forEach(([titulo, corpo]) => {
+                    if (y > 262) {
+                        doc.addPage();
+                        y = 16;
                     }
-                };
-                reader.readAsDataURL(file);
-            });
-        }
+                    doc.setFont('helvetica', 'bold');
+                    doc.setFontSize(8.2);
+                    doc.text(titulo, 14, y);
+                    y += 4;
+                    doc.setFont('helvetica', 'normal');
+                    doc.setFontSize(8);
+                    const lines = doc.splitTextToSize(corpo, 182);
+                    doc.text(lines, 14, y);
+                    y += lines.length * 3.8 + 3;
+                });
 
-        function openInviteCNESModal(cnesPreselect) {
-            const sel = document.getElementById('invite-cnes-select');
-            if (sel) {
-                sel.innerHTML = state.prestadores.slice(0, 200).map(p => `<option value="${p.cnes}" ${p.cnes === cnesPreselect ? 'selected' : ''}>${p.nome} (${p.cnes})</option>`).join('');
-            }
-            const p = state.prestadores.find(x => x.cnes === (cnesPreselect || sel?.value));
-            if (p && document.getElementById('invite-cnes-email')) {
-                document.getElementById('invite-cnes-email').value = p.email || '';
-            }
-            document.getElementById('modal-invite-cnes')?.classList.remove('hidden');
-        }
+                // ANEXO I: TABELA VIGENTE DE PREÇOS OCI
+                if (y > 210) {
+                    doc.addPage();
+                    y = 16;
+                }
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(9);
+                doc.text('ANEXO I — TABELA DE REFERÊNCIA DE VALORES VIGENTES DAS OCIs (SIGTAP + COMPLEMENTO CIMES)', 14, y);
+                doc.autoTable({
+                    startY: y + 2,
+                    head: [['Código SIGTAP', 'Descrição da Oferta de Cuidado Integrado', 'Prazo', 'SIGTAP/FAEC', 'Compl. CIMES', 'Total Bruto']],
+                    body: state.ociCatalog.map(o => [
+                        o.code,
+                        o.name,
+                        `${o.prazo}d`,
+                        formatBRLPdf(o.valorSigtap || 0),
+                        formatBRLPdf(o.valorComplemento || 0),
+                        formatBRLPdf(getOCIPriceTotal(o))
+                    ]),
+                    theme: 'grid',
+                    headStyles: { fillColor: [10, 25, 47], fontSize: 7.5 },
+                    bodyStyles: { fontSize: 7.2 },
+                    margin: { left: 14, right: 14 }
+                });
 
+                let signY = doc.lastAutoTable.finalY + 14;
+                if (signY > 265) {
+                    doc.addPage();
+                    signY = 26;
+                }
+                doc.setFontSize(8);
+                doc.setFont('helvetica', 'normal');
+                doc.text(`Salinas/MG, ${new Date().toLocaleDateString('pt-BR')}.`, 14, signY - 6);
+                doc.line(14, signY + 8, 95, signY + 8);
+                doc.text('CONSÓRCIO INTERMUNICIPAL DE SAÚDE — CIMES\nDiretoria Executiva (Assinatura Gov.br / ICP-Brasil)', 14, signY + 12);
+                doc.line(110, signY + 8, 196, signY + 8);
+                doc.text(`${nome.slice(0, 42)}\n${resp} (Assinatura Gov.br / ICP-Brasil)`, 110, signY + 12);
+
+                const fileName = `CONTRATO_CREDENCIAMENTO_OCI_CNES_${cnes}.pdf`;
+                doc.save(fileName);
+                logAudit('CONTRATO_PDF_GERADO', `Contrato jurídico completo gerado para ${nome} (CNES ${cnes})`);
+                notifyUser(`Contrato Jurídico Completo (<b>${fileName}</b>) baixado! Assine no Gov.br e anexe abaixo.`, 'success');
+            } catch (err) {
+                notifyUser(`Erro ao gerar contrato PDF: ${err.message}`, 'error');
+            }
+        }
+// ... existing code ...
         async function sendCNESInviteEmail() {
             const cnes = document.getElementById('invite-cnes-select').value;
             const email = document.getElementById('invite-cnes-email').value.trim();
@@ -2329,6 +414,7 @@
                 notifyUser('Configure a URL do Apps Script na engrenagem do topo para disparar e-mails.', 'error');
                 return;
             }
+            const basePortal = window.location.href.split('?')[0];
             try {
                 const res = await fetch(cfg.url, {
                     method: 'POST',
@@ -2339,102 +425,33 @@
                         nome: p.nome,
                         cnes: p.cnes,
                         municipio: p.municipio,
-                        fichaUrl: `https://cnes.datasus.gov.br/pages/estabelecimentos/consulta.jsp?cnes=${encodeURIComponent(p.cnes)}`,
-                        portalUrl: window.location.href.split('?')[0]
+                        fichaUrl: getOfficialCNESFichaUrl(p),
+                        portalUrl: `${basePortal}?convite=${encodeURIComponent(p.cnes)}`
                     })
                 });
                 const data = await res.json();
                 closeModal('modal-invite-cnes');
-                if (data && data.ok) notifyUser(`Convite oficial enviado para <b>${email}</b>!`, 'success');
+                if (data && data.ok) notifyUser(`Convite oficial enviado para <b>${email}</b> com link mágico!`, 'success');
                 else notifyUser(`Falha no envio: ${data.erro || 'verifique permissões do Apps Script'}`, 'error');
             } catch (e) {
                 notifyUser('Erro de rede ao acionar envio de e-mail.', 'error');
             }
         }
-
-        function handleGlobalSearch(q) {
-            const box = document.getElementById('global-search-results');
-            if (!box) return;
-            const term = String(q || '').trim().toLowerCase();
-            if (!term) { box.classList.add('hidden'); return; }
-            const matches = state.jornadas.filter(j => `${j.id} ${j.paciente} ${j.cns} ${j.cpf}`.toLowerCase().includes(term));
-            if (matches.length === 0) {
-                box.innerHTML = `<div class="p-3 text-xs text-slate-400">Nenhum paciente encontrado.</div>`;
-            } else {
-                box.innerHTML = matches.slice(0, 8).map(j => `
-                    <button onclick="openPatientFull360Modal('${j.id}');document.getElementById('global-search-results').classList.add('hidden');" class="w-full text-left px-3.5 py-2.5 hover:bg-slate-50 border-b border-slate-100 text-xs">
-                        <div class="font-extrabold text-navy-900">${j.paciente}</div>
-                        <div class="text-[10px] text-slate-500">${j.id} • CNS ${j.cns} • ${j.municipio}</div>
-                    </button>
-                `).join('');
-            }
-            box.classList.remove('hidden');
-        }
-
-        function openPatientFull360Modal(jid) {
-            const j = state.jornadas.find(x => x.id === jid);
-            if (!j) return;
-            const body = document.getElementById('modal-patient-full360-body');
-            if (!body) return;
-            body.innerHTML = `
-                <div class="flex items-center justify-between border-b border-slate-200 pb-3">
-                    <h3 class="text-base font-extrabold text-navy-900">Ficha Full 360° — ${j.paciente}</h3>
-                    <button onclick="closeModal('modal-patient-full360')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                    <div><b>Protocolo:</b> ${j.id}</div>
-                    <div><b>CNS:</b> ${j.cns}</div>
-                    <div><b>Município:</b> ${j.municipio}/MG</div>
-                    <div><b>Pacote OCI:</b> ${j.ociCode}</div>
-                    <div><b>Valor Snapshot:</b> ${formatBRL(j.valorBrutoSnapshot)}</div>
-                    <div><b>APAC Série 7:</b> ${j.apacNumero || 'Não emitida'}</div>
-                    <div><b>Laudo PDF:</b> ${j.laudoEntregue ? 'Protocolado ✓' : 'Pendente'}</div>
-                    <div><b>Financeiro 70/30:</b> 70% ${j.pago70 ? 'PAGO' : 'PEND.'} | 30% ${j.pago30 ? 'PAGO' : 'PEND.'}</div>
-                </div>
-                <div class="flex justify-end pt-3 border-t border-slate-200">
-                    <button onclick="closeModal('modal-patient-full360')" class="px-4 py-2 rounded-xl bg-navy-900 text-white text-xs font-bold">Fechar</button>
-                </div>
-            `;
-            document.getElementById('modal-patient-full360')?.classList.remove('hidden');
-        }
-
-        function renderAuditLogs() {
-            const tbody = document.getElementById('tbody-audit-logs');
-            if (!tbody) return;
-            tbody.innerHTML = state.auditLogs.slice(0, 50).map(l => `
-                <tr>
-                    <td class="py-2.5 px-4 font-mono text-slate-500">${l.ts}</td>
-                    <td class="py-2.5 px-4 font-extrabold text-navy-900">${l.evento}</td>
-                    <td class="py-2.5 px-4 text-slate-700">${l.detalhe}</td>
-                </tr>
-            `).join('') || `<tr><td colspan="3" class="py-6 text-center text-slate-400">Nenhum evento registrado na sessão atual.</td></tr>`;
-        }
-
-        function runAutomatedTests() {
-            const apacTest = computeAPACModulo11('712345678901');
-            const ok = apacTest.length === 13 && typeof generateOfficialTCUAuditPDF === 'function';
-            const box = document.getElementById('qa-test-results');
-            if (box) {
-                box.classList.remove('hidden');
-                box.innerHTML = `<b>Resultado QA v6.2:</b> ${ok ? 'APROVADO (100%)' : 'FALHA'} • Teste APAC Módulo 11: <code>${apacTest}</code> • Motor PDF TCU ativo.`;
-            }
-        }
-
-        function refreshAllViews() {
-            renderTorreSLA();
-            renderFilaMunicipalTab();
-            renderJuridicoTab();
-            renderCNESTab();
-            renderSIGTAPTable();
-            renderAPACAuditoriaTab();
-            renderTesourariaBITab();
-            renderAuditLogs();
-        }
-
-        window.onload = function () {
+// ... existing code ...
+        window.onload = async function () {
             loadState();
             refreshAllViews();
-            loadFromGoogleCloud();
+            await loadFromGoogleCloud();
+            const params = new URLSearchParams(window.location.search);
+            const conviteCnes = params.get('convite');
+            if (conviteCnes) {
+                switchPersona('edital');
+                const inp = document.getElementById('edital-cnes');
+                if (inp) {
+                    inp.value = conviteCnes.replace(/\D/g, '').padStart(7, '0');
+                    autoFillEditalFromCNES(inp.value, true);
+                }
+            }
         };
     </script>
 </body>
